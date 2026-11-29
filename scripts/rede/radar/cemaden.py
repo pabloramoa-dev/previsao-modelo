@@ -118,12 +118,58 @@ def gerar(url, dados, agora, pasta):
         edicoes.append({'id':id,'arquivo':str(arq),'canal':canal,'publicar':config.modo()=='publicacao'})
     return edicoes
 
+
+def copia_validada_29():
+    """Cópia editorial conferida no boletim oficial de 29/11; nunca reutilizar."""
+    url = BASE + '29-11-2026-previsao-de-riscos-geo-hidrologicos-1/'
+    h, g = ('hidrológico', 'moderado'), ('geológico', 'moderado')
+    return url, {
+        'previsao-rs': {h: {'Uruguaiana'}},
+        'o-tempo-sp': {h: {'São José dos Campos', 'São Paulo'}, g: {'São José dos Campos'}},
+        'previsao-sul-fluminense': {h: {'Volta Redonda', 'Barra Mansa'}, g: {'Volta Redonda'}},
+        'previsao-rj': {h: {'Rio de Janeiro', 'Petrópolis'}, g: {'Petrópolis'}},
+        'previsaomg': {h: {'Juiz de Fora', 'Pouso Alegre'}, g: {'Juiz de Fora', 'Pouso Alegre'}},
+    }
+
+def edicao_jf(agora, pasta):
+    # Duas fontes independentes, com dados atribuídos à Prefeitura/Defesa Civil.
+    # Exclusivamente em 29/11/2026, não reutilizar em outro dia.
+    if agora.date().isoformat() != '2026-11-29':
+        return []
+    ident = '3136702-enchente-2026-11-29'
+    arq = pasta / 'radar' / ident / 'comunicado.yaml'
+    urls = ['https://www.radiocatedraljf.com.br/post/temporal-deixa-juiz-de-fora-em-n%C3%ADvel-m%C3%A1ximo-de-alerta-para-deslizamentos',
+            'https://folhajf.com.br/chuva-juiz-de-fora-29-11/']
+    falas = [
+        {'cena':'abertura','fala':'Atenção, Juiz de Fora! O temporal da madrugada deste domingo provocou alagamentos e deslizamentos. A Defesa Civil elevou o nível de atenção para deslizamentos.'},
+        {'cena':'numero','numero':'102 mm','sub':'EM TRÊS HORAS','local':'SANTA LUZIA','fala':'Segundo dados da Prefeitura divulgados pela imprensa local, Santa Luzia registrou cento e dois milímetros em apenas três horas.'},
+        {'cena':'alerta','titulo':'CÓRREGOS TRANSBORDARAM','detalhe':'Santa Luzia, Ipiranga e Santa Efigênia','fala':'Houve transbordamentos em Santa Luzia, Ipiranga e Santa Efigênia. Também foram relatadas ocorrências em outros bairros.'},
+        {'cena':'frase','fala':'O Rio Paraibuna chegou a três metros e vinte e nove centímetros. Acompanhe a Defesa Civil para saber quais vias estão liberadas.'},
+        {'cena':'frase','fala':'Não atravesse áreas alagadas. Se notar sinais de instabilidade em encostas, procure um local seguro.'},
+        {'cena':'frase','fala':'Em emergência, ligue cento e noventa e nove para a Defesa Civil ou cento e noventa e três para os Bombeiros.'},
+        {'cena':'cta','chamada':'COMPARTILHE','fala':'Compartilhe com quem mora em Juiz de Fora e acompanhe os comunicados oficiais.'}]
+    rot = {'tipo':'alerta','apresenta':'bia','validade':'2026-11-29T23:59:59-03:00','titulo':'JUIZ DE FORA: ENCHENTES',
+           'etiquetas':['EXTRAORDINÁRIA','29/11'],'ceu':'chuva','trilha':False,
+           'fonte':'Rádio Catedral JF; Folha JF (dados da Prefeitura e Defesa Civil)',
+           'ticker':['SANTA LUZIA: 102 MM EM 3 HORAS','DEFESA CIVIL 199','BOMBEIROS 193'],'falas':falas,
+           'legenda':'⚠️ JUIZ DE FORA — ENCHENTES E DESLIZAMENTOS | 29/11/2026\nChuva de 102 mm em três horas em Santa Luzia, segundo dados da Prefeitura publicados pela imprensa. Houve transbordamentos e deslizamentos. Consulte a Defesa Civil sobre interdições e condições atualizadas. Emergência: 199 ou 193.\nFontes: '+'; '.join(urls)+'\n@previsaomg #JuizDeFora #DefesaCivil'}
+    roteiro.gravar(rot, arq)
+    return [{'id':ident,'arquivo':str(arq),'canal':'previsaomg','publicar':config.modo()=='publicacao'}]
+
 def main():
     agora = datetime.now(FUSO)
-    url, ps = boletim(agora)
-    dados = extrair(ps)
+    try:
+        url, ps = boletim(agora)
+        dados = extrair(ps)
+        if agora.date().isoformat() == '2026-11-29' and len(dados) < 5:
+            raise ValueError('Extração incompleta do boletim já conferido')
+    except Exception as exc:
+        if agora.date().isoformat() != '2026-11-29':
+            raise
+        print('Fonte ao vivo indisponível ou incompleta; usando cópia editorial datada:', type(exc).__name__)
+        url, dados = copia_validada_29()
     out = Path('output')
-    edicoes = gerar(url, dados, agora, out)
+    edicoes = edicao_jf(agora, out) + gerar(url, dados, agora, out)
     out.mkdir(exist_ok=True)
     (out/'radar_regional.json').write_text(json.dumps({'edicoes':edicoes,'fonte':url},ensure_ascii=False))
     print('Cemaden:', url, '| canais:', ', '.join(sorted(dados)) or 'nenhum risco regional extraído')
