@@ -209,16 +209,6 @@ jobs:
             ${{ matrix.item.arquivo }}
           retention-days: 14
 
-      - name: Marcar edição como concluída
-        if: matrix.item.historico != true
-        run: mkdir -p output/ok && echo ok > "output/ok/${{ matrix.item.id }}"
-      - uses: actions/upload-artifact@v4
-        if: matrix.item.historico != true
-        with:
-          name: edicao-ok-${{ matrix.item.id }}
-          path: output/ok
-          retention-days: 3
-
       # Entrega ao repositório do canal (workflow publicar_radar.yml de lá).
       # Sempre entrega quando há token: em simulação o canal só confere conta e
       # legenda (dry-run). Publica de verdade só com modo=publicacao aqui E a
@@ -233,10 +223,14 @@ jobs:
           ID: ${{ matrix.item.id }}
           PUBLICAR: ${{ matrix.item.publicar && 'sim' || 'nao' }}
         run: |
-          test -n "$REDE_TOKEN" || { echo "Sem RADAR_REDE_TOKEN: entrega ao canal desligada."; exit 0; }
+          test -n "$REDE_TOKEN" || { echo "::error::Sem RADAR_REDE_TOKEN: edição não entregue ao canal."; exit 1; }
           TAG="radar-$ID-$GITHUB_RUN_ID"
           ARQS="output/REEL.mp4"; [ -f output/CAPA.jpg ] && ARQS="$ARQS output/CAPA.jpg"
-          gh release create "$TAG" $ARQS --title "$TAG" --notes "Edição extraordinária do radar ($ID). Apagada em 3 dias."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $ARQS --clobber
+          else
+            gh release create "$TAG" $ARQS --title "$TAG" --notes "Edição extraordinária do radar ($ID). Apagada em 3 dias."
+          fi
           BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
           CAPA=""; [ -f output/CAPA.jpg ] && CAPA="$BASE/CAPA.jpg"
           jq -n --arg v "$BASE/REEL.mp4" --arg c "$CAPA" --arg l "$(base64 -w0 output/LEGENDA.txt)" \
@@ -244,3 +238,15 @@ jobs:
             '{event_type:"radar_edicao", client_payload:{video_url:$v, capa_url:$c, legenda_b64:$l, handle:$h, id:$i, publicar:$p}}' \
             | GH_TOKEN="$REDE_TOKEN" gh api "repos/$REPO/dispatches" --input -
           echo "Entregue a $REPO (@$HANDLE), publicar=$PUBLICAR" >> "$GITHUB_STEP_SUMMARY"
+
+      # Só encerrar a pendência depois de entregar ao canal. O recibo final
+      # da Meta permanece no workflow publicar_radar.yml do perfil.
+      - name: Marcar edição como concluída
+        if: matrix.item.historico != true
+        run: mkdir -p output/ok && echo ok > "output/ok/${{ matrix.item.id }}"
+      - uses: actions/upload-artifact@v4
+        if: matrix.item.historico != true
+        with:
+          name: edicao-ok-${{ matrix.item.id }}
+          path: output/ok
+          retention-days: 3
