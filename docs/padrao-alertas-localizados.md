@@ -1,0 +1,4 @@
+# Padrão de alertas meteorológicos localizados
+
+## Regra editorial obrigatória
+Todo aviso oficial deve preservar municípios (códigos IBGE e nomes), regiões/áreas descritas, órgão emissor, evento, severidade, validade e link direto. Não limitar a coleta ao rodízio diário. Não confundir localidades sob aviso com ranking de risco: destacar maior severidade oficial, e identificar separadamente valores dos modelos. Não atribuir risco a bairros sem evidência oficial. Narrar exemplos identificados, mostrar localidades em painéis legíveis e disponibilizar relação completa em legenda ou link oficial se exceder 2.200 caracteres. Consolidar avisos do dia sem ocultar tipos ou áreas distintos. Considerar INMET, IDAP/Defesa Civil, Cemaden e órgãos estaduais; falha da fonte não é ausência de alerta. Validar cancelamentos, atualizações, geocódigos, cobertura e renderização em dry-run antes de publicar. Preservar agendas e antirrepetição.
