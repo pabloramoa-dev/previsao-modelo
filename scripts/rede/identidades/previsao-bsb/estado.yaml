@@ -10,7 +10,7 @@ artigo: ""
 regiao_id: df
 marca: "PREVISÃO BSB"
 marca_falada: "Previsão BSB"
-handle: previsaobsb
+handle: tempobsb
 slogan: "O tempo de Brasília para decidir seu dia."
 repo: "pabloramoa-dev/previsao-bsb"
 
@@ -32,7 +32,7 @@ apresentadores:
   bia: {cargo: "PLANTÃO BSB"}
 
 hashtags:
-  padrao: "#PrevisaoBSB #Brasilia #TempoDF"
+  padrao: "#TempoBSB #Brasilia #TempoDF"
   antes_de_sair: "#PrevisaoRJ #RioDeJaneiro #TempoRJ"
   chove_onde: "#PrevisaoRJ #ChuvaNoRio #TempoRJ"
   fim_de_semana: "#PrevisaoRJ #FimDeSemana #RioDeJaneiro"

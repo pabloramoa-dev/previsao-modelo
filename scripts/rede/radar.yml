@@ -51,7 +51,7 @@ canais:
   previsao-rs:             {uf: RS, handle: previsaors,    repo: pabloramoa-dev/previsao-rs}
   previsao-pr:             {uf: PR, handle: previsaopr,    repo: pabloramoa-dev/previsao-pr}
   previsaomg:              {uf: MG, handle: previsaomg,    repo: pabloramoa-dev/previsaomg}
-  previsao-bsb:            {uf: DF, handle: previsaobsb,   repo: pabloramoa-dev/previsao-bsb}
+  previsao-bsb:            {uf: DF, handle: tempobsb,      repo: pabloramoa-dev/previsao-bsb}
   previsaobahia:           {uf: BA, handle: previsaoba, repo: pabloramoa-dev/previsaobahia, ativo: true}
 
 # @previsaovr: coberto pelo @previsaosulflu (mesmo recorte). Não monitora em

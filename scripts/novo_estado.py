@@ -45,7 +45,7 @@ IGNORAR_CAMINHOS = {Path('scripts/rede'), Path('scripts/novo_estado.py'),
                     Path('tests/test_radar.py'), Path('tests/fixtures/radar')}
 
 # Canais que já existem fora da rede gerada aqui.
-CANAIS_EXISTENTES = ['previsaorj', 'previsao-rj', 'otemposp', 'previsaobsb', 'previsao-bsb',
+CANAIS_EXISTENTES = ['previsaorj', 'previsao-rj', 'otemposp', 'previsaobsb', 'tempobsb', 'previsao-bsb',
                      '@previsaosulflu', 'previsaovr', 'previsao-sul-fluminense',
                      '27148485038175', 'reels/previsao_lib']
 
