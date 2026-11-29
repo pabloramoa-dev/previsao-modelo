@@ -1,0 +1,173 @@
+name: Cemaden — avisos preventivos regionais
+
+# Radar CENTRAL da rede (uma pesquisa serve a todos os canais).
+#   - 07h e 19h (Brasília): pesquisa aprofundada, todos os municípios atendidos.
+#   - alertas oficiais e ocorrências confirmadas são tratados separadamente.
+# Não mexe nos agendamentos das previsões nem dos alertas existentes.
+#
+# Publicação: scripts/rede/radar.yml -> modo. Em "simulacao" (padrão) só gera o
+# relatório, o roteiro e o MP4 como artifact. Nada vai ao Instagram.
+# Custo: R$ 0 — repositório público (Actions grátis), RSS grátis, Tavily e
+# OpenRouter só dentro das franquias gratuitas, com teto no config.
+
+on:
+  schedule:
+    - cron: '0 10,22 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/rede/radar/cemaden.py'
+      - '.github/workflows/cemaden_regional.yml'
+
+permissions:
+  contents: read
+  actions: read      # ler os artifacts edicao-ok-* (vídeo renderizado = edição concluída)
+
+# Grupo exclusivo do radar, sem bloquear previsão regular nem seus publicadores.
+concurrency:
+  group: cemaden-regional
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[cemaden-29-11-2026]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      edicoes: ${{ steps.fila.outputs.edicoes }}
+      total: ${{ steps.fila.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Data do disparo extraordinário
+        if: github.event_name == 'push'
+        run: test "$(TZ=America/Sao_Paulo date +%F)" = "2026-11-29"
+      - run: pip install -q -r requirements/test.txt
+      - name: Consultar boletim oficial e gerar avisos preventivos
+        run: |
+          set -o pipefail
+          PYTHONPATH=scripts/rede python -m radar.cemaden | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fila de avisos
+        id: fila
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json,yaml
+          d=json.load(open('output/radar_regional.json'))
+          canais=yaml.safe_load(open('scripts/rede/radar.yml'))['canais']
+          fila=[dict(e,repo=canais[e['canal']]['repo'],handle=canais[e['canal']]['handle'],historico=False) for e in d['edicoes'] if canais[e['canal']]['repo']]
+          print('edicoes='+json.dumps(fila))
+          print('total='+str(len(fila)))
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radar-${{ github.run_id }}
+          path: |
+            output/radar_regional.json
+            output/radar/**
+          retention-days: 7
+
+  edicao:
+    needs: radar
+    permissions:
+      contents: write     # Release público do MP4 (a Meta baixa de lá)
+      actions: read
+    if: needs.radar.outputs.total != '' && needs.radar.outputs.total != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2  # não saturar runners dos Reels regulares
+      matrix:
+        item: ${{ fromJSON(needs.radar.outputs.edicoes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: 'radar-${{ github.run_id }}', path: output}
+      - name: Preparar HyperFrames
+        uses: ./.github/actions/setup-hyperframes
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Dependências
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg espeak-ng
+          pip install -q -r requirements/test.txt -r requirements/comunicado.txt
+
+      - name: Identidade do canal (personagens e estúdio originais, marca do perfil)
+        env:
+          CANAL: ${{ matrix.item.canal }}
+        run: |
+          if [ -f "scripts/rede/identidades/$CANAL/estado.yaml" ]; then
+            # configuração do motor + identidade própria do canal por cima
+            mkdir -p /tmp/ident && cp config/*.y*ml /tmp/ident/
+            cp "scripts/rede/identidades/$CANAL/estado.yaml" /tmp/ident/estado.yaml
+            echo "PREVISAO_CONFIG_DIR=/tmp/ident" >> "$GITHUB_ENV"; exit 0
+          fi
+          REPO=$(python -c "import yaml;print(yaml.safe_load(open('scripts/rede/radar.yml'))['canais']['$CANAL']['repo'])")
+          git clone -q --depth 1 "https://github.com/$REPO" /tmp/canal
+          test -f /tmp/canal/config/estado.yaml || { echo "Canal sem config/estado.yaml: crie scripts/rede/identidades/$CANAL"; exit 1; }
+          echo "PREVISAO_CONFIG_DIR=/tmp/canal/config" >> "$GITHUB_ENV"
+
+      - name: Renderizar aviso preventivo (Bira e Bia)
+        env:
+          ROTEIRO: ${{ matrix.item.arquivo }}
+          HISTORICO: ${{ matrix.item.historico }}
+        run: |
+          EXTRA=""; [ "$HISTORICO" = "true" ] && EXTRA="--ignorar-validade"   # caso de teste: nunca publica
+          python hyperframes/comunicado_dupla.py "$ROTEIRO" --so-validar $EXTRA
+          python hyperframes/comunicado_dupla.py "$ROTEIRO" --out output/REEL.mp4 $EXTRA
+          QA_DUR_MIN=25 QA_DUR_MAX=100 python scripts/qa_video.py output/REEL.mp4   # alvo 45-75 s
+          { echo "## Roteiro"; echo '```'; cat output/work_comunicado/roteiro.txt; echo '```';
+            echo "## Legenda"; echo '```'; cat output/LEGENDA.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edicao-${{ matrix.item.canal }}-${{ strategy.job-index }}-${{ github.run_id }}
+          path: |
+            output/REEL.mp4
+            output/CAPA.jpg
+            output/LEGENDA.txt
+            ${{ matrix.item.arquivo }}
+          retention-days: 14
+
+      # Entrega ao repositório do canal (workflow publicar_radar.yml de lá).
+      # Sempre entrega quando há token: em simulação o canal só confere conta e
+      # legenda (dry-run). Publica de verdade só com modo=publicacao aqui E a
+      # variável RADAR_PUBLICAR=true no canal. Caso histórico nunca é entregue.
+      - name: Entregar ao canal
+        if: matrix.item.historico != true && matrix.item.repo != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REDE_TOKEN: ${{ secrets.RADAR_REDE_TOKEN }}
+          REPO: ${{ matrix.item.repo }}
+          HANDLE: ${{ matrix.item.handle }}
+          ID: ${{ matrix.item.id }}
+          PUBLICAR: ${{ matrix.item.publicar && 'sim' || 'nao' }}
+        run: |
+          test -n "$REDE_TOKEN" || { echo "::error::Sem RADAR_REDE_TOKEN: edição não entregue ao canal."; exit 1; }
+          TAG="radar-$ID-$GITHUB_RUN_ID"
+          ARQS="output/REEL.mp4"; [ -f output/CAPA.jpg ] && ARQS="$ARQS output/CAPA.jpg"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $ARQS --clobber
+          else
+            gh release create "$TAG" $ARQS --title "$TAG" --notes "Edição extraordinária do radar ($ID). Apagada em 3 dias."
+          fi
+          BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          CAPA=""; [ -f output/CAPA.jpg ] && CAPA="$BASE/CAPA.jpg"
+          jq -n --arg v "$BASE/REEL.mp4" --arg c "$CAPA" --arg l "$(base64 -w0 output/LEGENDA.txt)" \
+                --arg h "$HANDLE" --arg i "$ID" --arg p "$PUBLICAR" \
+            '{event_type:"radar_edicao", client_payload:{video_url:$v, capa_url:$c, legenda_b64:$l, handle:$h, id:$i, publicar:$p}}' \
+            | GH_TOKEN="$REDE_TOKEN" gh api "repos/$REPO/dispatches" --input -
+          echo "Entregue a $REPO (@$HANDLE), publicar=$PUBLICAR" >> "$GITHUB_STEP_SUMMARY"
+
+      # Só encerrar a pendência depois de entregar ao canal. O recibo final
+      # da Meta permanece no workflow publicar_radar.yml do perfil.
+      - name: Marcar edição como concluída
+        if: matrix.item.historico != true
+        run: mkdir -p output/ok && echo ok > "output/ok/${{ matrix.item.id }}"
+      - uses: actions/upload-artifact@v4
+        if: matrix.item.historico != true
+        with:
+          name: edicao-ok-${{ matrix.item.id }}
+          path: output/ok
+          retention-days: 3
