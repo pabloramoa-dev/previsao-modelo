@@ -117,7 +117,7 @@ def _baixar_google(url: str) -> bytes:
     raise RuntimeError('inalcançável')
 
 
-def google_noticias(consulta: str, agora: datetime, janela_h: int = 36, maximo: int = 15) -> list[dict]:
+def google_noticias(consulta: str, agora: datetime, janela_h: int = 36, maximo: int = 60) -> list[dict]:
     url = 'https://news.google.com/rss/search?' + urlencode(
         {'q': consulta, 'hl': 'pt-BR', 'gl': 'BR', 'ceid': 'BR:pt-419'})
     raiz = xml_seguro(_baixar_google(url))
@@ -151,6 +151,17 @@ def termos_eventos() -> str:
 
 def consulta_municipio(cidade: str, uf: str) -> str:
     return f'"{cidade}" {uf} {termos_eventos()} when:2d'
+
+
+def consultas_municipios(municipios: list[dict], uf: str, tamanho: int = 12):
+    """Todos os nomes entram em consultas RSS em lotes pequenos, sem API paga.
+    Cada resultado será associado apenas aos municípios mencionados.
+    """
+    ordenados = sorted((m for m in municipios if m['uf'] == uf), key=lambda m: m['nome'])
+    for inicio in range(0, len(ordenados), tamanho):
+        lote = ordenados[inicio:inicio + tamanho]
+        nomes = ' OR '.join('"' + m['nome'] + '"' for m in lote)
+        yield lote, f'({nomes}) {uf} {termos_eventos()} when:2d'
 
 
 def consultas_regionais(nome_uf: str) -> list[str]:

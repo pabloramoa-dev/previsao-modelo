@@ -1,9 +1,8 @@
 name: Radar de ocorrências regionais
 
 # Radar CENTRAL da rede (uma pesquisa serve a todos os canais).
-#   - a cada 15 min: monitoramento leve (alertas oficiais); alerta grave novo
-#     dispara investigação prioritária na mesma execução
-#   - 05, 08, 11, 14, 17, 20 e 23h (Brasília): pesquisa aprofundada
+#   - 07h e 19h (Brasília): pesquisa aprofundada, todos os municípios atendidos.
+#   - alertas oficiais e ocorrências confirmadas são tratados separadamente.
 # Não mexe nos agendamentos das previsões nem dos alertas existentes.
 #
 # Publicação: scripts/rede/radar.yml -> modo. Em "simulacao" (padrão) só gera o
@@ -15,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "leve ou profunda"
+        description: "Pesquisa aprofundada (manual)"
         type: choice
-        options: [profunda, leve]
+        options: [profunda]
         default: profunda
       caso:
         description: "Opcional: caso histórico offline (ex.: tests/fixtures/radar/barra_mansa_2026-11-26.json)"
@@ -27,13 +26,10 @@ on:
         description: "Renderizar o MP4 das edições geradas?"
         type: boolean
         default: true
-  # Disparo externo de reserva (cron-job.org), como nos outros canais:
-  # POST /repos/pabloramoa-dev/previsao-modelo/dispatches  {"event_type": "radar_leve" | "radar_profunda"}
-  repository_dispatch:
-    types: [radar_leve, radar_profunda]
+  # Somente dois disparos automáticos. Os antigos dispatches externos do radar
+  # não são mais aceitos; os dispatches dos Reels regulares não são alterados.
   schedule:
-    - cron: '*/15 * * * *'                    # leve
-    - cron: '7 2,8,11,14,17,20,23 * * *'      # profunda: 23, 05, 08, 11, 14, 17, 20h BRT
+    - cron: '0 10,22 * * *'                  # 07h e 19h BRT (UTC-3)
   push:
     paths:
       - 'scripts/rede/radar_regional.py'
@@ -47,16 +43,15 @@ permissions:
   contents: read
   actions: read      # ler os artifacts edicao-ok-* (vídeo renderizado = edição concluída)
 
-# Fila por modo: uma execução leve nova não derruba a profunda que espera, e
-# push (só testes) nunca entra na fila.
+# Grupo exclusivo do radar, sem bloquear previsão regular nem seus publicadores.
 concurrency:
-  group: radar-${{ github.event_name == 'push' && github.run_id || ((github.event.schedule == '*/15 * * * *' || github.event.action == 'radar_leve') && 'leve' || 'profunda') }}
+  group: radar-${{ github.event_name == 'push' && github.run_id || 'profunda' }}
   cancel-in-progress: false
 
 jobs:
   radar:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     permissions:
       contents: write     # apagar Releases antigos do radar
       actions: read
@@ -103,11 +98,7 @@ jobs:
             python scripts/rede/radar_regional.py --caso "$CASO" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          MODO=profunda
-          [ "$CRON" = "*/15 * * * *" ] && MODO=leve
-          [ "$DISPARO" = "radar_leve" ] && MODO=leve
-          [ -n "$MODO_MANUAL" ] && MODO="$MODO_MANUAL"
-          python scripts/rede/radar_regional.py --modo "$MODO" | tee -a "$GITHUB_STEP_SUMMARY"
+          python scripts/rede/radar_regional.py --modo profunda | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Guardar estado
         if: always() && github.event_name != 'push'
@@ -130,7 +121,7 @@ jobs:
           fila = [{'id': e.get('id', ''), 'arquivo': e['arquivo'], 'canal': e['canal'],
                    'repo': canais[e['canal']].get('repo') or '', 'handle': canais[e['canal']].get('handle') or '',
                    'publicar': bool(e['publicar']) and not hist,
-                   'historico': hist} for e in d.get('edicoes', [])][:4]
+                   'historico': hist} for e in d.get('edicoes', [])]
           print('edicoes=' + json.dumps(fila))
           print(f'total={len(fila)}')
           EOF
@@ -165,7 +156,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 2  # não saturar runners dos Reels regulares
       matrix:
         item: ${{ fromJSON(needs.radar.outputs.edicoes) }}
     steps:

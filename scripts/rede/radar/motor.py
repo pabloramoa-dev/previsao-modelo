@@ -1,8 +1,7 @@
 """Uma execução do radar.
 
-  leve      (a cada 15 min): só alertas oficiais (Defesa Civil + INMET). Alerta
-            grave novo -> investigação prioritária na hora.
-  profunda  (05, 08, 11, 14, 17, 20, 23h): alertas + varredura RSS por estado +
+  leve      (modo legado, sem agendamento automático).
+  profunda  (07 e 19h BRT): alertas + RSS estadual e municipal em lotes +
             chuva prevista (MET Norway) + investigação hiperlocal dos candidatos.
 
 Fluxo de uma investigação (do mais barato para o mais caro):
@@ -189,6 +188,15 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
 
     alertas = src.alertas_defesa_civil() + src.alertas_inmet()
     chuvas, info_chuva, regionais = [], {}, []
+    cobertura = {'municipios_consultados_rss': 0, 'lotes_rss': 0, 'lotes_com_falha': 0, 'por_uf': {}}
+    pistas_vistas = set()
+
+    def adicionar_pista(m, n):
+        chave = (m['codigo_ibge'], n.get('url') or n.get('titulo'))
+        if chave not in pistas_vistas:
+            pistas_vistas.add(chave)
+            regionais.append({'ibge': m['codigo_ibge'], 'noticia': n})
+
     if modo == 'profunda':
         chuvas, info_chuva = src.chuva(monitorados)
         for nome, ch in config.canais_ativos().items():
@@ -202,7 +210,29 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
                 for n in src.noticias(q):
                     m = municipio_no_titulo(n['titulo'], uf)
                     if m:
-                        regionais.append({'ibge': m['codigo_ibge'], 'noticia': n})
+                        adicionar_pista(m, n)
+        # A varredura estadual sozinha não basta: cada município entra
+        # explicitamente em uma consulta, inclusive fora do rodízio do Reel.
+        for uf in sorted({m['uf'] for m in monitorados}):
+            info = {'municipios': 0, 'lotes': 0, 'falhas': 0}
+            cobertura['por_uf'][uf] = info
+            for lote, q in fontes.consultas_municipios(monitorados, uf):
+                erros_antes = len(getattr(src, 'erros', []))
+                noticias = src.noticias(q)
+                info['lotes'] += 1
+                cobertura['lotes_rss'] += 1
+                if len(getattr(src, 'erros', [])) > erros_antes:
+                    info['falhas'] += 1
+                    cobertura['lotes_com_falha'] += 1
+                    continue
+                info['municipios'] += len(lote)
+                cobertura['municipios_consultados_rss'] += len(lote)
+                for n in noticias:
+                    texto = config.norm(f"{n.get('titulo', '')} {n.get('trecho', '')}")
+                    for municipio in lote:
+                        nome_m = config.norm(municipio['nome'])
+                        if re.search(rf'(?<![a-z]){re.escape(nome_m)}(?![a-z])', texto):
+                            adicionar_pista(municipio, n)
 
     cand = juntar_candidatos(alertas, chuvas, regionais)
     fila = sorted(cand.values(), key=pontuar, reverse=True)
@@ -221,6 +251,17 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
         cotas.prioridade = bool(fila)
     else:
         cotas.prioridade = any(pontuar(c) >= 40 for c in fila)
+    # Cotas pagas continuam limitadas separadamente. Distribuir a investigação
+    # entre UFs evita uma ocorrência grande consumir toda a rodada nacional.
+    if modo == 'profunda':
+        por_uf = {}
+        for c in fila:
+            por_uf.setdefault(c['uf'], []).append(c)
+        fila = []
+        while any(por_uf.values()):
+            cabeceiras = sorted((v[0] for v in por_uf.values() if v), key=pontuar, reverse=True)
+            for c in cabeceiras:
+                fila.append(por_uf[c['uf']].pop(0))
     limite = cfg['investigacao']['max_aprofundados_por_execucao'] if modo == 'profunda' else 2
     resultados, edicoes = [], []
     for c in fila[:cfg['investigacao']['max_candidatos_por_execucao']]:
@@ -260,6 +301,8 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
         'canais': sorted(config.canais_ativos()),
         'alertas_oficiais': len(alertas), 'chuva_prevista': {'gatilhos': len(chuvas), **info_chuva},
         'pistas_regionais': len(regionais), 'candidatos': len(cand),
+        'cobertura_rss': cobertura,
+        'candidatos_nao_investigados': max(0, len(fila) - len(resultados)),
         'investigados': [_resumo(r) for r in resultados], 'edicoes': edicoes,
         'cotas': cotas.resumo(), 'cache_acertos': cache.acertos,
         'erros_de_fonte': getattr(src, 'erros', []),
@@ -291,6 +334,13 @@ def resumo_md(rel: dict) -> str:
          f"Tavily: {rel['cotas']['tavily']['usado_mes']}/{rel['cotas']['tavily']['teto_mes']} no mês · "
          f"OpenRouter: {rel['cotas']['openrouter']['usado_dia']}/{rel['cotas']['openrouter']['teto_dia']} hoje · "
          f"acertos de cache: {rel['cache_acertos']}", '']
+    cobertura = rel.get('cobertura_rss', {})
+    if rel.get('modo_execucao') == 'profunda':
+        L.append(f"RSS municipal: {cobertura.get('municipios_consultados_rss', 0)}/{rel['municipios_monitorados']} municípios; "
+                 f"lotes com falha: {cobertura.get('lotes_com_falha', 0)}; "
+                 f"candidatos não aprofundados: {rel.get('candidatos_nao_investigados', 0)}")
+        for uf, dados in cobertura.get('por_uf', {}).items():
+            L.append(f"- {uf}: {dados['municipios']} municípios consultados; {dados['falhas']} lotes com falha")
     for i in rel['investigados']:
         cl = i['classificacao']
         L.append(f"- **{i['cidade']}/{i['uf']}** → `{cl['status']}` (prioridade {cl['prioridade']}; "

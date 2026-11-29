@@ -111,3 +111,13 @@ def test_negacao_nao_vira_ocorrencia(estado_tmp):
     assert 'transbordamento' not in f['tipos'] and 'deslizamento' not in f['tipos']
     assert f['situacao'] != 'ocorrencia_confirmada'
     assert roteiro.tipo_principal({'tipos': ['transbordamento', 'alagamento']}) == 'alagamento'
+
+
+def test_rss_municipal_cobre_todo_parana():
+    from scripts.rede.radar import fontes, config
+    municipios = config.municipios_monitorados()
+    lotes = list(fontes.consultas_municipios(municipios, 'PR'))
+    codigos = [m['codigo_ibge'] for lote, q in lotes for m in lote]
+    assert len(codigos) == len(set(codigos)) == 399
+    assert all(uf == 'PR' for lote, q in lotes for uf in [m['uf'] for m in lote])
+    assert all('"' + m['nome'] + '"' in q for lote, q in lotes for m in lote)

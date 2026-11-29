@@ -89,8 +89,8 @@ cotas:
 
 # --------------------------------------------------------------- investigação
 investigacao:
-  max_candidatos_por_execucao: 25      # RSS (grátis)
-  max_aprofundados_por_execucao: 4     # Tavily + LLM
+  max_candidatos_por_execucao: 90      # RSS gratuito, por rodada nacional
+  max_aprofundados_por_execucao: 32    # evidências; cotas Tavily/LLM independentes
   janela_noticia_horas: 36             # mais velho que isso não é "atual"
   cache_rss_minutos: 25
   cache_tavily_horas: 6

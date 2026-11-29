@@ -6,8 +6,8 @@ output/; a renderização e a publicação ficam no workflow, travadas pelo modo
 (scripts/rede/radar.yml -> modo: simulacao).
 
     python scripts/rede/radar_regional.py --self-test
-    python scripts/rede/radar_regional.py --modo leve        # a cada 15 min
-    python scripts/rede/radar_regional.py --modo profunda    # 05, 08, 11, 14, 17, 20, 23h
+    python scripts/rede/radar_regional.py --modo leve        # legado, sem cron
+    python scripts/rede/radar_regional.py --modo profunda    # 07 e 19h BRT
     python scripts/rede/radar_regional.py --caso tests/fixtures/radar/barra_mansa_2026-11-26.json
 """
 import argparse
