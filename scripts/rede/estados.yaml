@@ -99,7 +99,7 @@ estados:
     curto: "Bahia"
     artigo: "a"
     titulo: "BAHIA"
-    handle: "previsaobahia"
+    handle: "previsaoba"
     repo: "previsaobahia"
     grupo: "A"
     litoral: true
