@@ -7,7 +7,7 @@ público do previsao-modelo; nenhum outro endereço é aceito.
 Travas:
 - a conta do token tem de ser exatamente o @ do canal pedido;
 - sem --publicar é só conferência (dry-run): nada é criado na Meta;
-- se um post recente do perfil já tem o mesmo título, não publica de novo.
+- se um post recente tem a mesma legenda, não repete; fatos novos podem sair.
 
     python publicar.py --video-url URL --legenda LEGENDA.txt --handle previsaosulflu [--capa-url URL] [--publicar]
 """
@@ -73,8 +73,11 @@ def main() -> None:
     print('destino conferido: @' + handle)
 
     recentes = _req(f'{base}/{user}/media?' + urlencode({'fields': 'caption', 'limit': 25, 'access_token': token}))
-    if any(titulo(m.get('caption') or '') == titulo(legenda) for m in recentes.get('data', [])):
-        sys.exit('DUPLICADA: já existe post recente com este título; nada publicado')
+    def normalizar(texto):
+        return ' '.join((texto or '').split())
+    if any(normalizar(m.get('caption')) == normalizar(legenda) for m in recentes.get('data', [])):
+        print('DUPLICADA: legenda idêntica já publicada; nada publicado')
+        return
 
     print('legenda:\n' + legenda)
     if not a.publicar:
