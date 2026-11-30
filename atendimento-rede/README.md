@@ -77,3 +77,14 @@ A resposta usa horário de Brasília e mostra temperaturas das horas disponívei
   renovar credenciais do serviço sem logar valores, verificar limites/filas
   e persistência, ampliar catálogos, integrar alertas oficiais e só então
   incluir CTA nos respectivos vídeos. Manter RJ/SulFlu no serviço original.
+
+
+## Atualização de fechamento
+
+- MG: 853 municípios; PR: 399; RS: 497; BA: 417; SP: 645 municípios mais 58 pontos editoriais (703 registros); DF: 36 pontos; VR: 5 pontos. Catálogo e códigos IBGE usam dados dos pipelines e kelvins/municipios-brasileiros (MIT); pontos homônimos da capital paulista são desambiguados.
+- `SENDER_DATABASE_URL`: URL PostgreSQL secreta; o backend cria as tabelas e usa lock transacional. `SENDER_REQUIRE_PERSISTENCE=1` impede envios sem banco durável. Não provisionar banco temporário como se fosse permanente: Render Free expira em 30 dias. Testar PostgreSQL real antes do rollout.
+- `avisos.py` consulta CAP IDAP e INMET quando o usuário solicita avisos; exige código IBGE explícito e vigência. Falhas e cobertura incompleta são sinalizadas.
+- `renovar_tokens.py`: verificação de identidade sem mostrar credenciais; execução padrão apenas diagnóstica. `--apply` exige RENDER_API_KEY e SENDER_DATABASE_URL, valida a conta antes e depois do refresh e atualiza apenas INSTAGRAM_CONTAS. Não foi executado com credenciais reais. OAuth 190 de token revogado/expirado requer novo login.
+- O workflow Monitor Sender em main consulta os três endpoints /ping diariamente, às 09:17 BRT, sem enviar DMs. Não comprova entrega.
+- CTA somente depois do teste real individual: "Quer a previsão da sua cidade? Mande o nome do município no Direct." Para comentários: "Comente sua cidade para receber a previsão no Direct." Não ativar CTAs em canais sem atendimento validado.
+- Pré-produção: confirmar persistência real, cadastrar contas com consentimento Meta, validar permissões e assinaturas, teste com conta controlada, verificar carga, só então liberar perfis e CTAs. RJ e SulFlu permanecem como estão.
