@@ -45,11 +45,18 @@ TIME_ZONE = ZoneInfo("America/Sao_Paulo")
 GRAPH = "https://graph.instagram.com/" + os.getenv("META_GRAPH_VERSION", "v27.0")
 
 
+SUBSCRIPTIONS = {}
+
+
 def subscribe_accounts():
     """Inscreve cada conta nos eventos da Meta, sem expor credenciais."""
     for handle, account in ACCOUNTS.items():
+        if not enabled(handle):
+            SUBSCRIPTIONS[handle] = "pausado"
+            continue
         if not all((account.instagram_id, account.access_token, account.app_secret,
                     account.verify_token)):
+            SUBSCRIPTIONS[handle] = "credenciais_incompletas"
             app.logger.warning("Perfil %s com credenciais incompletas", handle)
             continue
         try:
@@ -60,6 +67,7 @@ def subscribe_accounts():
                 timeout=10,
             )
             if response.ok and response.json().get("success", True):
+                SUBSCRIPTIONS[handle] = "confirmado"
                 app.logger.warning("Assinatura Meta confirmada para %s", handle)
             else:
                 # Registrar apenas os codigos de erro, nunca tokens ou corpos completos.
@@ -67,11 +75,13 @@ def subscribe_accounts():
                     meta_error = (response.json().get("error") or {})
                 except ValueError:
                     meta_error = {}
+                SUBSCRIPTIONS[handle] = "oauth_190" if meta_error.get("code") == 190 else "recusado"
                 app.logger.warning(
                     "Assinatura Meta recusada para %s: HTTP %s, codigo=%s, subcodigo=%s, tipo=%s",
                     handle, response.status_code, meta_error.get("code"),
                     meta_error.get("error_subcode"), meta_error.get("type"))
         except (requests.RequestException, ValueError) as error:
+            SUBSCRIPTIONS[handle] = "falha_consulta"
             app.logger.warning("Falha na assinatura Meta para %s: %s",
                                handle, type(error).__name__)
 
@@ -81,7 +91,6 @@ if not ACCOUNTS:
     app.logger.error("INSTAGRAM_CONTAS vazio: nenhum perfil podera responder")
 elif not os.getenv("MET_USER_AGENT"):
     app.logger.warning("MET_USER_AGENT ausente: previsoes nao poderao ser consultadas")
-Thread(target=subscribe_accounts, daemon=True, name="meta-subscriptions").start()
 EXECUTOR = ThreadPoolExecutor(max_workers=4)
 QUEUE_SLOTS = BoundedSemaphore(64)
 DATABASE = os.getenv("ATENDIMENTO_DB", "/tmp/atendimento-rede.sqlite3")
@@ -317,6 +326,7 @@ def ping():
     return {"ok": True, "perfis_configurados": len(ACCOUNTS),
             "perfis": sorted(ACCOUNTS),
             "perfis_habilitados": sorted(h for h in ACCOUNTS if enabled(h)),
+            "assinaturas_meta": dict(SUBSCRIPTIONS),
             "armazenamento_temporario": not DATABASE_URL,
             "persistencia_configurada": bool(DATABASE_URL),
             "credenciais_completas": {
@@ -373,9 +383,20 @@ def webhook(handle):
         for item in entry.get("messaging", []):
             message = item.get("message") or {}
             sender = str(item.get("sender", {}).get("id", ""))
+            timestamp = item.get("timestamp")
+            if timestamp is not None:
+                try:
+                    age = datetime.now(TIME_ZONE).timestamp() - float(timestamp) / 1000
+                    if age > 86400 or age < -300:
+                        continue
+                except (ValueError, TypeError):
+                    continue
             if (sender and sender != instagram_id and not message.get("is_echo")
                     and not message.get("is_self")):
                 if not enqueue(target, "messages", str(message.get("mid", "")),
                                {"id": sender}, message.get("text", ""), sender):
                     abort(503)
     return "", 204
+
+
+Thread(target=subscribe_accounts, daemon=True, name="meta-subscriptions").start()
