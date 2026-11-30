@@ -1,0 +1,45 @@
+name: Monitor Sender
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Diagnosticar serviços
+        shell: bash
+        run: |
+          python - <<'PY'
+          import concurrent.futures, json, urllib.request
+          services = {
+              "RJ": "https://previsaorj-atendimento.onrender.com/ping",
+              "SulFlu": "https://previsaosulflu-dm.onrender.com/ping",
+              "Central": "https://previsao-rede-atendimento.onrender.com/ping",
+          }
+          expected = {"otemposp", "previsaomg", "previsaopr", "previsaors", "previsaovr"}
+          def probe(item):
+              name, url = item
+              try:
+                  with urllib.request.urlopen(url, timeout=100) as response:
+                      data = json.load(response)
+                  if name == "Central":
+                      configured = set(data.get("perfis", []))
+                      missing = expected - configured
+                      complete = data.get("credenciais_completas", {})
+                      invalid = sorted(p for p in expected & configured if not complete.get(p))
+                      print(f"{name}: cadastrados={len(configured)}, faltantes={sorted(missing)}, incompletos={invalid}")
+                      return not missing and not invalid and data.get("ok") is True
+                  print(f"{name}: endpoint respondeu. Entrega real não verificada.")
+                  return data.get("ok", True) is not False
+              except Exception as exc:
+                  print(f"{name}: falha {type(exc).__name__}")
+                  return False
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              results = list(pool.map(probe, services.items()))
+          if not all(results):
+              raise SystemExit("Há serviços ou contas pendentes; consulte os logs Render.")
+          PY
