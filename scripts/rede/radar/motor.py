@@ -173,6 +173,84 @@ def investigar(c: dict, src, cotas, cache, agora: datetime) -> dict:
 
 
 # ------------------------------------------------------------------ execução
+
+def edicoes_defesa_civil(alertas, monitorados, ocorrencias, agora, saida, cfg):
+    """CAP IDAP válido é suficiente para um AVISO, nunca para afirmar ocorrência.
+    Agrupa municípios por aviso e canal, fora da cota de investigação jornalística.
+    """
+    from hashlib import sha256
+    from . import seguranca
+    idx = {m['codigo_ibge']: m for m in monitorados}
+    fila = []
+    vistos = set()
+    niveis = {'Minor': 'baixo', 'Moderate': 'moderado', 'Severe': 'severo', 'Extreme': 'extremo'}
+    for a in alertas:
+        if a.get('fonte') != 'https://idapfile.mdr.gov.br/idap/api/rss/cap' or not a.get('id'):
+            continue
+        if 'defesa civil' not in config.norm(a.get('orgao', '')).replace('_', ' ').replace('-', ' '):
+            continue
+        if a.get('severidade') not in niveis:
+            continue
+        try:
+            inicio = datetime.fromisoformat(a['inicio'])
+            fim = datetime.fromisoformat(a['fim'])
+            if not inicio.tzinfo or not fim.tzinfo or fim <= max(agora, inicio) or inicio > agora + timedelta(hours=24):
+                continue
+        except (KeyError, ValueError, TypeError):
+            continue
+        por_canal = {}
+        for ibge in set(a.get('ibge', [])):
+            if ibge in idx:
+                m = idx[ibge]
+                por_canal.setdefault(m['canal'], []).append(m['nome'])
+        for nome, cidades in por_canal.items():
+            canal = dict(cfg['canais'][nome], nome=nome)
+            cidades = sorted(set(cidades))
+            evento = seguranca.limpar(a.get('evento'), 100)
+            if not evento:
+                continue
+            chave = '|'.join(str(a.get(k, '')) for k in ('orgao', 'id', 'evento', 'severidade', 'inicio', 'fim'))
+            chave += '|' + nome + '|' + '|'.join(cidades)
+            oid = 'dc-' + sha256(chave.encode('utf-8')).hexdigest()[:24]
+            if oid in vistos or ocorrencias.em_producao(oid) or ocorrencias.fatos_ja_publicados(oid):
+                continue
+            vistos.add(oid)
+            nivel = niveis[a['severidade']]
+            i, f = inicio.astimezone(FUSO), fim.astimezone(FUSO)
+            periodo = f"de {i:%d/%m às %H:%M} até {f:%d/%m às %H:%M}"
+            exemplos = ', '.join(cidades[:5])
+            orgao = seguranca.limpar(a['orgao'], 100)
+            orientacao = seguranca.limpar(a.get('instrucoes') or '', 420)
+            descricao = seguranca.limpar(a.get('descricao') or '', 350)
+            falas = [
+                {'cena': 'abertura', 'fala': f'Atenção, {exemplos}! A Defesa Civil emitiu aviso de {evento.lower()}, com severidade {nivel}.'},
+                {'cena': 'alerta', 'titulo': 'AVISO OFICIAL', 'detalhe': exemplos[:100],
+                 'fala': f'O aviso abrange {len(cidades)} município(s) deste canal e vale {periodo}. Confira a lista no vídeo e na fonte oficial.'},
+                {'cena': 'frase', 'fala': descricao or 'O comunicado indica risco, não confirma que o fenômeno já ocorreu.'},
+                {'cena': 'frase', 'fala': orientacao or 'Acompanhe as atualizações da Defesa Civil e siga as orientações para sua localidade.'},
+                {'cena': 'frase', 'fala': 'Em emergência, ligue 199 para a Defesa Civil ou 193 para os Bombeiros.'},
+                {'cena': 'cta', 'chamada': 'COMPARTILHE O AVISO', 'fala': 'Envie este aviso a quem mora nas localidades sob alerta.'},
+            ]
+            lista = ', '.join(cidades)
+            legenda = f"AVISO OFICIAL DA DEFESA CIVIL — {evento} | {nivel}. Validade {periodo}. Municípios: {lista}. "
+            if len(legenda) > 1500:
+                legenda = f"AVISO OFICIAL DA DEFESA CIVIL — {evento} | {nivel}. Validade {periodo}. {len(cidades)} municípios; lista no vídeo e no IDAP oficial. "
+            legenda += 'Risco previsto, não ocorrência confirmada. ' + (orientacao + ' ' if orientacao else '') + 'Emergência: 199 / 193.'
+            rot = {'tipo': 'alerta', 'apresenta': cfg['edicao']['apresenta'],
+                   'validade': f.isoformat(), 'titulo': ('RISCO DE ' + evento.upper())[:34],
+                   'etiquetas': ['DEFESA CIVIL', 'AVISO OFICIAL'], 'ceu': 'chuva', 'trilha': False,
+                   'fonte': orgao + ' — ' + a['fonte'], 'ticker': cidades,
+                   'falas': falas, 'legenda': legenda}
+            arq = saida / 'radar' / oid / 'comunicado.yaml'
+            roteiro.gravar(rot, arq)
+            ocorrencias.registrar_pendente(oid, {'aviso:' + oid}, str(arq), agora.isoformat())
+            dur = round(sum(len(x['fala'].split()) for x in falas) / roteiro.PALAVRAS_POR_SEG, 1)
+            fila.append({'id': oid, 'gerar': True, 'motivo': 'aviso oficial independente da Defesa Civil',
+                         'arquivo': str(arq), 'canal': nome, 'duracao_estimada_s': dur,
+                         'publicar': config.modo() == 'publicacao' and bool(canal.get('repo'))})
+    return fila
+
+
 def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = Path('output'),
              cache=None, cotas=None, ocorrencias=None) -> dict:
     agora = agora or datetime.now(timezone.utc)
@@ -186,7 +264,9 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
     confirmadas = {x.strip() for x in os.environ.get('RADAR_EDICOES_OK', '').split(',') if x.strip()}
     pendencias = ocorrencias.resolver_pendentes(agora, confirmadas)
 
-    alertas = src.alertas_defesa_civil() + src.alertas_inmet()
+    alertas_dc = src.alertas_defesa_civil()
+    edicoes_dc = edicoes_defesa_civil(alertas_dc, monitorados, ocorrencias, agora, saida, cfg)
+    alertas = alertas_dc + src.alertas_inmet()
     chuvas, info_chuva, regionais = [], {}, []
     cobertura = {'municipios_consultados_rss': 0, 'lotes_rss': 0, 'lotes_com_falha': 0, 'por_uf': {}}
     pistas_vistas = set()
@@ -263,7 +343,7 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
             for c in cabeceiras:
                 fila.append(por_uf[c['uf']].pop(0))
     limite = cfg['investigacao']['max_aprofundados_por_execucao'] if modo == 'profunda' else 2
-    resultados, edicoes = [], []
+    resultados, edicoes = [], edicoes_dc
     for c in fila[:cfg['investigacao']['max_candidatos_por_execucao']]:
         if len(resultados) >= limite and not c['pistas'] and not c['alertas']:
             continue
