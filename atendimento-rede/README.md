@@ -48,3 +48,32 @@ python atendimento-rede/gerar_catalogos.py /caminho/fontes > atendimento-rede/ca
 
 As previsões consultam MET Norway Locationforecast com cache de três horas.
 A resposta usa horário de Brasília e mostra temperaturas das horas disponíveis.
+
+
+## Expansão segura — novembro de 2026
+
+- Limites conservadores: 10 atendimentos/dia por seguidor confirmado; 3 por
+  não seguidor ou status desconhecido; 100 por janela móvel de uma hora e
+  1.000 por dia por perfil. São limites de tentativas, não garantias de entrega.
+- Somente interações recebidas. Comentários devem nomear uma localidade
+  (isoladamente ou com intenção meteorológica); a confirmação pública vem
+  apenas depois de a API aceitar o Direct. Não há campanhas em massa.
+- `SENDER_PAUSED`: lista de handles separados por vírgula. `SENDER_ENABLE_NEW`:
+  autorizar expressamente tempobsb/previsaoba após pausa de quatro dias,
+  credenciais e teste. O handle antigo previsaobsb fica desativado.
+- MET Norway é o padrão. `OPEN_METEO_NONCOMMERCIAL=1` habilita Open-Meteo
+  somente quando o uso for elegível ao plano não comercial. Pedido “7 dias”
+  ou “semana” amplia a resposta; não preencher valores ausentes.
+- /ping informa perfis habilitados e se a base está em /tmp. O SQLite em
+  Render Free perde deduplicação e quotas após reinício: não é persistente.
+  Antes de ativar toda a rede, provisionar armazenamento durável e validar
+  comportamento de reinício, concorrência, janela de atendimento e falhas.
+- Catálogos atualizados nesta branch: RS 497 pontos, BA 417, DF 35.
+  PR/MG/SP/VR ainda usam os catálogos editoriais anteriores. O gerador original
+  deverá ser atualizado para não sobrescrever as novas entradas.
+- Testes: `cd atendimento-rede && python -m unittest -v test_sender`.
+- Checklist antes do rollout: verificar tokens Meta por conta, assinatura
+  comments/messages e callback, testar comentário e Direct com conta externa,
+  renovar credenciais do serviço sem logar valores, verificar limites/filas
+  e persistência, ampliar catálogos, integrar alertas oficiais e só então
+  incluir CTA nos respectivos vídeos. Manter RJ/SulFlu no serviço original.
