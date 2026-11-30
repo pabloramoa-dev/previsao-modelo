@@ -125,3 +125,24 @@ def cartazes(beats):
             f=dict(cena="frase",quem=b["quem"],fala=b["fala"])
         falas.append(f)
     return falas
+
+
+def painel_html(d,icone=""):
+    """Painel do alerta apenas, não muda cenas da previsão normal."""
+    if not d.get("fonte_painel"): return None
+    esc=lambda v:html.escape(str(v),quote=True)
+    grau=d.get("grau_alerta","OFICIAL")
+    cor={"VERMELHO":"#bd2828","LARANJA":"#f28c28","AMARELO":"#f5ce39"}.get(grau,"#d63a2f")
+    txt="#14283b" if grau in ("AMARELO","LARANJA") else "#ffffff"
+    linhas=[("ONDE",d["detalhe"]),("VALIDADE",d["validade_painel"])]+[tuple(v) for v in d.get("extras_painel",[])]
+    rows="".join(f'<div style="display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-top:2px dashed #b5c3cf;line-height:1.12"><b style="flex:0 0 160px;font-size:29px;color:#006c72">{esc(k)}</b><span style="flex:1;background:none;border:none;border-radius:0;font-size:36px;color:#14283b;padding:0;text-align:left;max-width:none;line-height:1.12;overflow-wrap:anywhere">{esc(v)}</span></div>' for k,v in linhas)
+    titulo=esc(d["titulo"])
+    fonte=esc(d.get("estado_aviso","AVISO")+" · "+d["fonte_painel"]+" · "+grau)
+    return f'''<div class="al-fundo"></div><div style="position:absolute;top:245px;left:55px;right:110px;padding:26px 30px 28px;background:#f8fafc;border:6px solid #14283b;border-radius:26px;box-shadow:0 12px 0 #14283b;color:#14283b;">
+<div class="al-carimbo" data-layout-allow-overlap="true" style="position:relative;top:auto;left:auto;right:auto;display:flex;justify-content:flex-start;margin-bottom:14px"><span style="background:{cor};color:{txt};font-size:30px;max-width:730px;padding:7px 16px;border:3px solid #14283b;box-shadow:none">{fonte}</span></div>
+<div class="al-titulo" style="position:relative;top:auto;left:auto;right:auto;text-align:left;max-width:680px;min-height:60px;color:#14283b;text-shadow:none;font-size:61px;line-height:1.05;padding-bottom:12px">{titulo}</div>
+<div class="al-icone" style="position:absolute;top:78px;left:auto;right:15px;width:92px;height:92px">{icone}</div>
+<div class="al-det" style="position:relative;top:auto;left:auto;right:auto;display:block">{rows}</div><div class="al-janela" style="display:none"></div></div>'''
+
+def icone_inundacao():
+    return '<svg viewBox="0 0 120 120" width="92" height="92"><path d="M20 58 L60 18 L100 58 H90 V88 H30 V58 Z" fill="#fff" stroke="#14283b" stroke-width="5"/><path d="M10 83 Q25 70 40 83 T70 83 T100 83 T120 83 M10 102 Q25 89 40 102 T70 102 T100 102 T120 102" fill="none" stroke="#60a5fa" stroke-width="9" stroke-linecap="round"/></svg>'
