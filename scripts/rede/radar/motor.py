@@ -235,7 +235,7 @@ def edicoes_defesa_civil(alertas, monitorados, ocorrencias, agora, saida, cfg):
             legenda = f"AVISO OFICIAL DA DEFESA CIVIL — {evento} | {nivel}. Validade {periodo}. Municípios: {lista}. "
             if len(legenda) > 1500:
                 legenda = f"AVISO OFICIAL DA DEFESA CIVIL — {evento} | {nivel}. Validade {periodo}. {len(cidades)} municípios; lista no vídeo e no IDAP oficial. "
-            legenda += 'Risco previsto, não ocorrência confirmada. ' + (orientacao + ' ' if orientacao else '') + 'Emergência: 199 / 193.'
+            legenda += 'Risco previsto, não ocorrência confirmada. ' + (orientacao + ' ' if orientacao else '') + 'Emergência: 199 / 193. {arroba}'
             rot = {'tipo': 'alerta', 'apresenta': cfg['edicao']['apresenta'],
                    'validade': f.isoformat(), 'titulo': ('RISCO DE ' + evento.upper())[:34],
                    'etiquetas': ['DEFESA CIVIL', 'AVISO OFICIAL'], 'ceu': 'chuva', 'trilha': False,
