@@ -6,6 +6,7 @@ import os
 import re
 import sqlite3
 from storage import connect, URL as DATABASE_URL
+from avisos import lookup as official_alerts
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -256,7 +257,7 @@ def process(handle, kind, event_id, recipient, message, user_id):
     if kind == "comments":
         query = normalize(re.sub(r"@[\w.]+", "", message))
         exact = any(query == normalize(place[0]) for place in options)
-        explicit = bool(re.search(r"\b(previsao|tempo|chuva|temperatura|clima|amanha|hoje|vai chover|sete dias|7 dias)\b", query))
+        explicit = bool(re.search(r"\b(previsao|tempo|chuva|temperatura|clima|alerta|alertas|aviso|avisos|inmet|defesa civil|amanha|hoje|vai chover|sete dias|7 dias)\b", query))
         if not options or not (exact or explicit):
             return
     key = (handle, kind, event_id)
@@ -274,7 +275,9 @@ def process(handle, kind, event_id, recipient, message, user_id):
         if len(options) == 1:
             try:
                 answer = forecast(options[0], bool(re.search(r"\b(7 dias|sete dias|semana)\b", normalize(message))))
-            except (requests.RequestException, KeyError, ValueError):
+                if re.search(r"\b(alerta|alertas|aviso|avisos|defesa civil|inmet)\b", normalize(message)):
+                    answer = answer + "\n\n" + official_alerts(handle, options[0][0])
+            except (requests.RequestException, KeyError, ValueError, TypeError):
                 app.logger.warning("Previsão indisponível para %s", handle)
                 answer = "A previsão está temporariamente indisponível. Tente mais tarde."
         elif options:
