@@ -11,3 +11,8 @@ proibidos:
   - "27148485038175"
   - previsao-sul-fluminense
   - reels/previsao_lib
+
+# Monitor central de atendimento: apenas a lista de perfis esperados.
+permitidos_por_arquivo:
+  .github/workflows/monitor_sender.yml:
+    - previsaovr
