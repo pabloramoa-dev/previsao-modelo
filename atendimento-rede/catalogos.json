@@ -1,1 +1,7362 @@
-{"previsaomg":[["Belo Horizonte",-19.9237,-43.9363,["belo horizonte"]],["Contagem",-19.9192,-44.0928,["contagem"]],["Betim",-19.9697,-44.2075,["betim"]],["Uberlândia",-18.9121,-48.2567,["uberlandia","uberlândia"]],["Uberaba",-19.7487,-47.9509,["uberaba"]],["Araguari",-18.6442,-48.1973,["araguari"]],["Juiz de Fora",-21.7577,-43.3444,["juiz de fora"]],["Viçosa",-20.7536,-42.8815,["vicosa","viçosa"]],["Muriaé",-21.128,-42.3704,["muriae","muriaé"]],["Poços de Caldas",-21.7864,-46.5681,["pocos de caldas","poços de caldas"]],["Varginha",-21.5565,-45.4339,["varginha"]],["Pouso Alegre",-22.2309,-45.9361,["pouso alegre"]],["Montes Claros",-16.7306,-43.8708,["montes claros"]],["Janaúba",-15.7984,-43.3071,["janauba","janaúba"]],["Pirapora",-17.3514,-44.9483,["pirapora"]],["Governador Valadares",-18.8584,-41.945,["governador valadares"]],["Ipatinga",-19.4792,-42.5278,["ipatinga"]],["Caratinga",-19.7902,-42.14,["caratinga"]],["Teófilo Otoni",-17.8647,-41.5082,["teofilo otoni","teófilo otoni"]],["Araçuaí",-16.8551,-42.0618,["aracuai","araçuaí"]],["Diamantina",-18.2448,-43.5973,["diamantina"]],["Divinópolis",-20.1703,-44.9109,["divinopolis","divinópolis"]],["Patos de Minas",-18.6044,-46.5096,["patos de minas"]],["Araxá",-19.5984,-46.9491,["araxa","araxá"]]],"previsaopr":[["Curitiba",-25.4195,-49.2646,["curitiba"]],["São José dos Pinhais",-25.5313,-49.2031,["sao jose dos pinhais","são josé dos pinhais"]],["Colombo",-25.2925,-49.2262,["colombo"]],["Paranaguá",-25.5161,-48.5225,["paranagua","paranaguá"]],["Matinhos",-25.8237,-48.549,["matinhos"]],["Guaratuba",-25.8817,-48.5752,["guaratuba"]],["Ponta Grossa",-25.0916,-50.1668,["ponta grossa"]],["Castro",-24.7891,-50.0108,["castro"]],["Telêmaco Borba",-24.3245,-50.6176,["telemaco borba","telêmaco borba"]],["Londrina",-23.304,-51.1691,["londrina"]],["Apucarana",-23.55,-51.4635,["apucarana"]],["Cornélio Procópio",-23.1829,-50.6498,["cornelio procopio","cornélio procópio"]],["Maringá",-23.4205,-51.9333,["maringa","maringá"]],["Umuarama",-23.7656,-53.3201,["umuarama"]],["Paranavaí",-23.0816,-52.4617,["paranavai","paranavaí"]],["Cascavel",-24.9573,-53.459,["cascavel"]],["Foz do Iguaçu",-25.5427,-54.5827,["foz do iguacu","foz do iguaçu"]],["Toledo",-24.7246,-53.7412,["toledo"]]],"previsaors":[["Porto Alegre",-30.0318,-51.2065,["porto alegre"]],["Canoas",-29.9128,-51.1857,["canoas"]],["Novo Hamburgo",-29.6875,-51.1328,["novo hamburgo"]],["São Leopoldo",-29.7545,-51.1498,["são leopoldo","sao leopoldo"]],["Guaíba",-30.1086,-51.3233,["guaíba","guaiba"]],["Lajeado",-29.4591,-51.9644,["lajeado"]],["Estrela",-29.5002,-51.9495,["estrela"]],["Encantado",-29.2351,-51.8703,["encantado"]],["Montenegro",-29.6824,-51.4679,["montenegro"]],["Caxias do Sul",-29.1629,-51.1792,["caxias do sul"]],["Gramado",-29.3734,-50.8762,["gramado"]],["Bento Gonçalves",-29.1662,-51.5165,["bento gonçalves","bento goncalves"]],["Vacaria",-28.5079,-50.9418,["vacaria"]],["São José dos Ausentes",-28.7476,-50.0677,["são josé dos ausentes","sao jose dos ausentes"]],["Farroupilha",-29.2227,-51.3419,["farroupilha"]],["Tramandaí",-29.9841,-50.1322,["tramandaí","tramandai"]],["Torres",-29.3334,-49.7333,["torres"]],["Capão da Canoa",-29.7642,-50.0282,["capão da canoa","capao da canoa"]],["Osório",-29.8881,-50.2667,["osório","osorio"]],["Imbé",-29.9753,-50.1281,["imbé","imbe"]],["Pelotas",-31.7649,-52.3371,["pelotas"]],["Rio Grande",-32.0349,-52.1071,["rio grande"]],["Bagé",-31.3297,-54.0999,["bagé","bage"]],["Sant'Ana do Livramento",-30.8773,-55.5392,["sant'ana do livramento","sant ana do livramento"]],["Santa Vitória do Palmar",-33.525,-53.3717,["santa vitória do palmar","santa vitoria do palmar"]],["Canguçu",-31.396,-52.6783,["canguçu","cangucu"]],["Santa Maria",-29.6868,-53.8149,["santa maria"]],["Santa Cruz do Sul",-29.722,-52.4343,["santa cruz do sul"]],["Cachoeira do Sul",-30.033,-52.8928,["cachoeira do sul"]],["Venâncio Aires",-29.6143,-52.1932,["venâncio aires","venancio aires"]],["Uruguaiana",-29.7614,-57.0853,["uruguaiana"]],["Alegrete",-29.7902,-55.7949,["alegrete"]],["São Borja",-28.6578,-56.0036,["são borja","sao borja"]],["Passo Fundo",-28.2576,-52.4091,["passo fundo"]],["Erechim",-27.6364,-52.2697,["erechim"]],["Ijuí",-28.388,-53.92,["ijuí","ijui"]],["Santo Ângelo",-28.3001,-54.2668,["santo ângelo","santo angelo"]],["Santa Rosa",-27.8702,-54.4796,["santa rosa"]],["Cruz Alta",-28.645,-53.6048,["cruz alta"]]],"otemposp":[["Santana",-23.502,-46.624,[]],["Tremembé",-23.461,-46.601,[]],["Pirituba",-23.491,-46.728,[]],["Perus",-23.405,-46.752,[]],["Sé",-23.5505,-46.6333,[]],["República",-23.543,-46.643,[]],["Pinheiros",-23.565,-46.698,[]],["Butantã",-23.572,-46.718,[]],["Tatuapé",-23.54,-46.575,[]],["Penha",-23.523,-46.546,[]],["Itaquera",-23.54,-46.456,[]],["Cidade Tiradentes",-23.601,-46.406,[]],["Vila Mariana",-23.588,-46.636,[]],["Jabaquara",-23.646,-46.646,[]],["Santo Amaro",-23.653,-46.71,[]],["Grajaú",-23.75,-46.663,[]],["Parelheiros",-23.824,-46.727,[]],["Marsilac",-23.902,-46.709,[]],["Caraguatatuba",-23.6208,-45.4131,[]],["Santos",-23.9608,-46.3336,[]],["Ilha Comprida",-24.74,-47.5425,[]],["Vila Maria",-23.512,-46.583,[]],["Freguesia do Ó",-23.5,-46.7,[]],["Liberdade",-23.557,-46.634,[]],["Lapa",-23.524,-46.703,[]],["Mooca",-23.554,-46.599,[]],["Guaianases",-23.5435,-46.4157,[]],["Ipiranga",-23.585,-46.607,[]],["Campo Limpo",-23.651,-46.766,[]],["Tucuruvi",-23.481,-46.607,[]],["Jaçanã",-23.466,-46.582,[]],["Vila Guilherme",-23.516,-46.61,[]],["Mandaqui",-23.475,-46.636,[]],["Casa Verde",-23.512,-46.661,[]],["Brasilândia",-23.473,-46.69,[]],["Jaraguá",-23.456,-46.746,[]],["Limão",-23.511,-46.675,[]],["Bela Vista",-23.56,-46.645,[]],["Santa Cecília",-23.538,-46.65,[]],["Consolação",-23.555,-46.659,[]],["Bom Retiro",-23.526,-46.633,[]],["Vila Madalena",-23.552,-46.689,[]],["Perdizes",-23.535,-46.673,[]],["Barra Funda",-23.528,-46.666,[]],["Jaguaré",-23.55,-46.744,[]],["Vila Prudente",-23.583,-46.576,[]],["Sapopemba",-23.608,-46.508,[]],["Aricanduva",-23.561,-46.516,[]],["Ermelino Matarazzo",-23.495,-46.477,[]],["São Miguel Paulista",-23.495,-46.443,[]],["Itaim Paulista",-23.499,-46.399,[]],["São Mateus",-23.595,-46.479,[]],["José Bonifácio",-23.566,-46.43,[]],["Saúde",-23.609,-46.639,[]],["Moema",-23.6,-46.663,[]],["Cursino",-23.628,-46.616,[]],["Sacomã",-23.609,-46.595,[]],["Capão Redondo",-23.661,-46.764,[]],["M'Boi Mirim",-23.705,-46.769,[]],["Cidade Ademar",-23.672,-46.66,[]],["Interlagos",-23.683,-46.688,[]],["Ubatuba",-23.433,-45.083,[]],["São Sebastião",-23.806,-45.404,[]],["Ilhabela",-23.814,-45.369,[]],["Guarujá",-23.993,-46.258,[]],["Praia Grande",-24.003,-46.413,[]],["Peruíbe",-24.32,-47.0,[]],["Iguape",-24.708,-47.555,[]],["Cananéia",-25.014,-47.925,[]],["São Vicente",-23.964,-46.391,[]],["Bertioga",-23.85,-46.14,[]],["Mongaguá",-24.09,-46.62,[]],["Itanhaém",-24.184,-46.789,[]]],"previsaobsb":[["Plano Piloto",-15.79,-47.88,["Plano Piloto"]],["Guará",-15.83,-47.98,["Guará"]],["Cruzeiro",-15.79,-47.94,["Cruzeiro"]],["Sudoeste/Octogonal",-15.8,-47.93,["Sudoeste","Octogonal"]],["Candangolândia",-15.85,-47.95,["Candangolândia"]],["Núcleo Bandeirante",-15.87,-47.97,["Núcleo Bandeirante"]],["SIA",-15.81,-47.96,["SIA"]],["Águas Claras",-15.84,-48.02,["Águas Claras"]],["Arniqueira",-15.86,-48.01,["Arniqueira"]],["Sobradinho",-15.65,-47.79,["Sobradinho"]],["Sobradinho II",-15.64,-47.8,["Sobradinho II"]],["Planaltina",-15.62,-47.65,["Planaltina"]],["Arapoanga",-15.65,-47.66,["Arapoanga"]],["Fercal",-15.6,-47.87,["Fercal"]],["Lago Norte",-15.74,-47.87,["Lago Norte"]],["Varjão",-15.72,-47.87,["Varjão"]],["Ceilândia",-15.82,-48.11,["Ceilândia"]],["Taguatinga",-15.83,-48.06,["Taguatinga"]],["Brazlândia",-15.67,-48.2,["Brazlândia"]],["Samambaia",-15.88,-48.09,["Samambaia"]],["Sol Nascente/Pôr do Sol",-15.82,-48.14,["Sol Nascente","Pôr do Sol"]],["SCIA/Estrutural",-15.78,-47.98,["SCIA","Estrutural"]],["Vicente Pires",-15.83,-48.01,["Vicente Pires"]],["Gama",-16.02,-48.06,["Gama"]],["Santa Maria",-16,-47.99,["Santa Maria"]],["Recanto das Emas",-15.92,-48.06,["Recanto das Emas"]],["Riacho Fundo",-15.89,-48.01,["Riacho Fundo"]],["Riacho Fundo II",-15.91,-48.04,["Riacho Fundo II"]],["Park Way",-15.91,-47.94,["Park Way"]],["Água Quente",-16.01,-48.17,["Água Quente"]],["Paranoá",-15.78,-47.78,["Paranoá"]],["São Sebastião",-15.9,-47.78,["São Sebastião"]],["Jardim Botânico",-15.88,-47.82,["Jardim Botânico"]],["Itapoã",-15.76,-47.76,["Itapoã"]],["Lago Sul",-15.84,-47.86,["Lago Sul"]]],"previsaovr":[["Volta Redonda",-22.5202,-44.1043,["voltaredonda"]],["Porto Real",-22.4178,-44.2906,["portoreal"]],["Barra Mansa",-22.5446,-44.1717,["barramansa"]],["Resende",-22.4683,-44.4467,["resende"]],["Angra dos Reis",-23.0067,-44.3181,["angradosreis"]]]}
+{
+ "previsaomg": [
+  [
+   "Belo Horizonte",
+   -19.9237,
+   -43.9363,
+   [
+    "belo horizonte"
+   ]
+  ],
+  [
+   "Contagem",
+   -19.9192,
+   -44.0928,
+   [
+    "contagem"
+   ]
+  ],
+  [
+   "Betim",
+   -19.9697,
+   -44.2075,
+   [
+    "betim"
+   ]
+  ],
+  [
+   "Uberlândia",
+   -18.9121,
+   -48.2567,
+   [
+    "uberlandia",
+    "uberlândia"
+   ]
+  ],
+  [
+   "Uberaba",
+   -19.7487,
+   -47.9509,
+   [
+    "uberaba"
+   ]
+  ],
+  [
+   "Araguari",
+   -18.6442,
+   -48.1973,
+   [
+    "araguari"
+   ]
+  ],
+  [
+   "Juiz de Fora",
+   -21.7577,
+   -43.3444,
+   [
+    "juiz de fora"
+   ]
+  ],
+  [
+   "Viçosa",
+   -20.7536,
+   -42.8815,
+   [
+    "vicosa",
+    "viçosa"
+   ]
+  ],
+  [
+   "Muriaé",
+   -21.128,
+   -42.3704,
+   [
+    "muriae",
+    "muriaé"
+   ]
+  ],
+  [
+   "Poços de Caldas",
+   -21.7864,
+   -46.5681,
+   [
+    "pocos de caldas",
+    "poços de caldas"
+   ]
+  ],
+  [
+   "Varginha",
+   -21.5565,
+   -45.4339,
+   [
+    "varginha"
+   ]
+  ],
+  [
+   "Pouso Alegre",
+   -22.2309,
+   -45.9361,
+   [
+    "pouso alegre"
+   ]
+  ],
+  [
+   "Montes Claros",
+   -16.7306,
+   -43.8708,
+   [
+    "montes claros"
+   ]
+  ],
+  [
+   "Janaúba",
+   -15.7984,
+   -43.3071,
+   [
+    "janauba",
+    "janaúba"
+   ]
+  ],
+  [
+   "Pirapora",
+   -17.3514,
+   -44.9483,
+   [
+    "pirapora"
+   ]
+  ],
+  [
+   "Governador Valadares",
+   -18.8584,
+   -41.945,
+   [
+    "governador valadares"
+   ]
+  ],
+  [
+   "Ipatinga",
+   -19.4792,
+   -42.5278,
+   [
+    "ipatinga"
+   ]
+  ],
+  [
+   "Caratinga",
+   -19.7902,
+   -42.14,
+   [
+    "caratinga"
+   ]
+  ],
+  [
+   "Teófilo Otoni",
+   -17.8647,
+   -41.5082,
+   [
+    "teofilo otoni",
+    "teófilo otoni"
+   ]
+  ],
+  [
+   "Araçuaí",
+   -16.8551,
+   -42.0618,
+   [
+    "aracuai",
+    "araçuaí"
+   ]
+  ],
+  [
+   "Diamantina",
+   -18.2448,
+   -43.5973,
+   [
+    "diamantina"
+   ]
+  ],
+  [
+   "Divinópolis",
+   -20.1703,
+   -44.9109,
+   [
+    "divinopolis",
+    "divinópolis"
+   ]
+  ],
+  [
+   "Patos de Minas",
+   -18.6044,
+   -46.5096,
+   [
+    "patos de minas"
+   ]
+  ],
+  [
+   "Araxá",
+   -19.5984,
+   -46.9491,
+   [
+    "araxa",
+    "araxá"
+   ]
+  ]
+ ],
+ "previsaopr": [
+  [
+   "Curitiba",
+   -25.4195,
+   -49.2646,
+   [
+    "curitiba"
+   ]
+  ],
+  [
+   "São José dos Pinhais",
+   -25.5313,
+   -49.2031,
+   [
+    "sao jose dos pinhais",
+    "são josé dos pinhais"
+   ]
+  ],
+  [
+   "Colombo",
+   -25.2925,
+   -49.2262,
+   [
+    "colombo"
+   ]
+  ],
+  [
+   "Paranaguá",
+   -25.5161,
+   -48.5225,
+   [
+    "paranagua",
+    "paranaguá"
+   ]
+  ],
+  [
+   "Matinhos",
+   -25.8237,
+   -48.549,
+   [
+    "matinhos"
+   ]
+  ],
+  [
+   "Guaratuba",
+   -25.8817,
+   -48.5752,
+   [
+    "guaratuba"
+   ]
+  ],
+  [
+   "Ponta Grossa",
+   -25.0916,
+   -50.1668,
+   [
+    "ponta grossa"
+   ]
+  ],
+  [
+   "Castro",
+   -24.7891,
+   -50.0108,
+   [
+    "castro"
+   ]
+  ],
+  [
+   "Telêmaco Borba",
+   -24.3245,
+   -50.6176,
+   [
+    "telemaco borba",
+    "telêmaco borba"
+   ]
+  ],
+  [
+   "Londrina",
+   -23.304,
+   -51.1691,
+   [
+    "londrina"
+   ]
+  ],
+  [
+   "Apucarana",
+   -23.55,
+   -51.4635,
+   [
+    "apucarana"
+   ]
+  ],
+  [
+   "Cornélio Procópio",
+   -23.1829,
+   -50.6498,
+   [
+    "cornelio procopio",
+    "cornélio procópio"
+   ]
+  ],
+  [
+   "Maringá",
+   -23.4205,
+   -51.9333,
+   [
+    "maringa",
+    "maringá"
+   ]
+  ],
+  [
+   "Umuarama",
+   -23.7656,
+   -53.3201,
+   [
+    "umuarama"
+   ]
+  ],
+  [
+   "Paranavaí",
+   -23.0816,
+   -52.4617,
+   [
+    "paranavai",
+    "paranavaí"
+   ]
+  ],
+  [
+   "Cascavel",
+   -24.9573,
+   -53.459,
+   [
+    "cascavel"
+   ]
+  ],
+  [
+   "Foz do Iguaçu",
+   -25.5427,
+   -54.5827,
+   [
+    "foz do iguacu",
+    "foz do iguaçu"
+   ]
+  ],
+  [
+   "Toledo",
+   -24.7246,
+   -53.7412,
+   [
+    "toledo"
+   ]
+  ]
+ ],
+ "previsaors": [
+  [
+   "Porto Alegre",
+   -30.0318,
+   -51.2065,
+   [
+    "porto alegre"
+   ]
+  ],
+  [
+   "Canoas",
+   -29.9128,
+   -51.1857,
+   [
+    "canoas"
+   ]
+  ],
+  [
+   "Guaíba",
+   -30.1086,
+   -51.3233,
+   [
+    "guaíba",
+    "guaiba"
+   ]
+  ],
+  [
+   "Gravataí",
+   -29.9413,
+   -50.9869,
+   [
+    "gravataí",
+    "gravatai"
+   ]
+  ],
+  [
+   "Viamão",
+   -30.0819,
+   -51.0194,
+   [
+    "viamão",
+    "viamao"
+   ]
+  ],
+  [
+   "Eldorado do Sul",
+   -30.0847,
+   -51.6187,
+   [
+    "eldorado do sul"
+   ]
+  ],
+  [
+   "Cachoeirinha",
+   -29.9472,
+   -51.1016,
+   [
+    "cachoeirinha"
+   ]
+  ],
+  [
+   "Alvorada",
+   -29.9914,
+   -51.0809,
+   [
+    "alvorada"
+   ]
+  ],
+  [
+   "Triunfo",
+   -29.9291,
+   -51.7075,
+   [
+    "triunfo"
+   ]
+  ],
+  [
+   "Novo Hamburgo",
+   -29.6875,
+   -51.1328,
+   [
+    "novo hamburgo"
+   ]
+  ],
+  [
+   "São Leopoldo",
+   -29.7545,
+   -51.1498,
+   [
+    "são leopoldo",
+    "sao leopoldo"
+   ]
+  ],
+  [
+   "Montenegro",
+   -29.6824,
+   -51.4679,
+   [
+    "montenegro"
+   ]
+  ],
+  [
+   "São Sebastião do Caí",
+   -29.5885,
+   -51.3749,
+   [
+    "são sebastião do caí",
+    "sao sebastiao do cai"
+   ]
+  ],
+  [
+   "Feliz",
+   -29.4527,
+   -51.3032,
+   [
+    "feliz"
+   ]
+  ],
+  [
+   "Lindolfo Collor",
+   -29.5859,
+   -51.2141,
+   [
+    "lindolfo collor"
+   ]
+  ],
+  [
+   "Sapiranga",
+   -29.6349,
+   -51.0064,
+   [
+    "sapiranga"
+   ]
+  ],
+  [
+   "Campo Bom",
+   -29.6747,
+   -51.0606,
+   [
+    "campo bom"
+   ]
+  ],
+  [
+   "Esteio",
+   -29.852,
+   -51.1841,
+   [
+    "esteio"
+   ]
+  ],
+  [
+   "Lajeado",
+   -29.4591,
+   -51.9644,
+   [
+    "lajeado"
+   ]
+  ],
+  [
+   "Estrela",
+   -29.5002,
+   -51.9495,
+   [
+    "estrela"
+   ]
+  ],
+  [
+   "Encantado",
+   -29.2351,
+   -51.8703,
+   [
+    "encantado"
+   ]
+  ],
+  [
+   "Muçum",
+   -29.163,
+   -51.8714,
+   [
+    "muçum",
+    "mucum"
+   ]
+  ],
+  [
+   "Roca Sales",
+   -29.2884,
+   -51.8658,
+   [
+    "roca sales"
+   ]
+  ],
+  [
+   "Arroio do Meio",
+   -29.4014,
+   -51.9557,
+   [
+    "arroio do meio"
+   ]
+  ],
+  [
+   "Cruzeiro do Sul",
+   -29.5148,
+   -51.9928,
+   [
+    "cruzeiro do sul"
+   ]
+  ],
+  [
+   "Taquari",
+   -29.7943,
+   -51.8653,
+   [
+    "taquari"
+   ]
+  ],
+  [
+   "Santa Tereza",
+   -29.1655,
+   -51.7351,
+   [
+    "santa tereza"
+   ]
+  ],
+  [
+   "Santa Cruz do Sul",
+   -29.722,
+   -52.4343,
+   [
+    "santa cruz do sul"
+   ]
+  ],
+  [
+   "Venâncio Aires",
+   -29.6143,
+   -52.1932,
+   [
+    "venâncio aires",
+    "venancio aires"
+   ]
+  ],
+  [
+   "Rio Pardo",
+   -29.988,
+   -52.3711,
+   [
+    "rio pardo"
+   ]
+  ],
+  [
+   "Candelária",
+   -29.6684,
+   -52.7895,
+   [
+    "candelária",
+    "candelaria"
+   ]
+  ],
+  [
+   "Passa Sete",
+   -29.4577,
+   -52.9599,
+   [
+    "passa sete"
+   ]
+  ],
+  [
+   "Sobradinho",
+   -29.4194,
+   -53.0326,
+   [
+    "sobradinho"
+   ]
+  ],
+  [
+   "Caxias do Sul",
+   -29.1629,
+   -51.1792,
+   [
+    "caxias do sul"
+   ]
+  ],
+  [
+   "Bento Gonçalves",
+   -29.1662,
+   -51.5165,
+   [
+    "bento gonçalves",
+    "bento goncalves"
+   ]
+  ],
+  [
+   "Farroupilha",
+   -29.2227,
+   -51.3419,
+   [
+    "farroupilha"
+   ]
+  ],
+  [
+   "Gramado",
+   -29.3734,
+   -50.8762,
+   [
+    "gramado"
+   ]
+  ],
+  [
+   "Canela",
+   -29.356,
+   -50.8119,
+   [
+    "canela"
+   ]
+  ],
+  [
+   "Nova Petrópolis",
+   -29.3741,
+   -51.1136,
+   [
+    "nova petrópolis",
+    "nova petropolis"
+   ]
+  ],
+  [
+   "Veranópolis",
+   -28.9312,
+   -51.5516,
+   [
+    "veranópolis",
+    "veranopolis"
+   ]
+  ],
+  [
+   "Nova Prata",
+   -28.7799,
+   -51.6113,
+   [
+    "nova prata"
+   ]
+  ],
+  [
+   "São Domingos do Sul",
+   -28.5312,
+   -51.886,
+   [
+    "são domingos do sul",
+    "sao domingos do sul"
+   ]
+  ],
+  [
+   "David Canabarro",
+   -28.3849,
+   -51.8482,
+   [
+    "david canabarro"
+   ]
+  ],
+  [
+   "Vacaria",
+   -28.5079,
+   -50.9418,
+   [
+    "vacaria"
+   ]
+  ],
+  [
+   "São José dos Ausentes",
+   -28.7476,
+   -50.0677,
+   [
+    "são josé dos ausentes",
+    "sao jose dos ausentes"
+   ]
+  ],
+  [
+   "Lagoa Vermelha",
+   -28.2093,
+   -51.5248,
+   [
+    "lagoa vermelha"
+   ]
+  ],
+  [
+   "Bom Jesus",
+   -28.6697,
+   -50.4295,
+   [
+    "bom jesus"
+   ]
+  ],
+  [
+   "São Francisco de Paula",
+   -29.4404,
+   -50.5828,
+   [
+    "são francisco de paula",
+    "sao francisco de paula"
+   ]
+  ],
+  [
+   "Cambará do Sul",
+   -29.0474,
+   -50.1465,
+   [
+    "cambará do sul",
+    "cambara do sul"
+   ]
+  ],
+  [
+   "Tramandaí",
+   -29.9841,
+   -50.1322,
+   [
+    "tramandaí",
+    "tramandai"
+   ]
+  ],
+  [
+   "Torres",
+   -29.3334,
+   -49.7333,
+   [
+    "torres"
+   ]
+  ],
+  [
+   "Capão da Canoa",
+   -29.7642,
+   -50.0282,
+   [
+    "capão da canoa",
+    "capao da canoa"
+   ]
+  ],
+  [
+   "Osório",
+   -29.8881,
+   -50.2667,
+   [
+    "osório",
+    "osorio"
+   ]
+  ],
+  [
+   "Imbé",
+   -29.9753,
+   -50.1281,
+   [
+    "imbé",
+    "imbe"
+   ]
+  ],
+  [
+   "Cidreira",
+   -30.1604,
+   -50.2337,
+   [
+    "cidreira"
+   ]
+  ],
+  [
+   "Balneário Pinhal",
+   -30.2419,
+   -50.2337,
+   [
+    "balneário pinhal",
+    "balneario pinhal"
+   ]
+  ],
+  [
+   "Mostardas",
+   -31.1054,
+   -50.9167,
+   [
+    "mostardas"
+   ]
+  ],
+  [
+   "Tavares",
+   -31.2843,
+   -51.088,
+   [
+    "tavares"
+   ]
+  ],
+  [
+   "Santa Maria",
+   -29.6868,
+   -53.8149,
+   [
+    "santa maria"
+   ]
+  ],
+  [
+   "Cachoeira do Sul",
+   -30.033,
+   -52.8928,
+   [
+    "cachoeira do sul"
+   ]
+  ],
+  [
+   "Tupanciretã",
+   -29.0858,
+   -53.8445,
+   [
+    "tupanciretã",
+    "tupancireta"
+   ]
+  ],
+  [
+   "Júlio de Castilhos",
+   -29.2299,
+   -53.6772,
+   [
+    "júlio de castilhos",
+    "julio de castilhos"
+   ]
+  ],
+  [
+   "Espumoso",
+   -28.7286,
+   -52.8461,
+   [
+    "espumoso"
+   ]
+  ],
+  [
+   "Soledade",
+   -28.8306,
+   -52.5131,
+   [
+    "soledade"
+   ]
+  ],
+  [
+   "São Sepé",
+   -30.1643,
+   -53.5603,
+   [
+    "são sepé",
+    "sao sepe"
+   ]
+  ],
+  [
+   "Restinga Sêca",
+   -29.8188,
+   -53.3807,
+   [
+    "restinga sêca",
+    "restinga seca"
+   ]
+  ],
+  [
+   "Uruguaiana",
+   -29.7614,
+   -57.0853,
+   [
+    "uruguaiana"
+   ]
+  ],
+  [
+   "Alegrete",
+   -29.7902,
+   -55.7949,
+   [
+    "alegrete"
+   ]
+  ],
+  [
+   "São Borja",
+   -28.6578,
+   -56.0036,
+   [
+    "são borja",
+    "sao borja"
+   ]
+  ],
+  [
+   "Itaqui",
+   -29.1311,
+   -56.5515,
+   [
+    "itaqui"
+   ]
+  ],
+  [
+   "Santiago",
+   -29.1897,
+   -54.8666,
+   [
+    "santiago"
+   ]
+  ],
+  [
+   "Quaraí",
+   -30.384,
+   -56.4483,
+   [
+    "quaraí",
+    "quarai"
+   ]
+  ],
+  [
+   "Itacurubi",
+   -28.7913,
+   -55.2447,
+   [
+    "itacurubi"
+   ]
+  ],
+  [
+   "Pelotas",
+   -31.7649,
+   -52.3371,
+   [
+    "pelotas"
+   ]
+  ],
+  [
+   "Rio Grande",
+   -32.0349,
+   -52.1071,
+   [
+    "rio grande"
+   ]
+  ],
+  [
+   "Bagé",
+   -31.3297,
+   -54.0999,
+   [
+    "bagé",
+    "bage"
+   ]
+  ],
+  [
+   "Sant'Ana do Livramento",
+   -30.8773,
+   -55.5392,
+   [
+    "sant'ana do livramento",
+    "sant ana do livramento"
+   ]
+  ],
+  [
+   "Santa Vitória do Palmar",
+   -33.525,
+   -53.3717,
+   [
+    "santa vitória do palmar",
+    "santa vitoria do palmar"
+   ]
+  ],
+  [
+   "Canguçu",
+   -31.396,
+   -52.6783,
+   [
+    "canguçu",
+    "cangucu"
+   ]
+  ],
+  [
+   "Dom Pedrito",
+   -30.9756,
+   -54.6694,
+   [
+    "dom pedrito"
+   ]
+  ],
+  [
+   "São Gabriel",
+   -30.3337,
+   -54.3217,
+   [
+    "são gabriel",
+    "sao gabriel"
+   ]
+  ],
+  [
+   "São Lourenço do Sul",
+   -31.3564,
+   -51.9715,
+   [
+    "são lourenço do sul",
+    "sao lourenco do sul"
+   ]
+  ],
+  [
+   "Jaguarão",
+   -32.5604,
+   -53.377,
+   [
+    "jaguarão",
+    "jaguarao"
+   ]
+  ],
+  [
+   "Chuí",
+   -33.6866,
+   -53.4594,
+   [
+    "chuí",
+    "chui"
+   ]
+  ],
+  [
+   "Ijuí",
+   -28.388,
+   -53.92,
+   [
+    "ijuí",
+    "ijui"
+   ]
+  ],
+  [
+   "Santo Ângelo",
+   -28.3001,
+   -54.2668,
+   [
+    "santo ângelo",
+    "santo angelo"
+   ]
+  ],
+  [
+   "Santa Rosa",
+   -27.8702,
+   -54.4796,
+   [
+    "santa rosa"
+   ]
+  ],
+  [
+   "Cruz Alta",
+   -28.645,
+   -53.6048,
+   [
+    "cruz alta"
+   ]
+  ],
+  [
+   "São Luiz Gonzaga",
+   -28.412,
+   -54.9559,
+   [
+    "são luiz gonzaga",
+    "sao luiz gonzaga"
+   ]
+  ],
+  [
+   "São Miguel das Missões",
+   -28.556,
+   -54.5559,
+   [
+    "são miguel das missões",
+    "sao miguel das missoes"
+   ]
+  ],
+  [
+   "Bossoroca",
+   -28.7291,
+   -54.9035,
+   [
+    "bossoroca"
+   ]
+  ],
+  [
+   "Humaitá",
+   -27.5691,
+   -53.9695,
+   [
+    "humaitá",
+    "humaita"
+   ]
+  ],
+  [
+   "Garruchos",
+   -28.1944,
+   -55.6383,
+   [
+    "garruchos"
+   ]
+  ],
+  [
+   "Três Passos",
+   -27.4555,
+   -53.9296,
+   [
+    "três passos",
+    "tres passos"
+   ]
+  ],
+  [
+   "Passo Fundo",
+   -28.2576,
+   -52.4091,
+   [
+    "passo fundo"
+   ]
+  ],
+  [
+   "Erechim",
+   -27.6364,
+   -52.2697,
+   [
+    "erechim"
+   ]
+  ],
+  [
+   "Frederico Westphalen",
+   -27.3586,
+   -53.3958,
+   [
+    "frederico westphalen"
+   ]
+  ],
+  [
+   "Sarandi",
+   -27.942,
+   -52.9231,
+   [
+    "sarandi"
+   ]
+  ],
+  [
+   "Nonoai",
+   -27.3689,
+   -52.7756,
+   [
+    "nonoai"
+   ]
+  ],
+  [
+   "Charrua",
+   -27.9493,
+   -52.015,
+   [
+    "charrua"
+   ]
+  ],
+  [
+   "Sertão",
+   -27.9798,
+   -52.2588,
+   [
+    "sertão",
+    "sertao"
+   ]
+  ],
+  [
+   "Gentil",
+   -28.4316,
+   -52.0337,
+   [
+    "gentil"
+   ]
+  ],
+  [
+   "Vicente Dutra",
+   -27.1607,
+   -53.4022,
+   [
+    "vicente dutra"
+   ]
+  ],
+  [
+   "Carazinho",
+   -28.2958,
+   -52.7933,
+   [
+    "carazinho"
+   ]
+  ],
+  [
+   "Sapucaia do Sul",
+   -29.8276,
+   -51.145,
+   [
+    "sapucaia do sul"
+   ]
+  ],
+  [
+   "Nova Santa Rita",
+   -29.8525,
+   -51.2837,
+   [
+    "nova santa rita"
+   ]
+  ],
+  [
+   "Charqueadas",
+   -29.9625,
+   -51.6289,
+   [
+    "charqueadas"
+   ]
+  ],
+  [
+   "São Jerônimo",
+   -29.9716,
+   -51.7251,
+   [
+    "são jerônimo",
+    "sao jeronimo"
+   ]
+  ],
+  [
+   "Butiá",
+   -30.1179,
+   -51.9601,
+   [
+    "butiá",
+    "butia"
+   ]
+  ],
+  [
+   "Barra do Ribeiro",
+   -30.2939,
+   -51.3014,
+   [
+    "barra do ribeiro"
+   ]
+  ],
+  [
+   "Tapes",
+   -30.6683,
+   -51.3991,
+   [
+    "tapes"
+   ]
+  ],
+  [
+   "Camaquã",
+   -30.8489,
+   -51.8043,
+   [
+    "camaquã",
+    "camaqua"
+   ]
+  ],
+  [
+   "Cristal",
+   -31.0046,
+   -52.0436,
+   [
+    "cristal"
+   ]
+  ],
+  [
+   "Taquara",
+   -29.6505,
+   -50.7753,
+   [
+    "taquara"
+   ]
+  ],
+  [
+   "Parobé",
+   -29.6243,
+   -50.8312,
+   [
+    "parobé",
+    "parobe"
+   ]
+  ],
+  [
+   "Igrejinha",
+   -29.5693,
+   -50.7919,
+   [
+    "igrejinha"
+   ]
+  ],
+  [
+   "Três Coroas",
+   -29.5137,
+   -50.7739,
+   [
+    "três coroas",
+    "tres coroas"
+   ]
+  ],
+  [
+   "Rolante",
+   -29.6462,
+   -50.5819,
+   [
+    "rolante"
+   ]
+  ],
+  [
+   "Dois Irmãos",
+   -29.5836,
+   -51.0898,
+   [
+    "dois irmãos",
+    "dois irmaos"
+   ]
+  ],
+  [
+   "Ivoti",
+   -29.5995,
+   -51.1533,
+   [
+    "ivoti"
+   ]
+  ],
+  [
+   "Portão",
+   -29.7015,
+   -51.2429,
+   [
+    "portão",
+    "portao"
+   ]
+  ],
+  [
+   "Estância Velha",
+   -29.6535,
+   -51.1843,
+   [
+    "estância velha",
+    "estancia velha"
+   ]
+  ],
+  [
+   "Araricá",
+   -29.6168,
+   -50.9291,
+   [
+    "araricá",
+    "ararica"
+   ]
+  ],
+  [
+   "Teutônia",
+   -29.4482,
+   -51.8044,
+   [
+    "teutônia",
+    "teutonia"
+   ]
+  ],
+  [
+   "Bom Retiro do Sul",
+   -29.6071,
+   -51.9456,
+   [
+    "bom retiro do sul"
+   ]
+  ],
+  [
+   "Marques de Souza",
+   -29.3311,
+   -52.0973,
+   [
+    "marques de souza"
+   ]
+  ],
+  [
+   "Colinas",
+   -29.3948,
+   -51.8556,
+   [
+    "colinas"
+   ]
+  ],
+  [
+   "Arvorezinha",
+   -28.8737,
+   -52.1781,
+   [
+    "arvorezinha"
+   ]
+  ],
+  [
+   "Putinga",
+   -29.0045,
+   -52.1569,
+   [
+    "putinga"
+   ]
+  ],
+  [
+   "Anta Gorda",
+   -28.9698,
+   -52.0102,
+   [
+    "anta gorda"
+   ]
+  ],
+  [
+   "Ilópolis",
+   -28.9282,
+   -52.1258,
+   [
+    "ilópolis",
+    "ilopolis"
+   ]
+  ],
+  [
+   "Vera Cruz",
+   -29.7184,
+   -52.5152,
+   [
+    "vera cruz"
+   ]
+  ],
+  [
+   "Sinimbu",
+   -29.5357,
+   -52.5304,
+   [
+    "sinimbu"
+   ]
+  ],
+  [
+   "Encruzilhada do Sul",
+   -30.543,
+   -52.5204,
+   [
+    "encruzilhada do sul"
+   ]
+  ],
+  [
+   "Arroio do Tigre",
+   -29.3348,
+   -53.0966,
+   [
+    "arroio do tigre"
+   ]
+  ],
+  [
+   "Pantano Grande",
+   -30.1902,
+   -52.3729,
+   [
+    "pantano grande"
+   ]
+  ],
+  [
+   "Herveiras",
+   -29.4552,
+   -52.6553,
+   [
+    "herveiras"
+   ]
+  ],
+  [
+   "Garibaldi",
+   -29.259,
+   -51.5352,
+   [
+    "garibaldi"
+   ]
+  ],
+  [
+   "Carlos Barbosa",
+   -29.2969,
+   -51.5028,
+   [
+    "carlos barbosa"
+   ]
+  ],
+  [
+   "Flores da Cunha",
+   -29.0261,
+   -51.1875,
+   [
+    "flores da cunha"
+   ]
+  ],
+  [
+   "Antônio Prado",
+   -28.8565,
+   -51.2883,
+   [
+    "antônio prado",
+    "antonio prado"
+   ]
+  ],
+  [
+   "Guaporé",
+   -28.8399,
+   -51.8895,
+   [
+    "guaporé",
+    "guapore"
+   ]
+  ],
+  [
+   "São Marcos",
+   -28.9677,
+   -51.0696,
+   [
+    "são marcos",
+    "sao marcos"
+   ]
+  ],
+  [
+   "Nova Bassano",
+   -28.7291,
+   -51.7072,
+   [
+    "nova bassano"
+   ]
+  ],
+  [
+   "Ipê",
+   -28.8171,
+   -51.2859,
+   [
+    "ipê",
+    "ipe"
+   ]
+  ],
+  [
+   "Muitos Capões",
+   -28.3132,
+   -51.1836,
+   [
+    "muitos capões",
+    "muitos capoes"
+   ]
+  ],
+  [
+   "Esmeralda",
+   -28.0518,
+   -51.1933,
+   [
+    "esmeralda"
+   ]
+  ],
+  [
+   "Xangri-lá",
+   -29.8065,
+   -50.0519,
+   [
+    "xangri-lá",
+    "xangri la"
+   ]
+  ],
+  [
+   "Arroio do Sal",
+   -29.5439,
+   -49.8895,
+   [
+    "arroio do sal"
+   ]
+  ],
+  [
+   "Maquiné",
+   -29.6798,
+   -50.2079,
+   [
+    "maquiné",
+    "maquine"
+   ]
+  ],
+  [
+   "Santo Antônio da Patrulha",
+   -29.8268,
+   -50.5175,
+   [
+    "santo antônio da patrulha",
+    "santo antonio da patrulha"
+   ]
+  ],
+  [
+   "Palmares do Sul",
+   -30.2535,
+   -50.5103,
+   [
+    "palmares do sul"
+   ]
+  ],
+  [
+   "Terra de Areia",
+   -29.5782,
+   -50.0644,
+   [
+    "terra de areia"
+   ]
+  ],
+  [
+   "Agudo",
+   -29.6447,
+   -53.2515,
+   [
+    "agudo"
+   ]
+  ],
+  [
+   "Faxinal do Soturno",
+   -29.5788,
+   -53.4484,
+   [
+    "faxinal do soturno"
+   ]
+  ],
+  [
+   "Nova Palma",
+   -29.471,
+   -53.4689,
+   [
+    "nova palma"
+   ]
+  ],
+  [
+   "Dona Francisca",
+   -29.6195,
+   -53.3617,
+   [
+    "dona francisca"
+   ]
+  ],
+  [
+   "São João do Polêsine",
+   -29.6194,
+   -53.4439,
+   [
+    "são joão do polêsine",
+    "sao joao do polesine"
+   ]
+  ],
+  [
+   "Formigueiro",
+   -30.0035,
+   -53.4959,
+   [
+    "formigueiro"
+   ]
+  ],
+  [
+   "Ivorá",
+   -29.5232,
+   -53.5842,
+   [
+    "ivorá",
+    "ivora"
+   ]
+  ],
+  [
+   "Barra do Quaraí",
+   -30.2029,
+   -57.5497,
+   [
+    "barra do quaraí",
+    "barra do quarai"
+   ]
+  ],
+  [
+   "Manoel Viana",
+   -29.5859,
+   -55.4841,
+   [
+    "manoel viana"
+   ]
+  ],
+  [
+   "Jaguari",
+   -29.4936,
+   -54.703,
+   [
+    "jaguari"
+   ]
+  ],
+  [
+   "São Vicente do Sul",
+   -29.6882,
+   -54.6826,
+   [
+    "são vicente do sul",
+    "sao vicente do sul"
+   ]
+  ],
+  [
+   "São Francisco de Assis",
+   -29.5547,
+   -55.1253,
+   [
+    "são francisco de assis",
+    "sao francisco de assis"
+   ]
+  ],
+  [
+   "Nova Esperança do Sul",
+   -29.4066,
+   -54.8293,
+   [
+    "nova esperança do sul",
+    "nova esperanca do sul"
+   ]
+  ],
+  [
+   "São José do Norte",
+   -32.0151,
+   -52.0331,
+   [
+    "são josé do norte",
+    "sao jose do norte"
+   ]
+  ],
+  [
+   "Arroio Grande",
+   -32.2327,
+   -53.0862,
+   [
+    "arroio grande"
+   ]
+  ],
+  [
+   "Capão do Leão",
+   -31.7565,
+   -52.4889,
+   [
+    "capão do leão",
+    "capao do leao"
+   ]
+  ],
+  [
+   "Rosário do Sul",
+   -30.2515,
+   -54.9221,
+   [
+    "rosário do sul",
+    "rosario do sul"
+   ]
+  ],
+  [
+   "Caçapava do Sul",
+   -30.5144,
+   -53.4827,
+   [
+    "caçapava do sul",
+    "cacapava do sul"
+   ]
+  ],
+  [
+   "Candiota",
+   -31.5516,
+   -53.6773,
+   [
+    "candiota"
+   ]
+  ],
+  [
+   "Pinheiro Machado",
+   -31.5794,
+   -53.3798,
+   [
+    "pinheiro machado"
+   ]
+  ],
+  [
+   "Piratini",
+   -31.4473,
+   -53.0973,
+   [
+    "piratini"
+   ]
+  ],
+  [
+   "Herval",
+   -32.024,
+   -53.3944,
+   [
+    "herval"
+   ]
+  ],
+  [
+   "Pedro Osório",
+   -31.8642,
+   -52.8184,
+   [
+    "pedro osório",
+    "pedro osorio"
+   ]
+  ],
+  [
+   "Turuçu",
+   -31.4173,
+   -52.1706,
+   [
+    "turuçu",
+    "turucu"
+   ]
+  ],
+  [
+   "Amaral Ferrador",
+   -30.8756,
+   -52.2509,
+   [
+    "amaral ferrador"
+   ]
+  ],
+  [
+   "Panambi",
+   -28.2833,
+   -53.5023,
+   [
+    "panambi"
+   ]
+  ],
+  [
+   "Horizontina",
+   -27.6282,
+   -54.3053,
+   [
+    "horizontina"
+   ]
+  ],
+  [
+   "Três de Maio",
+   -27.78,
+   -54.2357,
+   [
+    "três de maio",
+    "tres de maio"
+   ]
+  ],
+  [
+   "Tenente Portela",
+   -27.3711,
+   -53.7585,
+   [
+    "tenente portela"
+   ]
+  ],
+  [
+   "Crissiumal",
+   -27.4999,
+   -54.0994,
+   [
+    "crissiumal"
+   ]
+  ],
+  [
+   "Santo Augusto",
+   -27.8526,
+   -53.7776,
+   [
+    "santo augusto"
+   ]
+  ],
+  [
+   "Tucunduva",
+   -27.6573,
+   -54.4439,
+   [
+    "tucunduva"
+   ]
+  ],
+  [
+   "São Paulo das Missões",
+   -28.0195,
+   -54.9404,
+   [
+    "são paulo das missões",
+    "sao paulo das missoes"
+   ]
+  ],
+  [
+   "Marau",
+   -28.4498,
+   -52.1986,
+   [
+    "marau"
+   ]
+  ],
+  [
+   "Palmeira das Missões",
+   -27.9007,
+   -53.3134,
+   [
+    "palmeira das missões",
+    "palmeira das missoes"
+   ]
+  ],
+  [
+   "Getúlio Vargas",
+   -27.8911,
+   -52.2294,
+   [
+    "getúlio vargas",
+    "getulio vargas"
+   ]
+  ],
+  [
+   "Tapejara",
+   -28.0652,
+   -52.0097,
+   [
+    "tapejara"
+   ]
+  ],
+  [
+   "Sananduva",
+   -27.947,
+   -51.8079,
+   [
+    "sananduva"
+   ]
+  ],
+  [
+   "Machadinho",
+   -27.5667,
+   -51.6668,
+   [
+    "machadinho"
+   ]
+  ],
+  [
+   "Planalto",
+   -27.3297,
+   -53.0575,
+   [
+    "planalto"
+   ]
+  ],
+  [
+   "Ametista do Sul",
+   -27.3607,
+   -53.183,
+   [
+    "ametista do sul"
+   ]
+  ],
+  [
+   "Aceguá",
+   -31.8665,
+   -54.1615,
+   []
+  ],
+  [
+   "Água Santa",
+   -28.1672,
+   -52.031,
+   []
+  ],
+  [
+   "Ajuricaba",
+   -28.2342,
+   -53.7757,
+   []
+  ],
+  [
+   "Alecrim",
+   -27.6579,
+   -54.7649,
+   []
+  ],
+  [
+   "Alegria",
+   -27.8345,
+   -54.0557,
+   []
+  ],
+  [
+   "Almirante Tamandaré do Sul",
+   -28.1149,
+   -52.9142,
+   []
+  ],
+  [
+   "Alpestre",
+   -27.2502,
+   -53.0341,
+   []
+  ],
+  [
+   "Alto Alegre",
+   -28.7769,
+   -52.9893,
+   []
+  ],
+  [
+   "Alto Feliz",
+   -29.3919,
+   -51.3123,
+   []
+  ],
+  [
+   "André da Rocha",
+   -28.6283,
+   -51.5797,
+   []
+  ],
+  [
+   "Arambaré",
+   -30.9092,
+   -51.5046,
+   []
+  ],
+  [
+   "Aratiba",
+   -27.3978,
+   -52.2975,
+   []
+  ],
+  [
+   "Arroio do Padre",
+   -31.4389,
+   -52.4246,
+   []
+  ],
+  [
+   "Arroio dos Ratos",
+   -30.0875,
+   -51.7275,
+   []
+  ],
+  [
+   "Augusto Pestana",
+   -28.5172,
+   -53.9883,
+   []
+  ],
+  [
+   "Áurea",
+   -27.6936,
+   -52.0505,
+   []
+  ],
+  [
+   "Barão",
+   -29.3725,
+   -51.4949,
+   []
+  ],
+  [
+   "Barão de Cotegipe",
+   -27.6208,
+   -52.3798,
+   []
+  ],
+  [
+   "Barão do Triunfo",
+   -30.3891,
+   -51.7384,
+   []
+  ],
+  [
+   "Barra do Guarita",
+   -27.1927,
+   -53.7109,
+   []
+  ],
+  [
+   "Barra do Rio Azul",
+   -27.4069,
+   -52.4084,
+   []
+  ],
+  [
+   "Barra Funda",
+   -27.9205,
+   -53.0391,
+   []
+  ],
+  [
+   "Barracão",
+   -27.6739,
+   -51.4585,
+   []
+  ],
+  [
+   "Barros Cassal",
+   -29.0947,
+   -52.5836,
+   []
+  ],
+  [
+   "Benjamin Constant do Sul",
+   -27.5086,
+   -52.5995,
+   []
+  ],
+  [
+   "Boa Vista das Missões",
+   -27.6671,
+   -53.3102,
+   []
+  ],
+  [
+   "Boa Vista do Buricá",
+   -27.6693,
+   -54.1082,
+   []
+  ],
+  [
+   "Boa Vista do Cadeado",
+   -28.5791,
+   -53.8108,
+   []
+  ],
+  [
+   "Boa Vista do Incra",
+   -28.8185,
+   -53.391,
+   []
+  ],
+  [
+   "Boa Vista do Sul",
+   -29.3544,
+   -51.6687,
+   []
+  ],
+  [
+   "Bom Princípio",
+   -29.4856,
+   -51.3548,
+   []
+  ],
+  [
+   "Bom Progresso",
+   -27.5399,
+   -53.8716,
+   []
+  ],
+  [
+   "Boqueirão do Leão",
+   -29.3046,
+   -52.4284,
+   []
+  ],
+  [
+   "Bozano",
+   -28.3659,
+   -53.772,
+   []
+  ],
+  [
+   "Braga",
+   -27.6173,
+   -53.7405,
+   []
+  ],
+  [
+   "Brochier",
+   -29.5501,
+   -51.5945,
+   []
+  ],
+  [
+   "Cacequi",
+   -29.8883,
+   -54.822,
+   []
+  ],
+  [
+   "Cacique Doble",
+   -27.767,
+   -51.6597,
+   []
+  ],
+  [
+   "Caibaté",
+   -28.2905,
+   -54.6454,
+   []
+  ],
+  [
+   "Caiçara",
+   -27.2791,
+   -53.4257,
+   []
+  ],
+  [
+   "Camargo",
+   -28.588,
+   -52.2003,
+   []
+  ],
+  [
+   "Campestre da Serra",
+   -28.7926,
+   -51.0941,
+   []
+  ],
+  [
+   "Campina das Missões",
+   -27.9888,
+   -54.8416,
+   []
+  ],
+  [
+   "Campinas do Sul",
+   -27.7174,
+   -52.6248,
+   []
+  ],
+  [
+   "Campo Novo",
+   -27.6792,
+   -53.8052,
+   []
+  ],
+  [
+   "Campos Borges",
+   -28.8871,
+   -53.0008,
+   []
+  ],
+  [
+   "Cândido Godói",
+   -27.9515,
+   -54.7517,
+   []
+  ],
+  [
+   "Canudos do Vale",
+   -29.3271,
+   -52.2374,
+   []
+  ],
+  [
+   "Capão Bonito do Sul",
+   -28.1254,
+   -51.3961,
+   []
+  ],
+  [
+   "Capão do Cipó",
+   -28.9312,
+   -54.5558,
+   []
+  ],
+  [
+   "Capela de Santana",
+   -29.6961,
+   -51.328,
+   []
+  ],
+  [
+   "Capitão",
+   -29.2674,
+   -51.9853,
+   []
+  ],
+  [
+   "Capivari do Sul",
+   -30.1383,
+   -50.5152,
+   []
+  ],
+  [
+   "Caraá",
+   -29.7869,
+   -50.4316,
+   []
+  ],
+  [
+   "Carlos Gomes",
+   -27.7167,
+   -51.9121,
+   []
+  ],
+  [
+   "Casca",
+   -28.5605,
+   -51.9815,
+   []
+  ],
+  [
+   "Caseiros",
+   -28.2582,
+   -51.6861,
+   []
+  ],
+  [
+   "Catuípe",
+   -28.2554,
+   -54.0132,
+   []
+  ],
+  [
+   "Centenário",
+   -27.7615,
+   -51.9984,
+   []
+  ],
+  [
+   "Cerrito",
+   -31.8419,
+   -52.8004,
+   []
+  ],
+  [
+   "Cerro Branco",
+   -29.657,
+   -52.9406,
+   []
+  ],
+  [
+   "Cerro Grande",
+   -27.6106,
+   -53.1672,
+   []
+  ],
+  [
+   "Cerro Grande do Sul",
+   -30.5905,
+   -51.7418,
+   []
+  ],
+  [
+   "Cerro Largo",
+   -28.1463,
+   -54.7428,
+   []
+  ],
+  [
+   "Chapada",
+   -28.0559,
+   -53.0665,
+   []
+  ],
+  [
+   "Chiapetta",
+   -27.923,
+   -53.9419,
+   []
+  ],
+  [
+   "Chuvisca",
+   -30.7504,
+   -51.9737,
+   []
+  ],
+  [
+   "Ciríaco",
+   -28.3419,
+   -51.8741,
+   []
+  ],
+  [
+   "Colorado",
+   -28.5258,
+   -52.9928,
+   []
+  ],
+  [
+   "Condor",
+   -28.2075,
+   -53.4905,
+   []
+  ],
+  [
+   "Constantina",
+   -27.732,
+   -52.9938,
+   []
+  ],
+  [
+   "Coqueiro Baixo",
+   -29.1802,
+   -52.0942,
+   []
+  ],
+  [
+   "Coqueiros do Sul",
+   -28.1194,
+   -52.7842,
+   []
+  ],
+  [
+   "Coronel Barros",
+   -28.3921,
+   -54.0686,
+   []
+  ],
+  [
+   "Coronel Bicaco",
+   -27.7197,
+   -53.7022,
+   []
+  ],
+  [
+   "Coronel Pilar",
+   -29.2695,
+   -51.6847,
+   []
+  ],
+  [
+   "Cotiporã",
+   -28.9891,
+   -51.6971,
+   []
+  ],
+  [
+   "Coxilha",
+   -28.128,
+   -52.3023,
+   []
+  ],
+  [
+   "Cristal do Sul",
+   -27.452,
+   -53.2422,
+   []
+  ],
+  [
+   "Cruzaltense",
+   -27.6672,
+   -52.6522,
+   []
+  ],
+  [
+   "Derrubadas",
+   -27.2642,
+   -53.8645,
+   []
+  ],
+  [
+   "Dezesseis de Novembro",
+   -28.219,
+   -55.0617,
+   []
+  ],
+  [
+   "Dilermando de Aguiar",
+   -29.7054,
+   -54.2122,
+   []
+  ],
+  [
+   "Dois Irmãos das Missões",
+   -27.6621,
+   -53.5304,
+   []
+  ],
+  [
+   "Dois Lajeados",
+   -28.983,
+   -51.8396,
+   []
+  ],
+  [
+   "Dom Feliciano",
+   -30.7004,
+   -52.1026,
+   []
+  ],
+  [
+   "Dom Pedro de Alcântara",
+   -29.3639,
+   -49.853,
+   []
+  ],
+  [
+   "Doutor Maurício Cardoso",
+   -27.5103,
+   -54.3577,
+   []
+  ],
+  [
+   "Doutor Ricardo",
+   -29.084,
+   -51.9972,
+   []
+  ],
+  [
+   "Engenho Velho",
+   -27.706,
+   -52.9145,
+   []
+  ],
+  [
+   "Entre Rios do Sul",
+   -27.5298,
+   -52.7347,
+   []
+  ],
+  [
+   "Entre-Ijuís",
+   -28.3686,
+   -54.2686,
+   []
+  ],
+  [
+   "Erebango",
+   -27.8544,
+   -52.3005,
+   []
+  ],
+  [
+   "Ernestina",
+   -28.4977,
+   -52.5836,
+   []
+  ],
+  [
+   "Erval Grande",
+   -27.3926,
+   -52.574,
+   []
+  ],
+  [
+   "Erval Seco",
+   -27.5443,
+   -53.5005,
+   []
+  ],
+  [
+   "Esperança do Sul",
+   -27.3603,
+   -53.9891,
+   []
+  ],
+  [
+   "Estação",
+   -27.9135,
+   -52.2635,
+   []
+  ],
+  [
+   "Estrela Velha",
+   -29.1713,
+   -53.1639,
+   []
+  ],
+  [
+   "Eugênio de Castro",
+   -28.5315,
+   -54.1506,
+   []
+  ],
+  [
+   "Fagundes Varela",
+   -28.8794,
+   -51.7014,
+   []
+  ],
+  [
+   "Faxinalzinho",
+   -27.4238,
+   -52.6789,
+   []
+  ],
+  [
+   "Fazenda Vilanova",
+   -29.5885,
+   -51.8217,
+   []
+  ],
+  [
+   "Floriano Peixoto",
+   -27.8614,
+   -52.0838,
+   []
+  ],
+  [
+   "Fontoura Xavier",
+   -28.9817,
+   -52.3445,
+   []
+  ],
+  [
+   "Forquetinha",
+   -29.3828,
+   -52.0981,
+   []
+  ],
+  [
+   "Fortaleza dos Valos",
+   -28.7986,
+   -53.2249,
+   []
+  ],
+  [
+   "Gaurama",
+   -27.5856,
+   -52.0915,
+   []
+  ],
+  [
+   "General Câmara",
+   -29.9032,
+   -51.7612,
+   []
+  ],
+  [
+   "Giruá",
+   -28.0297,
+   -54.3517,
+   []
+  ],
+  [
+   "Glorinha",
+   -29.8798,
+   -50.7734,
+   []
+  ],
+  [
+   "Gramado dos Loureiros",
+   -27.4429,
+   -52.9149,
+   []
+  ],
+  [
+   "Gramado Xavier",
+   -29.2706,
+   -52.5795,
+   []
+  ],
+  [
+   "Guabiju",
+   -28.5421,
+   -51.6948,
+   []
+  ],
+  [
+   "Guarani das Missões",
+   -28.1491,
+   -54.5629,
+   []
+  ],
+  [
+   "Harmonia",
+   -29.5456,
+   -51.4185,
+   []
+  ],
+  [
+   "Hulha Negra",
+   -31.4067,
+   -53.8667,
+   []
+  ],
+  [
+   "Ibarama",
+   -29.4203,
+   -53.1295,
+   []
+  ],
+  [
+   "Ibiaçá",
+   -28.0566,
+   -51.8599,
+   []
+  ],
+  [
+   "Ibiraiaras",
+   -28.3741,
+   -51.6377,
+   []
+  ],
+  [
+   "Ibirapuitã",
+   -28.6247,
+   -52.5158,
+   []
+  ],
+  [
+   "Ibirubá",
+   -28.6302,
+   -53.0961,
+   []
+  ],
+  [
+   "Imigrante",
+   -29.3508,
+   -51.7748,
+   []
+  ],
+  [
+   "Independência",
+   -27.8354,
+   -54.1886,
+   []
+  ],
+  [
+   "Inhacorá",
+   -27.8752,
+   -54.015,
+   []
+  ],
+  [
+   "Ipiranga do Sul",
+   -27.9404,
+   -52.4271,
+   []
+  ],
+  [
+   "Iraí",
+   -27.1951,
+   -53.2543,
+   []
+  ],
+  [
+   "Itaara",
+   -29.6013,
+   -53.7725,
+   []
+  ],
+  [
+   "Itapuca",
+   -28.7768,
+   -52.1693,
+   []
+  ],
+  [
+   "Itati",
+   -29.4974,
+   -50.1016,
+   []
+  ],
+  [
+   "Itatiba do Sul",
+   -27.3846,
+   -52.4538,
+   []
+  ],
+  [
+   "Jaboticaba",
+   -27.6347,
+   -53.2762,
+   []
+  ],
+  [
+   "Jacuizinho",
+   -29.0401,
+   -53.0657,
+   []
+  ],
+  [
+   "Jacutinga",
+   -27.7291,
+   -52.5372,
+   []
+  ],
+  [
+   "Jaquirana",
+   -28.8811,
+   -50.3637,
+   []
+  ],
+  [
+   "Jari",
+   -29.2922,
+   -54.2237,
+   []
+  ],
+  [
+   "Jóia",
+   -28.6435,
+   -54.1141,
+   []
+  ],
+  [
+   "Lagoa Bonita do Sul",
+   -29.4939,
+   -53.017,
+   []
+  ],
+  [
+   "Lagoa dos Três Cantos",
+   -28.5676,
+   -52.8618,
+   []
+  ],
+  [
+   "Lagoão",
+   -29.2348,
+   -52.7997,
+   []
+  ],
+  [
+   "Lajeado do Bugre",
+   -27.6913,
+   -53.1818,
+   []
+  ],
+  [
+   "Lavras do Sul",
+   -30.8071,
+   -53.8931,
+   []
+  ],
+  [
+   "Liberato Salzano",
+   -27.601,
+   -53.0753,
+   []
+  ],
+  [
+   "Linha Nova",
+   -29.4679,
+   -51.2003,
+   []
+  ],
+  [
+   "Maçambará",
+   -29.1445,
+   -56.0674,
+   []
+  ],
+  [
+   "Mampituba",
+   -29.2136,
+   -49.9311,
+   []
+  ],
+  [
+   "Maratá",
+   -29.5457,
+   -51.5573,
+   []
+  ],
+  [
+   "Marcelino Ramos",
+   -27.4676,
+   -51.9095,
+   []
+  ],
+  [
+   "Mariana Pimentel",
+   -30.353,
+   -51.5803,
+   []
+  ],
+  [
+   "Mariano Moro",
+   -27.3568,
+   -52.1467,
+   []
+  ],
+  [
+   "Mata",
+   -29.5649,
+   -54.4641,
+   []
+  ],
+  [
+   "Mato Castelhano",
+   -28.28,
+   -52.1932,
+   []
+  ],
+  [
+   "Mato Leitão",
+   -29.5285,
+   -52.1278,
+   []
+  ],
+  [
+   "Mato Queimado",
+   -28.252,
+   -54.6159,
+   []
+  ],
+  [
+   "Maximiliano de Almeida",
+   -27.6325,
+   -51.802,
+   []
+  ],
+  [
+   "Minas do Leão",
+   -30.1346,
+   -52.0423,
+   []
+  ],
+  [
+   "Miraguaí",
+   -27.497,
+   -53.6891,
+   []
+  ],
+  [
+   "Montauri",
+   -28.6462,
+   -52.0767,
+   []
+  ],
+  [
+   "Monte Alegre dos Campos",
+   -28.6805,
+   -50.7834,
+   []
+  ],
+  [
+   "Monte Belo do Sul",
+   -29.1607,
+   -51.6333,
+   []
+  ],
+  [
+   "Mormaço",
+   -28.6968,
+   -52.6999,
+   []
+  ],
+  [
+   "Morrinhos do Sul",
+   -29.3578,
+   -49.9328,
+   []
+  ],
+  [
+   "Morro Redondo",
+   -31.5887,
+   -52.6261,
+   []
+  ],
+  [
+   "Morro Reuter",
+   -29.5379,
+   -51.0811,
+   []
+  ],
+  [
+   "Muliterno",
+   -28.3253,
+   -51.7697,
+   []
+  ],
+  [
+   "Não-Me-Toque",
+   -28.4548,
+   -52.8182,
+   []
+  ],
+  [
+   "Nicolau Vergueiro",
+   -28.5298,
+   -52.4676,
+   []
+  ],
+  [
+   "Nova Alvorada",
+   -28.6822,
+   -52.1631,
+   []
+  ],
+  [
+   "Nova Araçá",
+   -28.6537,
+   -51.7458,
+   []
+  ],
+  [
+   "Nova Boa Vista",
+   -27.9926,
+   -52.9784,
+   []
+  ],
+  [
+   "Nova Bréscia",
+   -29.2182,
+   -52.0319,
+   []
+  ],
+  [
+   "Nova Candelária",
+   -27.6137,
+   -54.1074,
+   []
+  ],
+  [
+   "Nova Hartz",
+   -29.5808,
+   -50.9051,
+   []
+  ],
+  [
+   "Nova Pádua",
+   -29.0275,
+   -51.3098,
+   []
+  ],
+  [
+   "Nova Ramada",
+   -28.0667,
+   -53.6992,
+   []
+  ],
+  [
+   "Nova Roma do Sul",
+   -28.9882,
+   -51.4095,
+   []
+  ],
+  [
+   "Novo Barreiro",
+   -27.9077,
+   -53.1103,
+   []
+  ],
+  [
+   "Novo Cabrais",
+   -29.7338,
+   -52.9489,
+   []
+  ],
+  [
+   "Novo Machado",
+   -27.5765,
+   -54.5036,
+   []
+  ],
+  [
+   "Novo Tiradentes",
+   -27.5649,
+   -53.1837,
+   []
+  ],
+  [
+   "Novo Xingu",
+   -27.749,
+   -53.0639,
+   []
+  ],
+  [
+   "Paim Filho",
+   -27.7075,
+   -51.763,
+   []
+  ],
+  [
+   "Palmitinho",
+   -27.3596,
+   -53.558,
+   []
+  ],
+  [
+   "Paraí",
+   -28.5964,
+   -51.7896,
+   []
+  ],
+  [
+   "Paraíso do Sul",
+   -29.6717,
+   -53.144,
+   []
+  ],
+  [
+   "Pareci Novo",
+   -29.6365,
+   -51.3974,
+   []
+  ],
+  [
+   "Passo do Sobrado",
+   -29.748,
+   -52.2748,
+   []
+  ],
+  [
+   "Paulo Bento",
+   -27.7051,
+   -52.4169,
+   []
+  ],
+  [
+   "Paverama",
+   -29.5486,
+   -51.7339,
+   []
+  ],
+  [
+   "Pedras Altas",
+   -31.7365,
+   -53.5814,
+   []
+  ],
+  [
+   "Pejuçara",
+   -28.4283,
+   -53.6579,
+   []
+  ],
+  [
+   "Picada Café",
+   -29.4464,
+   -51.1367,
+   []
+  ],
+  [
+   "Pinhal",
+   -27.508,
+   -53.2082,
+   []
+  ],
+  [
+   "Pinhal da Serra",
+   -27.8751,
+   -51.1673,
+   []
+  ],
+  [
+   "Pinhal Grande",
+   -29.345,
+   -53.3206,
+   []
+  ],
+  [
+   "Pinheirinho do Vale",
+   -27.2109,
+   -53.608,
+   []
+  ],
+  [
+   "Pinto Bandeira",
+   -29.0975,
+   -51.4503,
+   []
+  ],
+  [
+   "Pirapó",
+   -28.0439,
+   -55.2001,
+   []
+  ],
+  [
+   "Poço das Antas",
+   -29.4481,
+   -51.6719,
+   []
+  ],
+  [
+   "Pontão",
+   -28.0585,
+   -52.6791,
+   []
+  ],
+  [
+   "Ponte Preta",
+   -27.6587,
+   -52.4848,
+   []
+  ],
+  [
+   "Porto Lucena",
+   -27.8569,
+   -55.01,
+   []
+  ],
+  [
+   "Porto Mauá",
+   -27.5796,
+   -54.6657,
+   []
+  ],
+  [
+   "Porto Vera Cruz",
+   -27.7405,
+   -54.8994,
+   []
+  ],
+  [
+   "Porto Xavier",
+   -27.9082,
+   -55.1379,
+   []
+  ],
+  [
+   "Pouso Novo",
+   -29.1738,
+   -52.2136,
+   []
+  ],
+  [
+   "Presidente Lucena",
+   -29.5175,
+   -51.1798,
+   []
+  ],
+  [
+   "Progresso",
+   -29.2441,
+   -52.3197,
+   []
+  ],
+  [
+   "Protásio Alves",
+   -28.7572,
+   -51.4757,
+   []
+  ],
+  [
+   "Quatro Irmãos",
+   -27.8257,
+   -52.4424,
+   []
+  ],
+  [
+   "Quevedos",
+   -29.3504,
+   -54.0789,
+   []
+  ],
+  [
+   "Quinze de Novembro",
+   -28.7466,
+   -53.1011,
+   []
+  ],
+  [
+   "Redentora",
+   -27.664,
+   -53.6407,
+   []
+  ],
+  [
+   "Relvado",
+   -29.1164,
+   -52.0778,
+   []
+  ],
+  [
+   "Rio dos Índios",
+   -27.2973,
+   -52.8417,
+   []
+  ],
+  [
+   "Riozinho",
+   -29.639,
+   -50.4488,
+   []
+  ],
+  [
+   "Rodeio Bonito",
+   -27.4742,
+   -53.1706,
+   []
+  ],
+  [
+   "Rolador",
+   -28.2566,
+   -54.8186,
+   []
+  ],
+  [
+   "Ronda Alta",
+   -27.7758,
+   -52.8056,
+   []
+  ],
+  [
+   "Rondinha",
+   -27.8315,
+   -52.9081,
+   []
+  ],
+  [
+   "Roque Gonzales",
+   -28.1297,
+   -55.0266,
+   []
+  ],
+  [
+   "Sagrada Família",
+   -27.7085,
+   -53.1351,
+   []
+  ],
+  [
+   "Saldanha Marinho",
+   -28.3941,
+   -53.097,
+   []
+  ],
+  [
+   "Salto do Jacuí",
+   -29.0951,
+   -53.2133,
+   []
+  ],
+  [
+   "Salvador das Missões",
+   -28.1233,
+   -54.8373,
+   []
+  ],
+  [
+   "Salvador do Sul",
+   -29.4386,
+   -51.5077,
+   []
+  ],
+  [
+   "Santa Bárbara do Sul",
+   -28.3653,
+   -53.251,
+   []
+  ],
+  [
+   "Santa Cecília do Sul",
+   -28.1609,
+   -51.9279,
+   []
+  ],
+  [
+   "Santa Clara do Sul",
+   -29.4747,
+   -52.0843,
+   []
+  ],
+  [
+   "Santa Margarida do Sul",
+   -30.3393,
+   -54.0817,
+   []
+  ],
+  [
+   "Santa Maria do Herval",
+   -29.4902,
+   -50.9919,
+   []
+  ],
+  [
+   "Santana da Boa Vista",
+   -30.8697,
+   -53.11,
+   []
+  ],
+  [
+   "Santo Antônio das Missões",
+   -28.514,
+   -55.2251,
+   []
+  ],
+  [
+   "Santo Antônio do Palma",
+   -28.4956,
+   -52.0267,
+   []
+  ],
+  [
+   "Santo Antônio do Planalto",
+   -28.403,
+   -52.6992,
+   []
+  ],
+  [
+   "Santo Cristo",
+   -27.8263,
+   -54.662,
+   []
+  ],
+  [
+   "Santo Expedito do Sul",
+   -27.9074,
+   -51.6434,
+   []
+  ],
+  [
+   "São João da Urtiga",
+   -27.8195,
+   -51.8257,
+   []
+  ],
+  [
+   "São Jorge",
+   -28.4984,
+   -51.7064,
+   []
+  ],
+  [
+   "São José das Missões",
+   -27.7789,
+   -53.1226,
+   []
+  ],
+  [
+   "São José do Herval",
+   -29.052,
+   -52.295,
+   []
+  ],
+  [
+   "São José do Hortêncio",
+   -29.528,
+   -51.245,
+   []
+  ],
+  [
+   "São José do Inhacorá",
+   -27.7251,
+   -54.1275,
+   []
+  ],
+  [
+   "São José do Ouro",
+   -27.7707,
+   -51.5966,
+   []
+  ],
+  [
+   "São José do Sul",
+   -29.5448,
+   -51.4821,
+   []
+  ],
+  [
+   "São Martinho",
+   -27.7112,
+   -53.9699,
+   []
+  ],
+  [
+   "São Martinho da Serra",
+   -29.5397,
+   -53.859,
+   []
+  ],
+  [
+   "São Nicolau",
+   -28.1834,
+   -55.2654,
+   []
+  ],
+  [
+   "São Pedro da Serra",
+   -29.4193,
+   -51.5134,
+   []
+  ],
+  [
+   "São Pedro das Missões",
+   -27.7706,
+   -53.2513,
+   []
+  ],
+  [
+   "São Pedro do Butiá",
+   -28.1243,
+   -54.8926,
+   []
+  ],
+  [
+   "São Pedro do Sul",
+   -29.6202,
+   -54.1855,
+   []
+  ],
+  [
+   "São Valentim",
+   -27.5583,
+   -52.5237,
+   []
+  ],
+  [
+   "São Valentim do Sul",
+   -29.0451,
+   -51.7684,
+   []
+  ],
+  [
+   "São Valério do Sul",
+   -27.7906,
+   -53.9368,
+   []
+  ],
+  [
+   "São Vendelino",
+   -29.3729,
+   -51.3675,
+   []
+  ],
+  [
+   "Seberi",
+   -27.4829,
+   -53.4026,
+   []
+  ],
+  [
+   "Sede Nova",
+   -27.6367,
+   -53.9493,
+   []
+  ],
+  [
+   "Segredo",
+   -29.3523,
+   -52.9767,
+   []
+  ],
+  [
+   "Selbach",
+   -28.6294,
+   -52.9498,
+   []
+  ],
+  [
+   "Senador Salgado Filho",
+   -28.025,
+   -54.5507,
+   []
+  ],
+  [
+   "Sentinela do Sul",
+   -30.6107,
+   -51.5862,
+   []
+  ],
+  [
+   "Serafina Corrêa",
+   -28.7126,
+   -51.9352,
+   []
+  ],
+  [
+   "Sério",
+   -29.3904,
+   -52.2685,
+   []
+  ],
+  [
+   "Sertão Santana",
+   -30.4562,
+   -51.6017,
+   []
+  ],
+  [
+   "Sete de Setembro",
+   -28.1362,
+   -54.4637,
+   []
+  ],
+  [
+   "Severiano de Almeida",
+   -27.4362,
+   -52.1217,
+   []
+  ],
+  [
+   "Silveira Martins",
+   -29.6467,
+   -53.591,
+   []
+  ],
+  [
+   "Tabaí",
+   -29.643,
+   -51.6823,
+   []
+  ],
+  [
+   "Tapera",
+   -28.6277,
+   -52.8613,
+   []
+  ],
+  [
+   "Taquaruçu do Sul",
+   -27.4005,
+   -53.4702,
+   []
+  ],
+  [
+   "Tio Hugo",
+   -28.5712,
+   -52.5955,
+   []
+  ],
+  [
+   "Tiradentes do Sul",
+   -27.4022,
+   -54.0814,
+   []
+  ],
+  [
+   "Toropi",
+   -29.4782,
+   -54.2244,
+   []
+  ],
+  [
+   "Travesseiro",
+   -29.2977,
+   -52.0532,
+   []
+  ],
+  [
+   "Três Arroios",
+   -27.5003,
+   -52.1448,
+   []
+  ],
+  [
+   "Três Cachoeiras",
+   -29.4487,
+   -49.9275,
+   []
+  ],
+  [
+   "Três Forquilhas",
+   -29.5384,
+   -50.0708,
+   []
+  ],
+  [
+   "Três Palmeiras",
+   -27.6139,
+   -52.8437,
+   []
+  ],
+  [
+   "Trindade do Sul",
+   -27.5239,
+   -52.8956,
+   []
+  ],
+  [
+   "Tunas",
+   -29.1039,
+   -52.9538,
+   []
+  ],
+  [
+   "Tupanci do Sul",
+   -27.9241,
+   -51.5383,
+   []
+  ],
+  [
+   "Tupandi",
+   -29.4772,
+   -51.4174,
+   []
+  ],
+  [
+   "Tuparendi",
+   -27.7598,
+   -54.4814,
+   []
+  ],
+  [
+   "Ubiretama",
+   -28.0404,
+   -54.686,
+   []
+  ],
+  [
+   "União da Serra",
+   -28.7833,
+   -52.0238,
+   []
+  ],
+  [
+   "Unistalda",
+   -29.04,
+   -55.1517,
+   []
+  ],
+  [
+   "Vale do Sol",
+   -29.5967,
+   -52.6839,
+   []
+  ],
+  [
+   "Vale Real",
+   -29.3919,
+   -51.2559,
+   []
+  ],
+  [
+   "Vale Verde",
+   -29.7864,
+   -52.1857,
+   []
+  ],
+  [
+   "Vanini",
+   -28.4758,
+   -51.8447,
+   []
+  ],
+  [
+   "Vespasiano Corrêa",
+   -29.0655,
+   -51.8625,
+   []
+  ],
+  [
+   "Viadutos",
+   -27.5716,
+   -52.0211,
+   []
+  ],
+  [
+   "Victor Graeff",
+   -28.5632,
+   -52.7495,
+   []
+  ],
+  [
+   "Vila Flores",
+   -28.8598,
+   -51.5504,
+   []
+  ],
+  [
+   "Vila Lângaro",
+   -28.1062,
+   -52.1438,
+   []
+  ],
+  [
+   "Vila Maria",
+   -28.5359,
+   -52.1486,
+   []
+  ],
+  [
+   "Vila Nova do Sul",
+   -30.3461,
+   -53.876,
+   []
+  ],
+  [
+   "Vista Alegre",
+   -27.3686,
+   -53.4919,
+   []
+  ],
+  [
+   "Vista Alegre do Prata",
+   -28.8052,
+   -51.7947,
+   []
+  ],
+  [
+   "Vista Gaúcha",
+   -27.2902,
+   -53.6974,
+   []
+  ],
+  [
+   "Vitória das Missões",
+   -28.3516,
+   -54.504,
+   []
+  ],
+  [
+   "Westfália",
+   -29.4263,
+   -51.7645,
+   []
+  ]
+ ],
+ "otemposp": [
+  [
+   "Santana",
+   -23.502,
+   -46.624,
+   []
+  ],
+  [
+   "Tremembé",
+   -23.461,
+   -46.601,
+   []
+  ],
+  [
+   "Pirituba",
+   -23.491,
+   -46.728,
+   []
+  ],
+  [
+   "Perus",
+   -23.405,
+   -46.752,
+   []
+  ],
+  [
+   "Sé",
+   -23.5505,
+   -46.6333,
+   []
+  ],
+  [
+   "República",
+   -23.543,
+   -46.643,
+   []
+  ],
+  [
+   "Pinheiros",
+   -23.565,
+   -46.698,
+   []
+  ],
+  [
+   "Butantã",
+   -23.572,
+   -46.718,
+   []
+  ],
+  [
+   "Tatuapé",
+   -23.54,
+   -46.575,
+   []
+  ],
+  [
+   "Penha",
+   -23.523,
+   -46.546,
+   []
+  ],
+  [
+   "Itaquera",
+   -23.54,
+   -46.456,
+   []
+  ],
+  [
+   "Cidade Tiradentes",
+   -23.601,
+   -46.406,
+   []
+  ],
+  [
+   "Vila Mariana",
+   -23.588,
+   -46.636,
+   []
+  ],
+  [
+   "Jabaquara",
+   -23.646,
+   -46.646,
+   []
+  ],
+  [
+   "Santo Amaro",
+   -23.653,
+   -46.71,
+   []
+  ],
+  [
+   "Grajaú",
+   -23.75,
+   -46.663,
+   []
+  ],
+  [
+   "Parelheiros",
+   -23.824,
+   -46.727,
+   []
+  ],
+  [
+   "Marsilac",
+   -23.902,
+   -46.709,
+   []
+  ],
+  [
+   "Caraguatatuba",
+   -23.6208,
+   -45.4131,
+   []
+  ],
+  [
+   "Santos",
+   -23.9608,
+   -46.3336,
+   []
+  ],
+  [
+   "Ilha Comprida",
+   -24.74,
+   -47.5425,
+   []
+  ],
+  [
+   "Vila Maria",
+   -23.512,
+   -46.583,
+   []
+  ],
+  [
+   "Freguesia do Ó",
+   -23.5,
+   -46.7,
+   []
+  ],
+  [
+   "Liberdade",
+   -23.557,
+   -46.634,
+   []
+  ],
+  [
+   "Lapa",
+   -23.524,
+   -46.703,
+   []
+  ],
+  [
+   "Mooca",
+   -23.554,
+   -46.599,
+   []
+  ],
+  [
+   "Guaianases",
+   -23.5435,
+   -46.4157,
+   []
+  ],
+  [
+   "Ipiranga",
+   -23.585,
+   -46.607,
+   []
+  ],
+  [
+   "Campo Limpo",
+   -23.651,
+   -46.766,
+   []
+  ],
+  [
+   "Tucuruvi",
+   -23.481,
+   -46.607,
+   []
+  ],
+  [
+   "Jaçanã",
+   -23.466,
+   -46.582,
+   []
+  ],
+  [
+   "Vila Guilherme",
+   -23.516,
+   -46.61,
+   []
+  ],
+  [
+   "Mandaqui",
+   -23.475,
+   -46.636,
+   []
+  ],
+  [
+   "Casa Verde",
+   -23.512,
+   -46.661,
+   []
+  ],
+  [
+   "Brasilândia",
+   -23.473,
+   -46.69,
+   []
+  ],
+  [
+   "Jaraguá",
+   -23.456,
+   -46.746,
+   []
+  ],
+  [
+   "Limão",
+   -23.511,
+   -46.675,
+   []
+  ],
+  [
+   "Bela Vista",
+   -23.56,
+   -46.645,
+   []
+  ],
+  [
+   "Santa Cecília",
+   -23.538,
+   -46.65,
+   []
+  ],
+  [
+   "Consolação",
+   -23.555,
+   -46.659,
+   []
+  ],
+  [
+   "Bom Retiro",
+   -23.526,
+   -46.633,
+   []
+  ],
+  [
+   "Vila Madalena",
+   -23.552,
+   -46.689,
+   []
+  ],
+  [
+   "Perdizes",
+   -23.535,
+   -46.673,
+   []
+  ],
+  [
+   "Barra Funda",
+   -23.528,
+   -46.666,
+   []
+  ],
+  [
+   "Jaguaré",
+   -23.55,
+   -46.744,
+   []
+  ],
+  [
+   "Vila Prudente",
+   -23.583,
+   -46.576,
+   []
+  ],
+  [
+   "Sapopemba",
+   -23.608,
+   -46.508,
+   []
+  ],
+  [
+   "Aricanduva",
+   -23.561,
+   -46.516,
+   []
+  ],
+  [
+   "Ermelino Matarazzo",
+   -23.495,
+   -46.477,
+   []
+  ],
+  [
+   "São Miguel Paulista",
+   -23.495,
+   -46.443,
+   []
+  ],
+  [
+   "Itaim Paulista",
+   -23.499,
+   -46.399,
+   []
+  ],
+  [
+   "São Mateus",
+   -23.595,
+   -46.479,
+   []
+  ],
+  [
+   "José Bonifácio",
+   -23.566,
+   -46.43,
+   []
+  ],
+  [
+   "Saúde",
+   -23.609,
+   -46.639,
+   []
+  ],
+  [
+   "Moema",
+   -23.6,
+   -46.663,
+   []
+  ],
+  [
+   "Cursino",
+   -23.628,
+   -46.616,
+   []
+  ],
+  [
+   "Sacomã",
+   -23.609,
+   -46.595,
+   []
+  ],
+  [
+   "Capão Redondo",
+   -23.661,
+   -46.764,
+   []
+  ],
+  [
+   "M'Boi Mirim",
+   -23.705,
+   -46.769,
+   []
+  ],
+  [
+   "Cidade Ademar",
+   -23.672,
+   -46.66,
+   []
+  ],
+  [
+   "Interlagos",
+   -23.683,
+   -46.688,
+   []
+  ],
+  [
+   "Ubatuba",
+   -23.433,
+   -45.083,
+   []
+  ],
+  [
+   "São Sebastião",
+   -23.806,
+   -45.404,
+   []
+  ],
+  [
+   "Ilhabela",
+   -23.814,
+   -45.369,
+   []
+  ],
+  [
+   "Guarujá",
+   -23.993,
+   -46.258,
+   []
+  ],
+  [
+   "Praia Grande",
+   -24.003,
+   -46.413,
+   []
+  ],
+  [
+   "Peruíbe",
+   -24.32,
+   -47,
+   []
+  ],
+  [
+   "Iguape",
+   -24.708,
+   -47.555,
+   []
+  ],
+  [
+   "Cananéia",
+   -25.014,
+   -47.925,
+   []
+  ],
+  [
+   "São Vicente",
+   -23.964,
+   -46.391,
+   []
+  ],
+  [
+   "Bertioga",
+   -23.85,
+   -46.14,
+   []
+  ],
+  [
+   "Mongaguá",
+   -24.09,
+   -46.62,
+   []
+  ],
+  [
+   "Itanhaém",
+   -24.184,
+   -46.789,
+   []
+  ]
+ ],
+ "previsaobsb": [
+  [
+   "Plano Piloto",
+   -15.79,
+   -47.88,
+   [
+    "Plano Piloto"
+   ]
+  ],
+  [
+   "Guará",
+   -15.83,
+   -47.98,
+   [
+    "Guará"
+   ]
+  ],
+  [
+   "Cruzeiro",
+   -15.79,
+   -47.94,
+   [
+    "Cruzeiro"
+   ]
+  ],
+  [
+   "Sudoeste/Octogonal",
+   -15.8,
+   -47.93,
+   [
+    "Sudoeste",
+    "Octogonal"
+   ]
+  ],
+  [
+   "Candangolândia",
+   -15.85,
+   -47.95,
+   [
+    "Candangolândia"
+   ]
+  ],
+  [
+   "Núcleo Bandeirante",
+   -15.87,
+   -47.97,
+   [
+    "Núcleo Bandeirante"
+   ]
+  ],
+  [
+   "SIA",
+   -15.81,
+   -47.96,
+   [
+    "SIA"
+   ]
+  ],
+  [
+   "Águas Claras",
+   -15.84,
+   -48.02,
+   [
+    "Águas Claras"
+   ]
+  ],
+  [
+   "Arniqueira",
+   -15.86,
+   -48.01,
+   [
+    "Arniqueira"
+   ]
+  ],
+  [
+   "Sobradinho",
+   -15.65,
+   -47.79,
+   [
+    "Sobradinho"
+   ]
+  ],
+  [
+   "Sobradinho II",
+   -15.64,
+   -47.8,
+   [
+    "Sobradinho II"
+   ]
+  ],
+  [
+   "Planaltina",
+   -15.62,
+   -47.65,
+   [
+    "Planaltina"
+   ]
+  ],
+  [
+   "Arapoanga",
+   -15.65,
+   -47.66,
+   [
+    "Arapoanga"
+   ]
+  ],
+  [
+   "Fercal",
+   -15.6,
+   -47.87,
+   [
+    "Fercal"
+   ]
+  ],
+  [
+   "Lago Norte",
+   -15.74,
+   -47.87,
+   [
+    "Lago Norte"
+   ]
+  ],
+  [
+   "Varjão",
+   -15.72,
+   -47.87,
+   [
+    "Varjão"
+   ]
+  ],
+  [
+   "Ceilândia",
+   -15.82,
+   -48.11,
+   [
+    "Ceilândia"
+   ]
+  ],
+  [
+   "Taguatinga",
+   -15.83,
+   -48.06,
+   [
+    "Taguatinga"
+   ]
+  ],
+  [
+   "Brazlândia",
+   -15.67,
+   -48.2,
+   [
+    "Brazlândia"
+   ]
+  ],
+  [
+   "Samambaia",
+   -15.88,
+   -48.09,
+   [
+    "Samambaia"
+   ]
+  ],
+  [
+   "Sol Nascente/Pôr do Sol",
+   -15.82,
+   -48.14,
+   [
+    "Sol Nascente",
+    "Pôr do Sol"
+   ]
+  ],
+  [
+   "SCIA/Estrutural",
+   -15.78,
+   -47.98,
+   [
+    "SCIA",
+    "Estrutural"
+   ]
+  ],
+  [
+   "Vicente Pires",
+   -15.83,
+   -48.01,
+   [
+    "Vicente Pires"
+   ]
+  ],
+  [
+   "Gama",
+   -16.02,
+   -48.06,
+   [
+    "Gama"
+   ]
+  ],
+  [
+   "Santa Maria",
+   -16,
+   -47.99,
+   [
+    "Santa Maria"
+   ]
+  ],
+  [
+   "Recanto das Emas",
+   -15.92,
+   -48.06,
+   [
+    "Recanto das Emas"
+   ]
+  ],
+  [
+   "Riacho Fundo",
+   -15.89,
+   -48.01,
+   [
+    "Riacho Fundo"
+   ]
+  ],
+  [
+   "Riacho Fundo II",
+   -15.91,
+   -48.04,
+   [
+    "Riacho Fundo II"
+   ]
+  ],
+  [
+   "Park Way",
+   -15.91,
+   -47.94,
+   [
+    "Park Way"
+   ]
+  ],
+  [
+   "Água Quente",
+   -16.01,
+   -48.17,
+   [
+    "Água Quente"
+   ]
+  ],
+  [
+   "Paranoá",
+   -15.78,
+   -47.78,
+   [
+    "Paranoá"
+   ]
+  ],
+  [
+   "São Sebastião",
+   -15.9,
+   -47.78,
+   [
+    "São Sebastião"
+   ]
+  ],
+  [
+   "Jardim Botânico",
+   -15.88,
+   -47.82,
+   [
+    "Jardim Botânico"
+   ]
+  ],
+  [
+   "Itapoã",
+   -15.76,
+   -47.76,
+   [
+    "Itapoã"
+   ]
+  ],
+  [
+   "Lago Sul",
+   -15.84,
+   -47.86,
+   [
+    "Lago Sul"
+   ]
+  ]
+ ],
+ "previsaovr": [
+  [
+   "Volta Redonda",
+   -22.5202,
+   -44.1043,
+   [
+    "voltaredonda"
+   ]
+  ],
+  [
+   "Porto Real",
+   -22.4178,
+   -44.2906,
+   [
+    "portoreal"
+   ]
+  ],
+  [
+   "Barra Mansa",
+   -22.5446,
+   -44.1717,
+   [
+    "barramansa"
+   ]
+  ],
+  [
+   "Resende",
+   -22.4683,
+   -44.4467,
+   [
+    "resende"
+   ]
+  ],
+  [
+   "Angra dos Reis",
+   -23.0067,
+   -44.3181,
+   [
+    "angradosreis"
+   ]
+  ]
+ ],
+ "tempobsb": [
+  [
+   "Plano Piloto",
+   -15.79,
+   -47.88,
+   [
+    "Plano Piloto"
+   ]
+  ],
+  [
+   "Guará",
+   -15.83,
+   -47.98,
+   [
+    "Guará"
+   ]
+  ],
+  [
+   "Cruzeiro",
+   -15.79,
+   -47.94,
+   [
+    "Cruzeiro"
+   ]
+  ],
+  [
+   "Sudoeste/Octogonal",
+   -15.8,
+   -47.93,
+   [
+    "Sudoeste",
+    "Octogonal"
+   ]
+  ],
+  [
+   "Candangolândia",
+   -15.85,
+   -47.95,
+   [
+    "Candangolândia"
+   ]
+  ],
+  [
+   "Núcleo Bandeirante",
+   -15.87,
+   -47.97,
+   [
+    "Núcleo Bandeirante"
+   ]
+  ],
+  [
+   "SIA",
+   -15.81,
+   -47.96,
+   [
+    "SIA"
+   ]
+  ],
+  [
+   "Águas Claras",
+   -15.84,
+   -48.02,
+   [
+    "Águas Claras"
+   ]
+  ],
+  [
+   "Arniqueira",
+   -15.86,
+   -48.01,
+   [
+    "Arniqueira"
+   ]
+  ],
+  [
+   "Sobradinho",
+   -15.65,
+   -47.79,
+   [
+    "Sobradinho"
+   ]
+  ],
+  [
+   "Sobradinho II",
+   -15.64,
+   -47.8,
+   [
+    "Sobradinho II"
+   ]
+  ],
+  [
+   "Planaltina",
+   -15.62,
+   -47.65,
+   [
+    "Planaltina"
+   ]
+  ],
+  [
+   "Arapoanga",
+   -15.65,
+   -47.66,
+   [
+    "Arapoanga"
+   ]
+  ],
+  [
+   "Fercal",
+   -15.6,
+   -47.87,
+   [
+    "Fercal"
+   ]
+  ],
+  [
+   "Lago Norte",
+   -15.74,
+   -47.87,
+   [
+    "Lago Norte"
+   ]
+  ],
+  [
+   "Varjão",
+   -15.72,
+   -47.87,
+   [
+    "Varjão"
+   ]
+  ],
+  [
+   "Ceilândia",
+   -15.82,
+   -48.11,
+   [
+    "Ceilândia"
+   ]
+  ],
+  [
+   "Taguatinga",
+   -15.83,
+   -48.06,
+   [
+    "Taguatinga"
+   ]
+  ],
+  [
+   "Brazlândia",
+   -15.67,
+   -48.2,
+   [
+    "Brazlândia"
+   ]
+  ],
+  [
+   "Samambaia",
+   -15.88,
+   -48.09,
+   [
+    "Samambaia"
+   ]
+  ],
+  [
+   "Sol Nascente/Pôr do Sol",
+   -15.82,
+   -48.14,
+   [
+    "Sol Nascente",
+    "Pôr do Sol"
+   ]
+  ],
+  [
+   "SCIA/Estrutural",
+   -15.78,
+   -47.98,
+   [
+    "SCIA",
+    "Estrutural"
+   ]
+  ],
+  [
+   "Vicente Pires",
+   -15.83,
+   -48.01,
+   [
+    "Vicente Pires"
+   ]
+  ],
+  [
+   "Gama",
+   -16.02,
+   -48.06,
+   [
+    "Gama"
+   ]
+  ],
+  [
+   "Santa Maria",
+   -16,
+   -47.99,
+   [
+    "Santa Maria"
+   ]
+  ],
+  [
+   "Recanto das Emas",
+   -15.92,
+   -48.06,
+   [
+    "Recanto das Emas"
+   ]
+  ],
+  [
+   "Riacho Fundo",
+   -15.89,
+   -48.01,
+   [
+    "Riacho Fundo"
+   ]
+  ],
+  [
+   "Riacho Fundo II",
+   -15.91,
+   -48.04,
+   [
+    "Riacho Fundo II"
+   ]
+  ],
+  [
+   "Park Way",
+   -15.91,
+   -47.94,
+   [
+    "Park Way"
+   ]
+  ],
+  [
+   "Água Quente",
+   -16.01,
+   -48.17,
+   [
+    "Água Quente"
+   ]
+  ],
+  [
+   "Paranoá",
+   -15.78,
+   -47.78,
+   [
+    "Paranoá"
+   ]
+  ],
+  [
+   "São Sebastião",
+   -15.9,
+   -47.78,
+   [
+    "São Sebastião"
+   ]
+  ],
+  [
+   "Jardim Botânico",
+   -15.88,
+   -47.82,
+   [
+    "Jardim Botânico"
+   ]
+  ],
+  [
+   "Itapoã",
+   -15.76,
+   -47.76,
+   [
+    "Itapoã"
+   ]
+  ],
+  [
+   "Lago Sul",
+   -15.84,
+   -47.86,
+   [
+    "Lago Sul"
+   ]
+  ]
+ ],
+ "previsaoba": [
+  [
+   "Salvador",
+   -12.9718,
+   -38.5011,
+   []
+  ],
+  [
+   "Alagoinhas",
+   -12.1335,
+   -38.4208,
+   []
+  ],
+  [
+   "Camaçari",
+   -12.6996,
+   -38.3263,
+   []
+  ],
+  [
+   "Acajutiba",
+   -11.6575,
+   -38.0197,
+   []
+  ],
+  [
+   "Candeias",
+   -12.6716,
+   -38.5472,
+   []
+  ],
+  [
+   "Aporá",
+   -11.6577,
+   -38.0814,
+   []
+  ],
+  [
+   "Dias d'Ávila",
+   -12.6187,
+   -38.2926,
+   []
+  ],
+  [
+   "Araças",
+   -12.22,
+   -38.2027,
+   []
+  ],
+  [
+   "Itaparica",
+   -12.8932,
+   -38.68,
+   []
+  ],
+  [
+   "Aramari",
+   -12.0884,
+   -38.4969,
+   []
+  ],
+  [
+   "Lauro de Freitas",
+   -12.8978,
+   -38.321,
+   []
+  ],
+  [
+   "Cardeal da Silva",
+   -11.9472,
+   -37.9469,
+   []
+  ],
+  [
+   "Madre de Deus",
+   -12.7446,
+   -38.6153,
+   []
+  ],
+  [
+   "Catu",
+   -12.3513,
+   -38.3791,
+   []
+  ],
+  [
+   "Mata de São João",
+   -12.5307,
+   -38.3009,
+   []
+  ],
+  [
+   "Conde",
+   -11.8179,
+   -37.6131,
+   []
+  ],
+  [
+   "Pojuca",
+   -12.4303,
+   -38.3374,
+   []
+  ],
+  [
+   "Crisópolis",
+   -11.5059,
+   -38.1515,
+   []
+  ],
+  [
+   "São Francisco do Conde",
+   -12.6183,
+   -38.6786,
+   []
+  ],
+  [
+   "Entre Rios",
+   -11.9392,
+   -38.0871,
+   []
+  ],
+  [
+   "São Sebastião do Passé",
+   -12.5123,
+   -38.4905,
+   []
+  ],
+  [
+   "Esplanada",
+   -11.7942,
+   -37.9432,
+   []
+  ],
+  [
+   "Simões Filho",
+   -12.7866,
+   -38.4029,
+   []
+  ],
+  [
+   "Inhambupe",
+   -11.781,
+   -38.355,
+   []
+  ],
+  [
+   "Vera Cruz",
+   -12.9568,
+   -38.6153,
+   []
+  ],
+  [
+   "Itanagra",
+   -12.2614,
+   -38.0436,
+   []
+  ],
+  [
+   "Itapicuru",
+   -11.3088,
+   -38.2262,
+   []
+  ],
+  [
+   "Jandaíra",
+   -11.5616,
+   -37.7853,
+   []
+  ],
+  [
+   "Olindina",
+   -11.3497,
+   -38.3379,
+   []
+  ],
+  [
+   "Ouriçangas",
+   -12.0175,
+   -38.6166,
+   []
+  ],
+  [
+   "Pedrão",
+   -12.1491,
+   -38.6487,
+   []
+  ],
+  [
+   "Rio Real",
+   -11.4814,
+   -37.9332,
+   []
+  ],
+  [
+   "Sátiro Dias",
+   -11.5929,
+   -38.5938,
+   []
+  ],
+  [
+   "Feira de Santana",
+   -12.2664,
+   -38.9663,
+   []
+  ],
+  [
+   "Santo Antônio de Jesus",
+   -12.9614,
+   -39.2584,
+   []
+  ],
+  [
+   "Ipirá",
+   -12.1561,
+   -39.7359,
+   []
+  ],
+  [
+   "Itaberaba",
+   -12.5242,
+   -40.3059,
+   []
+  ],
+  [
+   "Amargosa",
+   -13.0215,
+   -39.602,
+   []
+  ],
+  [
+   "Água Fria",
+   -11.8618,
+   -38.7639,
+   []
+  ],
+  [
+   "Cabaceiras do Paraguaçu",
+   -12.5317,
+   -39.1902,
+   []
+  ],
+  [
+   "Baixa Grande",
+   -11.9519,
+   -40.169,
+   []
+  ],
+  [
+   "Boa Vista do Tupim",
+   -12.6498,
+   -40.6064,
+   []
+  ],
+  [
+   "Brejões",
+   -13.1039,
+   -39.7988,
+   []
+  ],
+  [
+   "Amélia Rodrigues",
+   -12.3914,
+   -38.7563,
+   []
+  ],
+  [
+   "Cachoeira",
+   -12.5994,
+   -38.9587,
+   []
+  ],
+  [
+   "Capela do Alto Alegre",
+   -11.6658,
+   -39.8349,
+   []
+  ],
+  [
+   "Iaçu",
+   -12.7666,
+   -40.2056,
+   []
+  ],
+  [
+   "Cravolândia",
+   -13.3531,
+   -39.8031,
+   []
+  ],
+  [
+   "Anguera",
+   -12.1462,
+   -39.2462,
+   []
+  ],
+  [
+   "Castro Alves",
+   -12.7579,
+   -39.4248,
+   []
+  ],
+  [
+   "Capim Grosso",
+   -11.3797,
+   -40.0089,
+   []
+  ],
+  [
+   "Ibiquera",
+   -12.6444,
+   -40.9338,
+   []
+  ],
+  [
+   "Elísio Medrado",
+   -12.9417,
+   -39.5191,
+   []
+  ],
+  [
+   "Antônio Cardoso",
+   -12.4335,
+   -39.1176,
+   []
+  ],
+  [
+   "Conceição do Almeida",
+   -12.7836,
+   -39.1715,
+   []
+  ],
+  [
+   "Gavião",
+   -11.4688,
+   -39.7757,
+   []
+  ],
+  [
+   "Itatim",
+   -12.7099,
+   -39.6952,
+   []
+  ],
+  [
+   "Irajuba",
+   -13.2563,
+   -40.0848,
+   []
+  ],
+  [
+   "Conceição da Feira",
+   -12.5078,
+   -38.9978,
+   []
+  ],
+  [
+   "Cruz das Almas",
+   -12.6675,
+   -39.1008,
+   []
+  ],
+  [
+   "Mairi",
+   -11.7107,
+   -40.1437,
+   []
+  ],
+  [
+   "Lajedinho",
+   -12.3529,
+   -40.9048,
+   []
+  ],
+  [
+   "Itaquara",
+   -13.4459,
+   -39.9378,
+   []
+  ],
+  [
+   "Conceição do Jacuípe",
+   -12.3268,
+   -38.7684,
+   []
+  ],
+  [
+   "Dom Macedo Costa",
+   -12.9016,
+   -39.1923,
+   []
+  ],
+  [
+   "Nova Fátima",
+   -11.6031,
+   -39.6302,
+   []
+  ],
+  [
+   "Macajuba",
+   -12.1326,
+   -40.3571,
+   []
+  ],
+  [
+   "Itiruçu",
+   -13.529,
+   -40.1472,
+   []
+  ],
+  [
+   "Coração de Maria",
+   -12.2333,
+   -38.7487,
+   []
+  ],
+  [
+   "Governador Mangabeira",
+   -12.5994,
+   -39.0412,
+   []
+  ],
+  [
+   "Pé de Serra",
+   -11.8313,
+   -39.611,
+   []
+  ],
+  [
+   "Mundo Novo",
+   -11.8541,
+   -40.4714,
+   []
+  ],
+  [
+   "Jaguaquara",
+   -13.5248,
+   -39.964,
+   []
+  ],
+  [
+   "Ipecaetá",
+   -12.3028,
+   -39.3069,
+   []
+  ],
+  [
+   "Maragogipe",
+   -12.776,
+   -38.9175,
+   []
+  ],
+  [
+   "Pintadas",
+   -11.8117,
+   -39.9009,
+   []
+  ],
+  [
+   "Piritiba",
+   -11.73,
+   -40.5587,
+   []
+  ],
+  [
+   "Jiquiriçá",
+   -13.2621,
+   -39.5737,
+   []
+  ],
+  [
+   "Irará",
+   -12.0504,
+   -38.7631,
+   []
+  ],
+  [
+   "Muniz Ferreira",
+   -13.0092,
+   -39.1092,
+   []
+  ],
+  [
+   "Quixabeira",
+   -11.4031,
+   -40.12,
+   []
+  ],
+  [
+   "Rafael Jambeiro",
+   -12.4053,
+   -39.5007,
+   []
+  ],
+  [
+   "Lafaiete Coutinho",
+   -13.6541,
+   -40.2119,
+   []
+  ],
+  [
+   "Santa Bárbara",
+   -11.9515,
+   -38.9681,
+   []
+  ],
+  [
+   "Muritiba",
+   -12.6329,
+   -38.9921,
+   []
+  ],
+  [
+   "Riachão do Jacuípe",
+   -11.8067,
+   -39.3818,
+   []
+  ],
+  [
+   "Ruy Barbosa",
+   -12.2816,
+   -40.4931,
+   []
+  ],
+  [
+   "Laje",
+   -13.1673,
+   -39.4213,
+   []
+  ],
+  [
+   "Santanópolis",
+   -12.0311,
+   -38.8694,
+   []
+  ],
+  [
+   "Nazaré",
+   -13.0235,
+   -39.0108,
+   []
+  ],
+  [
+   "São José do Jacuípe",
+   -11.4137,
+   -39.8669,
+   []
+  ],
+  [
+   "Santa Teresinha",
+   -12.7697,
+   -39.5215,
+   []
+  ],
+  [
+   "Lajedo do Tabocal",
+   -13.4663,
+   -40.2204,
+   []
+  ],
+  [
+   "Santo Estêvão",
+   -12.428,
+   -39.2505,
+   []
+  ],
+  [
+   "Salinas da Margarida",
+   -12.873,
+   -38.7562,
+   []
+  ],
+  [
+   "Serra Preta",
+   -12.156,
+   -39.3305,
+   []
+  ],
+  [
+   "Tapiramutá",
+   -11.8475,
+   -40.7927,
+   []
+  ],
+  [
+   "Maracás",
+   -13.4355,
+   -40.4323,
+   []
+  ],
+  [
+   "São Gonçalo dos Campos",
+   -12.4331,
+   -38.9663,
+   []
+  ],
+  [
+   "Santo Amaro",
+   -12.5472,
+   -38.7137,
+   []
+  ],
+  [
+   "Várzea da Roça",
+   -11.6005,
+   -40.1328,
+   []
+  ],
+  [
+   "Milagres",
+   -12.8646,
+   -39.8611,
+   []
+  ],
+  [
+   "Tanquinho",
+   -11.968,
+   -39.1033,
+   []
+  ],
+  [
+   "São Félix",
+   -12.6104,
+   -38.9727,
+   []
+  ],
+  [
+   "Várzea do Poço",
+   -11.5273,
+   -40.3149,
+   []
+  ],
+  [
+   "Mutuípe",
+   -13.2284,
+   -39.5044,
+   []
+  ],
+  [
+   "Teodoro Sampaio",
+   -12.295,
+   -38.6347,
+   []
+  ],
+  [
+   "São Felipe",
+   -12.8394,
+   -39.0893,
+   []
+  ],
+  [
+   "Nova Itarana",
+   -13.0241,
+   -40.0653,
+   []
+  ],
+  [
+   "Terra Nova",
+   -12.3888,
+   -38.6238,
+   []
+  ],
+  [
+   "Sapeaçu",
+   -12.7208,
+   -39.1824,
+   []
+  ],
+  [
+   "Planaltino",
+   -13.2618,
+   -40.3695,
+   []
+  ],
+  [
+   "Saubara",
+   -12.7387,
+   -38.7625,
+   []
+  ],
+  [
+   "Santa Inês",
+   -13.2793,
+   -39.814,
+   []
+  ],
+  [
+   "Varzedo",
+   -12.9672,
+   -39.3919,
+   []
+  ],
+  [
+   "São Miguel das Matas",
+   -13.0434,
+   -39.4578,
+   []
+  ],
+  [
+   "Ubaíra",
+   -13.2714,
+   -39.666,
+   []
+  ],
+  [
+   "Ilhéus",
+   -14.793,
+   -39.046,
+   []
+  ],
+  [
+   "Valença",
+   -13.3669,
+   -39.073,
+   []
+  ],
+  [
+   "Porto Seguro",
+   -16.4435,
+   -39.0643,
+   []
+  ],
+  [
+   "Teixeira de Freitas",
+   -17.5399,
+   -39.74,
+   []
+  ],
+  [
+   "Almadina",
+   -14.7089,
+   -39.6415,
+   []
+  ],
+  [
+   "Aratuípe",
+   -13.0716,
+   -39.0038,
+   []
+  ],
+  [
+   "Belmonte",
+   -15.8608,
+   -38.8758,
+   []
+  ],
+  [
+   "Alcobaça",
+   -17.5195,
+   -39.2036,
+   []
+  ],
+  [
+   "Arataca",
+   -15.2651,
+   -39.419,
+   []
+  ],
+  [
+   "Cairu",
+   -13.4904,
+   -39.0465,
+   []
+  ],
+  [
+   "Eunápolis",
+   -16.3715,
+   -39.5821,
+   []
+  ],
+  [
+   "Caravelas",
+   -17.7268,
+   -39.2597,
+   []
+  ],
+  [
+   "Aurelino Leal",
+   -14.321,
+   -39.329,
+   []
+  ],
+  [
+   "Camamu",
+   -13.9398,
+   -39.1071,
+   []
+  ],
+  [
+   "Guaratinga",
+   -16.5833,
+   -39.7847,
+   []
+  ],
+  [
+   "Ibirapuã",
+   -17.6832,
+   -40.1129,
+   []
+  ],
+  [
+   "Barro Preto",
+   -14.7948,
+   -39.476,
+   []
+  ],
+  [
+   "Gandu",
+   -13.7441,
+   -39.4747,
+   []
+  ],
+  [
+   "Itabela",
+   -16.5732,
+   -39.5593,
+   []
+  ],
+  [
+   "Itamaraju",
+   -17.0378,
+   -39.5386,
+   []
+  ],
+  [
+   "Buerarema",
+   -14.9595,
+   -39.3028,
+   []
+  ],
+  [
+   "Ibirapitanga",
+   -14.1649,
+   -39.3787,
+   []
+  ],
+  [
+   "Itagimirim",
+   -16.0819,
+   -39.6133,
+   []
+  ],
+  [
+   "Itanhém",
+   -17.1642,
+   -40.3321,
+   []
+  ],
+  [
+   "Camacan",
+   -15.4142,
+   -39.4919,
+   []
+  ],
+  [
+   "Igrapiúna",
+   -13.8295,
+   -39.1361,
+   []
+  ],
+  [
+   "Itapebi",
+   -15.9551,
+   -39.5329,
+   []
+  ],
+  [
+   "Jucuruçu",
+   -16.8488,
+   -40.1641,
+   []
+  ],
+  [
+   "Canavieiras",
+   -15.6722,
+   -38.9536,
+   []
+  ],
+  [
+   "Ituberá",
+   -13.7249,
+   -39.1481,
+   []
+  ],
+  [
+   "Santa Cruz Cabrália",
+   -16.2825,
+   -39.0295,
+   []
+  ],
+  [
+   "Lajedão",
+   -17.6056,
+   -40.3383,
+   []
+  ],
+  [
+   "Coaraci",
+   -14.637,
+   -39.5556,
+   []
+  ],
+  [
+   "Jaguaripe",
+   -13.1109,
+   -38.8939,
+   []
+  ],
+  [
+   "Medeiros Neto",
+   -17.3707,
+   -40.2238,
+   []
+  ],
+  [
+   "Floresta Azul",
+   -14.8629,
+   -39.6579,
+   []
+  ],
+  [
+   "Nilo Peçanha",
+   -13.604,
+   -39.1091,
+   []
+  ],
+  [
+   "Mucuri",
+   -18.0754,
+   -39.5565,
+   []
+  ],
+  [
+   "Ibicaraí",
+   -14.8579,
+   -39.5914,
+   []
+  ],
+  [
+   "Piraí do Norte",
+   -13.759,
+   -39.3836,
+   []
+  ],
+  [
+   "Nova Viçosa",
+   -17.8926,
+   -39.3743,
+   []
+  ],
+  [
+   "Itabuna",
+   -14.7876,
+   -39.2781,
+   []
+  ],
+  [
+   "Presidente Tancredo Neves",
+   -13.4471,
+   -39.4203,
+   []
+  ],
+  [
+   "Prado",
+   -17.3364,
+   -39.2227,
+   []
+  ],
+  [
+   "Itacaré",
+   -14.2784,
+   -38.9959,
+   []
+  ],
+  [
+   "Taperoá",
+   -13.5321,
+   -39.1009,
+   []
+  ],
+  [
+   "Vereda",
+   -17.2183,
+   -40.0974,
+   []
+  ],
+  [
+   "Itaju do Colônia",
+   -15.1366,
+   -39.7283,
+   []
+  ],
+  [
+   "Teolândia",
+   -13.5896,
+   -39.484,
+   []
+  ],
+  [
+   "Itajuípe",
+   -14.6788,
+   -39.3698,
+   []
+  ],
+  [
+   "Wenceslau Guimarães",
+   -13.6908,
+   -39.4762,
+   []
+  ],
+  [
+   "Itapé",
+   -14.8876,
+   -39.4239,
+   []
+  ],
+  [
+   "Itapitanga",
+   -14.4139,
+   -39.5657,
+   []
+  ],
+  [
+   "Jussari",
+   -15.192,
+   -39.491,
+   []
+  ],
+  [
+   "Maraú",
+   -14.1035,
+   -39.0137,
+   []
+  ],
+  [
+   "Mascote",
+   -15.5542,
+   -39.3016,
+   []
+  ],
+  [
+   "Pau Brasil",
+   -15.4572,
+   -39.6458,
+   []
+  ],
+  [
+   "Santa Luzia",
+   -15.4342,
+   -39.3287,
+   []
+  ],
+  [
+   "São José da Vitória",
+   -15.0787,
+   -39.3437,
+   []
+  ],
+  [
+   "Ubaitaba",
+   -14.303,
+   -39.3222,
+   []
+  ],
+  [
+   "Una",
+   -15.2791,
+   -39.0765,
+   []
+  ],
+  [
+   "Uruçuca",
+   -14.5963,
+   -39.2851,
+   []
+  ],
+  [
+   "Vitória da Conquista",
+   -14.8615,
+   -40.8442,
+   []
+  ],
+  [
+   "Itapetinga",
+   -15.2475,
+   -40.2482,
+   []
+  ],
+  [
+   "Jequié",
+   -13.8509,
+   -40.0877,
+   []
+  ],
+  [
+   "Lençóis",
+   -12.5616,
+   -41.3928,
+   []
+  ],
+  [
+   "Guanambi",
+   -14.2231,
+   -42.7799,
+   []
+  ],
+  [
+   "Macaúbas",
+   -13.0186,
+   -42.6945,
+   []
+  ],
+  [
+   "Anagé",
+   -14.6151,
+   -41.1356,
+   []
+  ],
+  [
+   "Caatiba",
+   -14.9699,
+   -40.4092,
+   []
+  ],
+  [
+   "Aiquara",
+   -14.1269,
+   -39.8937,
+   []
+  ],
+  [
+   "Abaíra",
+   -13.2488,
+   -41.6619,
+   []
+  ],
+  [
+   "Brumado",
+   -14.2021,
+   -41.6696,
+   []
+  ],
+  [
+   "Boquira",
+   -12.8205,
+   -42.7324,
+   []
+  ],
+  [
+   "Aracatu",
+   -14.428,
+   -41.4648,
+   []
+  ],
+  [
+   "Firmino Alves",
+   -14.9823,
+   -39.9269,
+   []
+  ],
+  [
+   "Apuarema",
+   -13.8542,
+   -39.7501,
+   []
+  ],
+  [
+   "Andaraí",
+   -12.8049,
+   -41.3297,
+   []
+  ],
+  [
+   "Caculé",
+   -14.5003,
+   -42.2229,
+   []
+  ],
+  [
+   "Botuporã",
+   -13.3772,
+   -42.5163,
+   []
+  ],
+  [
+   "Barra do Choça",
+   -14.8654,
+   -40.5791,
+   []
+  ],
+  [
+   "Ibicuí",
+   -14.845,
+   -39.9879,
+   []
+  ],
+  [
+   "Barra do Rocha",
+   -14.2,
+   -39.5991,
+   []
+  ],
+  [
+   "Barra da Estiva",
+   -13.6237,
+   -41.3347,
+   []
+  ],
+  [
+   "Caetité",
+   -14.0684,
+   -42.4861,
+   []
+  ],
+  [
+   "Caturama",
+   -13.3239,
+   -42.2904,
+   []
+  ],
+  [
+   "Belo Campo",
+   -15.0334,
+   -41.2652,
+   []
+  ],
+  [
+   "Iguaí",
+   -14.7528,
+   -40.0894,
+   []
+  ],
+  [
+   "Boa Nova",
+   -14.3598,
+   -40.2064,
+   []
+  ],
+  [
+   "Boninal",
+   -12.7069,
+   -41.8286,
+   []
+  ],
+  [
+   "Candiba",
+   -14.4097,
+   -42.8667,
+   []
+  ],
+  [
+   "Érico Cardoso",
+   -13.4215,
+   -42.1352,
+   []
+  ],
+  [
+   "Bom Jesus da Serra",
+   -14.3663,
+   -40.5126,
+   []
+  ],
+  [
+   "Itambé",
+   -15.2429,
+   -40.63,
+   []
+  ],
+  [
+   "Dário Meira",
+   -14.4229,
+   -39.9031,
+   []
+  ],
+  [
+   "Bonito",
+   -11.9668,
+   -41.2647,
+   []
+  ],
+  [
+   "Contendas do Sincorá",
+   -13.7537,
+   -41.048,
+   []
+  ],
+  [
+   "Ibipitanga",
+   -12.8804,
+   -42.4856,
+   []
+  ],
+  [
+   "Caetanos",
+   -14.3347,
+   -40.9175,
+   []
+  ],
+  [
+   "Itarantim",
+   -15.6528,
+   -40.065,
+   []
+  ],
+  [
+   "Gongogi",
+   -14.3195,
+   -39.469,
+   []
+  ],
+  [
+   "Ibicoara",
+   -13.4059,
+   -41.284,
+   []
+  ],
+  [
+   "Dom Basílio",
+   -13.7565,
+   -41.7677,
+   []
+  ],
+  [
+   "Paramirim",
+   -13.4388,
+   -42.2395,
+   []
+  ],
+  [
+   "Cândido Sales",
+   -15.4993,
+   -41.2414,
+   []
+  ],
+  [
+   "Itororó",
+   -15.11,
+   -40.0684,
+   []
+  ],
+  [
+   "Ibirataia",
+   -14.0643,
+   -39.6459,
+   []
+  ],
+  [
+   "Ibitiara",
+   -12.6502,
+   -42.2179,
+   []
+  ],
+  [
+   "Ibiassucê",
+   -14.2711,
+   -42.257,
+   []
+  ],
+  [
+   "Rio do Pires",
+   -13.1185,
+   -42.2902,
+   []
+  ],
+  [
+   "Caraíbas",
+   -14.7177,
+   -41.2603,
+   []
+  ],
+  [
+   "Macarani",
+   -15.5646,
+   -40.4209,
+   []
+  ],
+  [
+   "Ipiaú",
+   -14.1226,
+   -39.7353,
+   []
+  ],
+  [
+   "Iramaia",
+   -13.2902,
+   -40.9595,
+   []
+  ],
+  [
+   "Ituaçu",
+   -13.8107,
+   -41.3003,
+   []
+  ],
+  [
+   "Condeúba",
+   -14.9022,
+   -41.9718,
+   []
+  ],
+  [
+   "Maiquinique",
+   -15.624,
+   -40.2587,
+   []
+  ],
+  [
+   "Itagi",
+   -14.1615,
+   -40.0131,
+   []
+  ],
+  [
+   "Iraquara",
+   -12.2429,
+   -41.6155,
+   []
+  ],
+  [
+   "Iuiú",
+   -14.4054,
+   -43.5595,
+   []
+  ],
+  [
+   "Cordeiros",
+   -15.0356,
+   -41.9308,
+   []
+  ],
+  [
+   "Nova Canaã",
+   -14.7912,
+   -40.1458,
+   []
+  ],
+  [
+   "Itagibá",
+   -14.2782,
+   -39.8449,
+   []
+  ],
+  [
+   "Itaeté",
+   -12.9831,
+   -40.9677,
+   []
+  ],
+  [
+   "Lagoa Real",
+   -14.0334,
+   -42.1328,
+   []
+  ],
+  [
+   "Encruzilhada",
+   -15.5302,
+   -40.9124,
+   []
+  ],
+  [
+   "Potiraguá",
+   -15.5943,
+   -39.8638,
+   []
+  ],
+  [
+   "Itamari",
+   -13.7782,
+   -39.683,
+   []
+  ],
+  [
+   "Jussiape",
+   -13.5155,
+   -41.5882,
+   []
+  ],
+  [
+   "Livramento de Nossa Senhora",
+   -13.6369,
+   -41.8432,
+   []
+  ],
+  [
+   "Guajeru",
+   -14.5467,
+   -41.9381,
+   []
+  ],
+  [
+   "Santa Cruz da Vitória",
+   -14.964,
+   -39.8115,
+   []
+  ],
+  [
+   "Jitaúna",
+   -14.0131,
+   -39.8969,
+   []
+  ],
+  [
+   "Marcionílio Souza",
+   -13.0064,
+   -40.5295,
+   []
+  ],
+  [
+   "Malhada de Pedras",
+   -14.3847,
+   -41.8842,
+   []
+  ],
+  [
+   "Jacaraci",
+   -14.8541,
+   -42.4329,
+   []
+  ],
+  [
+   "Manoel Vitorino",
+   -14.1476,
+   -40.2399,
+   []
+  ],
+  [
+   "Morro do Chapéu",
+   -11.5488,
+   -41.1565,
+   []
+  ],
+  [
+   "Palmas de Monte Alto",
+   -14.2676,
+   -43.1609,
+   []
+  ],
+  [
+   "Licínio de Almeida",
+   -14.6842,
+   -42.5095,
+   []
+  ],
+  [
+   "Nova Ibiá",
+   -13.812,
+   -39.6182,
+   []
+  ],
+  [
+   "Mucugê",
+   -13.0053,
+   -41.3703,
+   []
+  ],
+  [
+   "Pindaí",
+   -14.4921,
+   -42.686,
+   []
+  ],
+  [
+   "Maetinga",
+   -14.6623,
+   -41.4915,
+   []
+  ],
+  [
+   "Ubatã",
+   -14.2063,
+   -39.5207,
+   []
+  ],
+  [
+   "Nova Redenção",
+   -12.815,
+   -41.0748,
+   []
+  ],
+  [
+   "Rio do Antônio",
+   -14.4071,
+   -42.0721,
+   []
+  ],
+  [
+   "Mirante",
+   -14.2385,
+   -40.7718,
+   []
+  ],
+  [
+   "Novo Horizonte",
+   -12.8083,
+   -42.1682,
+   []
+  ],
+  [
+   "Sebastião Laranjeiras",
+   -14.571,
+   -42.9434,
+   []
+  ],
+  [
+   "Mortugaba",
+   -15.0225,
+   -42.3727,
+   []
+  ],
+  [
+   "Palmeiras",
+   -12.5059,
+   -41.5809,
+   []
+  ],
+  [
+   "Tanhaçu",
+   -14.0197,
+   -41.2473,
+   []
+  ],
+  [
+   "Piripá",
+   -14.9444,
+   -41.7168,
+   []
+  ],
+  [
+   "Piatã",
+   -13.1465,
+   -41.7702,
+   []
+  ],
+  [
+   "Tanque Novo",
+   -13.5485,
+   -42.4934,
+   []
+  ],
+  [
+   "Planalto",
+   -14.6654,
+   -40.4718,
+   []
+  ],
+  [
+   "Rio de Contas",
+   -13.5852,
+   -41.8048,
+   []
+  ],
+  [
+   "Urandi",
+   -14.7678,
+   -42.6498,
+   []
+  ],
+  [
+   "Poções",
+   -14.5234,
+   -40.3634,
+   []
+  ],
+  [
+   "Seabra",
+   -12.4169,
+   -41.7722,
+   []
+  ],
+  [
+   "Presidente Jânio Quadros",
+   -14.6885,
+   -41.6798,
+   []
+  ],
+  [
+   "Souto Soares",
+   -12.088,
+   -41.6427,
+   []
+  ],
+  [
+   "Ribeirão do Largo",
+   -15.4508,
+   -40.7441,
+   []
+  ],
+  [
+   "Utinga",
+   -12.0783,
+   -41.0954,
+   []
+  ],
+  [
+   "Tremedal",
+   -14.9736,
+   -41.4142,
+   []
+  ],
+  [
+   "Wagner",
+   -12.2819,
+   -41.1715,
+   []
+  ],
+  [
+   "Barreiras",
+   -12.1439,
+   -44.9968,
+   []
+  ],
+  [
+   "Santa Maria da Vitória",
+   -13.3859,
+   -44.2011,
+   []
+  ],
+  [
+   "Bom Jesus da Lapa",
+   -13.2506,
+   -43.4108,
+   []
+  ],
+  [
+   "Angical",
+   -12.0063,
+   -44.7003,
+   []
+  ],
+  [
+   "Brejolândia",
+   -12.4815,
+   -43.9679,
+   []
+  ],
+  [
+   "Barra",
+   -11.0859,
+   -43.1459,
+   []
+  ],
+  [
+   "Baianópolis",
+   -12.3016,
+   -44.5388,
+   []
+  ],
+  [
+   "Canápolis",
+   -13.0725,
+   -44.201,
+   []
+  ],
+  [
+   "Brotas de Macaúbas",
+   -11.9915,
+   -42.6326,
+   []
+  ],
+  [
+   "Buritirama",
+   -10.7171,
+   -43.6302,
+   []
+  ],
+  [
+   "Cocos",
+   -14.1814,
+   -44.5352,
+   []
+  ],
+  [
+   "Carinhanha",
+   -14.2985,
+   -43.7724,
+   []
+  ],
+  [
+   "Catolândia",
+   -12.31,
+   -44.8648,
+   []
+  ],
+  [
+   "Coribe",
+   -13.8232,
+   -44.4586,
+   []
+  ],
+  [
+   "Feira da Mata",
+   -14.2044,
+   -44.2744,
+   []
+  ],
+  [
+   "Cotegipe",
+   -12.0228,
+   -44.2566,
+   []
+  ],
+  [
+   "Correntina",
+   -13.3477,
+   -44.6333,
+   []
+  ],
+  [
+   "Ibotirama",
+   -12.1779,
+   -43.2167,
+   []
+  ],
+  [
+   "Cristópolis",
+   -12.2249,
+   -44.4214,
+   []
+  ],
+  [
+   "Jaborandi",
+   -13.6071,
+   -44.4255,
+   []
+  ],
+  [
+   "Igaporã",
+   -13.774,
+   -42.7155,
+   []
+  ],
+  [
+   "Formosa do Rio Preto",
+   -11.0328,
+   -45.193,
+   []
+  ],
+  [
+   "Santana",
+   -12.9792,
+   -44.0506,
+   []
+  ],
+  [
+   "Malhada",
+   -14.3371,
+   -43.7686,
+   []
+  ],
+  [
+   "Luís Eduardo Magalhães",
+   -12.0956,
+   -45.7866,
+   []
+  ],
+  [
+   "São Félix do Coribe",
+   -13.4019,
+   -44.1837,
+   []
+  ],
+  [
+   "Matina",
+   -13.9109,
+   -42.8439,
+   []
+  ],
+  [
+   "Mansidão",
+   -10.7227,
+   -44.0428,
+   []
+  ],
+  [
+   "Serra Dourada",
+   -12.759,
+   -43.9504,
+   []
+  ],
+  [
+   "Morpará",
+   -11.5569,
+   -43.2766,
+   []
+  ],
+  [
+   "Riachão das Neves",
+   -11.7508,
+   -44.9143,
+   []
+  ],
+  [
+   "Tabocas do Brejo Velho",
+   -12.7026,
+   -44.0075,
+   []
+  ],
+  [
+   "Muquém de São Francisco",
+   -12.065,
+   -43.5497,
+   []
+  ],
+  [
+   "Santa Rita de Cássia",
+   -11.0063,
+   -44.5255,
+   []
+  ],
+  [
+   "Oliveira dos Brejinhos",
+   -12.3132,
+   -42.8969,
+   []
+  ],
+  [
+   "São Desidério",
+   -12.3572,
+   -44.9769,
+   []
+  ],
+  [
+   "Paratinga",
+   -12.687,
+   -43.1798,
+   []
+  ],
+  [
+   "Wanderley",
+   -12.1144,
+   -43.8958,
+   []
+  ],
+  [
+   "Riacho de Santana",
+   -13.6059,
+   -42.9397,
+   []
+  ],
+  [
+   "Serra do Ramalho",
+   -13.5659,
+   -43.5929,
+   []
+  ],
+  [
+   "Sítio do Mato",
+   -13.0801,
+   -43.4689,
+   []
+  ],
+  [
+   "Juazeiro",
+   -9.4162,
+   -40.5033,
+   []
+  ],
+  [
+   "Paulo Afonso",
+   -9.3983,
+   -38.2216,
+   []
+  ],
+  [
+   "Senhor do Bonfim",
+   -10.4594,
+   -40.1865,
+   []
+  ],
+  [
+   "Jacobina",
+   -11.1812,
+   -40.5117,
+   []
+  ],
+  [
+   "Irecê",
+   -11.3033,
+   -41.8535,
+   []
+  ],
+  [
+   "Serrinha",
+   -11.6584,
+   -39.01,
+   []
+  ],
+  [
+   "Euclides da Cunha",
+   -10.5078,
+   -39.0153,
+   []
+  ],
+  [
+   "Campo Alegre de Lourdes",
+   -9.5222,
+   -43.0126,
+   []
+  ],
+  [
+   "Abaré",
+   -8.7207,
+   -39.1162,
+   []
+  ],
+  [
+   "Andorinha",
+   -10.3482,
+   -39.8391,
+   []
+  ],
+  [
+   "Caém",
+   -11.0677,
+   -40.432,
+   []
+  ],
+  [
+   "América Dourada",
+   -11.4429,
+   -41.439,
+   []
+  ],
+  [
+   "Araci",
+   -11.3253,
+   -38.9584,
+   []
+  ],
+  [
+   "Adustina",
+   -10.5437,
+   -38.1113,
+   []
+  ],
+  [
+   "Canudos",
+   -9.9001,
+   -39.1471,
+   []
+  ],
+  [
+   "Chorrochó",
+   -8.9695,
+   -39.0979,
+   []
+  ],
+  [
+   "Antônio Gonçalves",
+   -10.5767,
+   -40.2785,
+   []
+  ],
+  [
+   "Miguel Calmon",
+   -11.4299,
+   -40.6031,
+   []
+  ],
+  [
+   "Barra do Mendes",
+   -11.81,
+   -42.059,
+   []
+  ],
+  [
+   "Barrocas",
+   -11.5272,
+   -39.0776,
+   []
+  ],
+  [
+   "Antas",
+   -10.3856,
+   -38.3401,
+   []
+  ],
+  [
+   "Casa Nova",
+   -9.1641,
+   -40.974,
+   []
+  ],
+  [
+   "Glória",
+   -9.3438,
+   -38.2544,
+   []
+  ],
+  [
+   "Caldeirão Grande",
+   -11.0208,
+   -40.2956,
+   []
+  ],
+  [
+   "Mirangaba",
+   -10.961,
+   -40.574,
+   []
+  ],
+  [
+   "Barro Alto",
+   -11.7605,
+   -41.9054,
+   []
+  ],
+  [
+   "Biritinga",
+   -11.6072,
+   -38.8051,
+   []
+  ],
+  [
+   "Banzaê",
+   -10.5788,
+   -38.6212,
+   []
+  ],
+  [
+   "Curaçá",
+   -8.9846,
+   -39.8997,
+   []
+  ],
+  [
+   "Macururé",
+   -9.1623,
+   -39.0518,
+   []
+  ],
+  [
+   "Campo Formoso",
+   -10.5105,
+   -40.32,
+   []
+  ],
+  [
+   "Ourolândia",
+   -10.9578,
+   -41.0756,
+   []
+  ],
+  [
+   "Cafarnaum",
+   -11.6914,
+   -41.4688,
+   []
+  ],
+  [
+   "Candeal",
+   -11.8049,
+   -39.1203,
+   []
+  ],
+  [
+   "Cícero Dantas",
+   -10.5897,
+   -38.3794,
+   []
+  ],
+  [
+   "Pilão Arcado",
+   -10.0051,
+   -42.4936,
+   []
+  ],
+  [
+   "Rodelas",
+   -8.8502,
+   -38.78,
+   []
+  ],
+  [
+   "Filadélfia",
+   -10.7405,
+   -40.1437,
+   []
+  ],
+  [
+   "Saúde",
+   -10.9428,
+   -40.4155,
+   []
+  ],
+  [
+   "Canarana",
+   -11.6858,
+   -41.7677,
+   []
+  ],
+  [
+   "Cansanção",
+   -10.6647,
+   -39.4944,
+   []
+  ],
+  [
+   "Cipó",
+   -11.1032,
+   -38.5179,
+   []
+  ],
+  [
+   "Remanso",
+   -9.6194,
+   -42.0848,
+   []
+  ],
+  [
+   "Jaguarari",
+   -10.2569,
+   -40.1999,
+   []
+  ],
+  [
+   "Serrolândia",
+   -11.4085,
+   -40.2983,
+   []
+  ],
+  [
+   "Central",
+   -11.1376,
+   -42.1116,
+   []
+  ],
+  [
+   "Conceição do Coité",
+   -11.56,
+   -39.2808,
+   []
+  ],
+  [
+   "Coronel João Sá",
+   -10.2847,
+   -37.9198,
+   []
+  ],
+  [
+   "Sento Sé",
+   -9.7414,
+   -41.8786,
+   []
+  ],
+  [
+   "Pindobaçu",
+   -10.7433,
+   -40.3675,
+   []
+  ],
+  [
+   "Umburanas",
+   -10.7339,
+   -41.3234,
+   []
+  ],
+  [
+   "Gentio do Ouro",
+   -11.4342,
+   -42.5077,
+   []
+  ],
+  [
+   "Ichu",
+   -11.7431,
+   -39.1905,
+   []
+  ],
+  [
+   "Fátima",
+   -10.616,
+   -38.2239,
+   []
+  ],
+  [
+   "Sobradinho",
+   -9.4502,
+   -40.8145,
+   []
+  ],
+  [
+   "Ponto Novo",
+   -10.8653,
+   -40.1311,
+   []
+  ],
+  [
+   "Várzea Nova",
+   -11.2557,
+   -40.9432,
+   []
+  ],
+  [
+   "Ibipeba",
+   -11.6438,
+   -42.0195,
+   []
+  ],
+  [
+   "Itiúba",
+   -10.6948,
+   -39.8446,
+   []
+  ],
+  [
+   "Heliópolis",
+   -10.6825,
+   -38.2907,
+   []
+  ],
+  [
+   "Uauá",
+   -9.8332,
+   -39.4794,
+   []
+  ],
+  [
+   "Ibititá",
+   -11.5414,
+   -41.9748,
+   []
+  ],
+  [
+   "Lamarão",
+   -11.773,
+   -38.887,
+   []
+  ],
+  [
+   "Jeremoabo",
+   -10.0685,
+   -38.3471,
+   []
+  ],
+  [
+   "Ipupiara",
+   -11.8219,
+   -42.6179,
+   []
+  ],
+  [
+   "Monte Santo",
+   -10.4374,
+   -39.3321,
+   []
+  ],
+  [
+   "Nova Soure",
+   -11.2329,
+   -38.4871,
+   []
+  ],
+  [
+   "Itaguaçu da Bahia",
+   -11.0147,
+   -42.3997,
+   []
+  ],
+  [
+   "Nordestina",
+   -10.8192,
+   -39.4297,
+   []
+  ],
+  [
+   "Novo Triunfo",
+   -10.3182,
+   -38.4014,
+   []
+  ],
+  [
+   "João Dourado",
+   -11.3486,
+   -41.6548,
+   []
+  ],
+  [
+   "Queimadas",
+   -10.9736,
+   -39.6293,
+   []
+  ],
+  [
+   "Paripiranga",
+   -10.6859,
+   -37.8626,
+   []
+  ],
+  [
+   "Jussara",
+   -11.0431,
+   -41.9702,
+   []
+  ],
+  [
+   "Quijingue",
+   -10.7505,
+   -39.2137,
+   []
+  ],
+  [
+   "Pedro Alexandre",
+   -10.012,
+   -37.8932,
+   []
+  ],
+  [
+   "Lapão",
+   -11.3851,
+   -41.8286,
+   []
+  ],
+  [
+   "Retirolândia",
+   -11.4832,
+   -39.4234,
+   []
+  ],
+  [
+   "Ribeira do Amparo",
+   -11.0421,
+   -38.4242,
+   []
+  ],
+  [
+   "Mulungu do Morro",
+   -11.9648,
+   -41.6374,
+   []
+  ],
+  [
+   "Santaluz",
+   -11.2508,
+   -39.375,
+   []
+  ],
+  [
+   "Ribeira do Pombal",
+   -10.8373,
+   -38.5382,
+   []
+  ],
+  [
+   "Presidente Dutra",
+   -11.2923,
+   -41.9843,
+   []
+  ],
+  [
+   "São Domingos",
+   -11.4649,
+   -39.5268,
+   []
+  ],
+  [
+   "Santa Brígida",
+   -9.7323,
+   -38.1209,
+   []
+  ],
+  [
+   "Uibaí",
+   -11.3394,
+   -42.1354,
+   []
+  ],
+  [
+   "Teofilândia",
+   -11.4827,
+   -38.9913,
+   []
+  ],
+  [
+   "Sítio do Quinto",
+   -10.3545,
+   -38.2213,
+   []
+  ],
+  [
+   "São Gabriel",
+   -11.2175,
+   -41.8843,
+   []
+  ],
+  [
+   "Tucano",
+   -10.9584,
+   -38.7894,
+   []
+  ],
+  [
+   "Xique-Xique",
+   -10.823,
+   -42.7245,
+   []
+  ],
+  [
+   "Valente",
+   -11.4062,
+   -39.457,
+   []
+  ]
+ ]
+}
