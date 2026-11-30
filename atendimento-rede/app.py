@@ -156,6 +156,8 @@ def open_meteo(lat, lon, cache_period):
 
 def forecast(location, week=False):
     name, lat, lon = location
+    if os.getenv("OPEN_METEO_NONCOMMERCIAL") != "1":
+        return forecast_met(location, week)
     try:
         with FORECAST_LOCKS[hash((lat, lon)) % len(FORECAST_LOCKS)]:
             daily = open_meteo(lat, lon, int(monotonic() // 1800))
@@ -202,7 +204,7 @@ def forecast_met(location, week=False):
             rain_text = ""
         lines.append(f"{label} ({day:%d/%m}): {min(temperatures):.0f} a "
                      f"{max(temperatures):.0f} °C nas horas previstas{rain_text}.")
-    return "\n".join([*lines, "Fonte: MET Norway."])
+    return "\n".join([*lines, "Fonte: MET Norway (CC BY 4.0)."])
 
 
 def graph_post(account, path, payload):
@@ -248,8 +250,12 @@ def process(handle, kind, event_id, recipient, message, user_id):
         return
     account = ACCOUNTS[handle]
     options = places(handle, message)
-    if not options and kind == "comments":
-        return
+    if kind == "comments":
+        query = normalize(re.sub(r"@[\w.]+", "", message))
+        exact = any(query == normalize(place[0]) for place in options)
+        explicit = bool(re.search(r"\b(previsao|tempo|chuva|temperatura|clima|amanha|hoje|vai chover|sete dias|7 dias)\b", query))
+        if not options or not (exact or explicit):
+            return
     key = (handle, kind, event_id)
     person = hmac.new(account.app_secret.encode(), user_id.encode(), hashlib.sha256).hexdigest()
     with sqlite3.connect(DATABASE) as db:
