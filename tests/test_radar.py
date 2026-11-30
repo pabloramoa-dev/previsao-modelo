@@ -121,3 +121,34 @@ def test_rss_municipal_cobre_todo_parana():
     assert len(codigos) == len(set(codigos)) == 399
     assert all(uf == 'PR' for lote, q in lotes for uf in [m['uf'] for m in lote])
     assert all('"' + m['nome'] + '"' in q for lote, q in lotes for m in lote)
+
+
+def test_aviso_defesa_civil_sozinho_gera_plantao_sem_inventar_ocorrencia(estado_tmp, monkeypatch):
+    from radar import armazem, config, motor
+    import yaml
+    agora = datetime.fromisoformat('2026-11-29T14:00:00-03:00')
+    monkeypatch.setenv('RADAR_MODO', 'simulacao')
+    cfg = config.carregar()
+    oc = armazem.Ocorrencias()
+    municipios = [
+        {'codigo_ibge': '3300407', 'nome': 'Barra Mansa', 'uf': 'RJ', 'canal': 'previsao-sul-fluminense'},
+        {'codigo_ibge': '3306305', 'nome': 'Volta Redonda', 'uf': 'RJ', 'canal': 'previsao-sul-fluminense'},
+    ]
+    aviso = dict(id='dc-teste-1', orgao='Defesa Civil', evento='Chuva intensa',
+                 severidade='Severe', fonte='https://idapfile.mdr.gov.br/idap/api/rss/cap',
+                 inicio=agora.isoformat(), fim=(agora+timedelta(hours=5)).isoformat(),
+                 ibge=['3300407','3306305'], descricao='Risco de chuva intensa.',
+                 instrucoes='Evite vias alagadas.')
+    assert motor.edicoes_defesa_civil([dict(aviso, fim=(agora-timedelta(minutes=1)).isoformat())],
+                                     municipios, oc, agora, estado_tmp, cfg) == []
+    assert motor.edicoes_defesa_civil([dict(aviso, ibge=['9999999'])],
+                                     municipios, oc, agora, estado_tmp, cfg) == []
+    assert motor.edicoes_defesa_civil([dict(aviso, fonte='https://exemplo.com')],
+                                     municipios, oc, agora, estado_tmp, cfg) == []
+    edicoes = motor.edicoes_defesa_civil([aviso], municipios, oc, agora, estado_tmp, cfg)
+    assert len(edicoes) == 1 and not edicoes[0]['publicar']
+    rot = yaml.safe_load(Path(edicoes[0]['arquivo']).read_text())
+    assert set(rot['ticker']) == {'Barra Mansa', 'Volta Redonda'}
+    assert 'DEFESA CIVIL' in rot['etiquetas']
+    assert 'não ocorrência confirmada' in rot['legenda']
+    assert motor.edicoes_defesa_civil([aviso], municipios, oc, agora, estado_tmp, cfg) == []
