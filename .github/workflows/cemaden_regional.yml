@@ -47,7 +47,7 @@ jobs:
       - name: Consultar boletim oficial e gerar avisos preventivos
         run: |
           set -o pipefail
-          PYTHONPATH=scripts/rede python -m radar.cemaden | tee -a "$GITHUB_STEP_SUMMARY"
+          (PYTHONPATH=scripts/rede python -m radar.cemaden || (sleep 25 && PYTHONPATH=scripts/rede python -m radar.cemaden)) | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fila de avisos
         id: fila
         run: |
