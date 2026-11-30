@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+from storage import connect, URL as DATABASE_URL
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -95,13 +96,13 @@ def enabled(handle):
     return (handle not in PAUSED and handle != "previsaobsb"
             and (handle not in NEW_HANDLES or handle in ENABLED_NEW))
 
-with sqlite3.connect(DATABASE) as db:
+with connect(DATABASE) as db:
     db.execute("""CREATE TABLE IF NOT EXISTS eventos (
         perfil TEXT, tipo TEXT, id TEXT, status INTEGER,
         criado TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (perfil, tipo, id))""")
     db.execute("DELETE FROM eventos WHERE criado < datetime('now', '-8 days')")
 
-with sqlite3.connect(DATABASE) as db:
+with connect(DATABASE) as db:
     db.execute("""CREATE TABLE IF NOT EXISTS quotas (
         perfil TEXT NOT NULL, pessoa TEXT NOT NULL, dia TEXT NOT NULL,
         criado INTEGER NOT NULL)""")
@@ -246,6 +247,8 @@ def reserve(db, key, person, follows, now):
 
 
 def process(handle, kind, event_id, recipient, message, user_id):
+    if os.getenv("SENDER_REQUIRE_PERSISTENCE") == "1" and not DATABASE_URL:
+        return
     if not enabled(handle) or not user_id or not re.fullmatch(r"[0-9]{1,40}", user_id):
         return
     account = ACCOUNTS[handle]
@@ -258,13 +261,13 @@ def process(handle, kind, event_id, recipient, message, user_id):
             return
     key = (handle, kind, event_id)
     person = hmac.new(account.app_secret.encode(), user_id.encode(), hashlib.sha256).hexdigest()
-    with sqlite3.connect(DATABASE) as db:
+    with connect(DATABASE) as db:
         if db.execute("SELECT 1 FROM eventos WHERE perfil=? AND tipo=? AND id=?", key).fetchone():
             return
     follows = follower(account, user_id)
-    with sqlite3.connect(DATABASE, timeout=15) as db:
+    with connect(DATABASE, timeout=15) as db:
         db.execute("DELETE FROM eventos WHERE criado < datetime('now', '-8 days')")
-    with sqlite3.connect(DATABASE, timeout=15) as db:
+    with connect(DATABASE, timeout=15) as db:
         if not reserve(db, key, person, follows, datetime.now(TIME_ZONE)):
             return
     try:
@@ -283,7 +286,7 @@ def process(handle, kind, event_id, recipient, message, user_id):
         if kind == "comments":
             graph_post(account, f"{event_id}/replies",
                        {"message": ("Enviei os detalhes no Direct. ☔", "Confira a previsão no seu Direct! 🌦️", "A previsão foi enviada por mensagem. ☀️")[int(hashlib.sha256(event_id.encode()).hexdigest(), 16) % 3]})
-        with sqlite3.connect(DATABASE) as db:
+        with connect(DATABASE) as db:
             db.execute("UPDATE eventos SET status=1 WHERE perfil=? AND tipo=? AND id=?", key)
     except requests.RequestException as error:
         status = error.response.status_code if error.response is not None else None
@@ -311,7 +314,8 @@ def ping():
     return {"ok": True, "perfis_configurados": len(ACCOUNTS),
             "perfis": sorted(ACCOUNTS),
             "perfis_habilitados": sorted(h for h in ACCOUNTS if enabled(h)),
-            "armazenamento_temporario": DATABASE.startswith("/tmp/"),
+            "armazenamento_temporario": not DATABASE_URL,
+            "persistencia_configurada": bool(DATABASE_URL),
             "credenciais_completas": {
                 handle: all((account.instagram_id, account.access_token,
                              account.app_secret, account.verify_token))
