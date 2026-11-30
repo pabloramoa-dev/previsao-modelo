@@ -204,6 +204,14 @@ def demo_batidas(personagem):
     snap = json.loads(fonte.read_text(encoding='utf-8'))
     print(f'[demo] dados de {fonte.name} (sem publicação)')
     formato = 'amanha_no_estado' if personagem == 'bia' else 'antes_de_sair'
+    if personagem == 'bia' and not any(isinstance(e.get('max_c'), (int, float)) for e in (snap['forecast'].get('tomorrow') or {}).get('locations', [])):
+        # Somente demo: usar a fixture de amanhã se disponível; caso contrário
+        # simular com o bloco de hoje, sem jamais enviar ao publicador.
+        from datetime import date, timedelta
+        fixture = json.loads(DEMO_SNAPSHOT.read_text(encoding='utf-8'))
+        bloco = fixture['forecast'].get('tomorrow') or dict(snap['forecast']['today'], date=(date.fromisoformat(snap['forecast']['today']['date']) + timedelta(days=1)).isoformat())
+        snap = dict(snap, forecast=dict(snap['forecast'], tomorrow=bloco))
+        print('[demo] bloco simulado/fixture de amanhã, não publicar')
     fn = amanha_no_estado if formato == 'amanha_no_estado' else antes_de_sair
     return snap, formato, fn(snap, False)
 
