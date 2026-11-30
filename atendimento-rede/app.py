@@ -5,6 +5,8 @@ import json
 import os
 import re
 import sqlite3
+from storage import connect, URL as DATABASE_URL
+from avisos import lookup as official_alerts
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -43,11 +45,18 @@ TIME_ZONE = ZoneInfo("America/Sao_Paulo")
 GRAPH = "https://graph.instagram.com/" + os.getenv("META_GRAPH_VERSION", "v27.0")
 
 
+SUBSCRIPTIONS = {}
+
+
 def subscribe_accounts():
     """Inscreve cada conta nos eventos da Meta, sem expor credenciais."""
     for handle, account in ACCOUNTS.items():
+        if not enabled(handle):
+            SUBSCRIPTIONS[handle] = "pausado"
+            continue
         if not all((account.instagram_id, account.access_token, account.app_secret,
                     account.verify_token)):
+            SUBSCRIPTIONS[handle] = "credenciais_incompletas"
             app.logger.warning("Perfil %s com credenciais incompletas", handle)
             continue
         try:
@@ -58,6 +67,7 @@ def subscribe_accounts():
                 timeout=10,
             )
             if response.ok and response.json().get("success", True):
+                SUBSCRIPTIONS[handle] = "confirmado"
                 app.logger.warning("Assinatura Meta confirmada para %s", handle)
             else:
                 # Registrar apenas os codigos de erro, nunca tokens ou corpos completos.
@@ -65,11 +75,13 @@ def subscribe_accounts():
                     meta_error = (response.json().get("error") or {})
                 except ValueError:
                     meta_error = {}
+                SUBSCRIPTIONS[handle] = "oauth_190" if meta_error.get("code") == 190 else "recusado"
                 app.logger.warning(
                     "Assinatura Meta recusada para %s: HTTP %s, codigo=%s, subcodigo=%s, tipo=%s",
                     handle, response.status_code, meta_error.get("code"),
                     meta_error.get("error_subcode"), meta_error.get("type"))
         except (requests.RequestException, ValueError) as error:
+            SUBSCRIPTIONS[handle] = "falha_consulta"
             app.logger.warning("Falha na assinatura Meta para %s: %s",
                                handle, type(error).__name__)
 
@@ -79,15 +91,33 @@ if not ACCOUNTS:
     app.logger.error("INSTAGRAM_CONTAS vazio: nenhum perfil podera responder")
 elif not os.getenv("MET_USER_AGENT"):
     app.logger.warning("MET_USER_AGENT ausente: previsoes nao poderao ser consultadas")
-Thread(target=subscribe_accounts, daemon=True, name="meta-subscriptions").start()
 EXECUTOR = ThreadPoolExecutor(max_workers=4)
 QUEUE_SLOTS = BoundedSemaphore(64)
 DATABASE = os.getenv("ATENDIMENTO_DB", "/tmp/atendimento-rede.sqlite3")
-with sqlite3.connect(DATABASE) as db:
+NEW_HANDLES = {"tempobsb", "previsaoba"}
+ENABLED_NEW = set(os.getenv("SENDER_ENABLE_NEW", "").split(","))
+PAUSED = set(os.getenv("SENDER_PAUSED", "").split(","))
+FOLLOWER_DAILY = 10
+OTHER_DAILY = 3
+PROFILE_HOURLY = 100
+PROFILE_DAILY = 1000
+
+def enabled(handle):
+    return (handle not in PAUSED and handle != "previsaobsb"
+            and (handle not in NEW_HANDLES or handle in ENABLED_NEW))
+
+with connect(DATABASE) as db:
     db.execute("""CREATE TABLE IF NOT EXISTS eventos (
         perfil TEXT, tipo TEXT, id TEXT, status INTEGER,
         criado TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (perfil, tipo, id))""")
     db.execute("DELETE FROM eventos WHERE criado < datetime('now', '-8 days')")
+
+with connect(DATABASE) as db:
+    db.execute("""CREATE TABLE IF NOT EXISTS quotas (
+        perfil TEXT NOT NULL, pessoa TEXT NOT NULL, dia TEXT NOT NULL,
+        criado INTEGER NOT NULL)""")
+    db.execute("CREATE INDEX IF NOT EXISTS quotas_dia ON quotas(perfil,dia,pessoa)")
+    db.execute("CREATE INDEX IF NOT EXISTS quotas_hora ON quotas(perfil,criado)")
 
 FORECAST_LOCKS = [Lock() for _ in range(32)]
 
@@ -124,7 +154,39 @@ def forecast_points(lat, lon, cache_period):
     return response.json()["properties"]["timeseries"]
 
 
-def forecast(location):
+@lru_cache(maxsize=512)
+def open_meteo(lat, lon, cache_period):
+    response = requests.get("https://api.open-meteo.com/v1/forecast",
+        params={"latitude": lat, "longitude": lon, "timezone": "America/Sao_Paulo",
+                "forecast_days": 7,
+                "daily": "temperature_2m_min,temperature_2m_max,precipitation_probability_max,precipitation_sum"},
+        timeout=8)
+    response.raise_for_status()
+    return response.json()["daily"]
+
+
+def forecast(location, week=False):
+    name, lat, lon = location
+    if os.getenv("OPEN_METEO_NONCOMMERCIAL") != "1":
+        return forecast_met(location, week)
+    try:
+        with FORECAST_LOCKS[hash((lat, lon)) % len(FORECAST_LOCKS)]:
+            daily = open_meteo(lat, lon, int(monotonic() // 1800))
+        lines = [f"📍 {name} — previsão para o ponto de referência"]
+        for i, day in enumerate(daily["time"][:7 if week else 2]):
+            label = ("Hoje" if i == 0 else "Amanhã" if i == 1 else day[8:10] + "/" + day[5:7])
+            low, high = daily["temperature_2m_min"][i], daily["temperature_2m_max"][i]
+            rain = daily["precipitation_probability_max"][i]
+            mm = daily["precipitation_sum"][i]
+            lines.append(f"{label}: {low:.0f} a {high:.0f} °C" +
+                         (f", chuva {rain:.0f}%" if rain is not None else "") +
+                         (f", {mm:.1f} mm" if mm is not None else "") + ".")
+        return "\n".join([*lines, "Fonte: Open-Meteo."])
+    except (requests.RequestException, KeyError, ValueError, TypeError, IndexError):
+        return forecast_met(location, week)
+
+
+def forecast_met(location, week=False):
     name, lat, lon = location
     lat, lon = (int(value * 10000) / 10000 for value in (lat, lon))
     with FORECAST_LOCKS[hash((lat, lon)) % len(FORECAST_LOCKS)]:
@@ -135,7 +197,9 @@ def forecast(location):
         days.setdefault(local.date(), []).append(point["data"])
     today = datetime.now(TIME_ZONE).date()
     lines = [f"📍 {name}"]
-    for label, day in (("Hoje", today), ("Amanhã", today + timedelta(days=1))):
+    for i in range(7 if week else 2):
+        day = today + timedelta(days=i)
+        label = "Hoje" if i == 0 else "Amanhã" if i == 1 else day.strftime("%d/%m")
         samples = days.get(day)
         if not samples:
             lines.append(f"{label} ({day:%d/%m}): previsão indisponível.")
@@ -151,7 +215,7 @@ def forecast(location):
             rain_text = ""
         lines.append(f"{label} ({day:%d/%m}): {min(temperatures):.0f} a "
                      f"{max(temperatures):.0f} °C nas horas previstas{rain_text}.")
-    return "\n".join([*lines, "Fonte: MET Norway."])
+    return "\n".join([*lines, "Fonte: MET Norway (CC BY 4.0)."])
 
 
 def graph_post(account, path, payload):
@@ -164,22 +228,65 @@ def graph_post(account, path, payload):
     response.raise_for_status()
 
 
-def process(handle, kind, event_id, recipient, message):
+def follower(account, user_id):
+    try:
+        response = requests.get(GRAPH + "/" + user_id,
+            params={"fields": "is_user_follow_business"},
+            headers={"Authorization": "Bearer " + account.access_token}, timeout=5)
+        return response.ok and response.json().get("is_user_follow_business") is True
+    except (requests.RequestException, ValueError):
+        return False
+
+
+def reserve(db, key, person, follows, now):
+    db.execute("BEGIN IMMEDIATE")
+    if db.execute("SELECT 1 FROM eventos WHERE perfil=? AND tipo=? AND id=?", key).fetchone():
+        return False
+    handle = key[0]
+    day = now.date().isoformat()
+    stamp = int(now.timestamp())
+    db.execute("DELETE FROM quotas WHERE criado < ?", (stamp - 3 * 86400,))
+    daily = db.execute("SELECT count(*) FROM quotas WHERE perfil=? AND dia=?", (handle, day)).fetchone()[0]
+    hourly = db.execute("SELECT count(*) FROM quotas WHERE perfil=? AND criado>?", (handle, stamp - 3600)).fetchone()[0]
+    personal = db.execute("SELECT count(*) FROM quotas WHERE perfil=? AND pessoa=? AND dia=?", (handle, person, day)).fetchone()[0]
+    if daily >= PROFILE_DAILY or hourly >= PROFILE_HOURLY or personal >= (FOLLOWER_DAILY if follows else OTHER_DAILY):
+        return False
+    db.execute("INSERT INTO eventos (perfil,tipo,id,status) VALUES (?,?,?,0)", key)
+    db.execute("INSERT INTO quotas VALUES (?,?,?,?)", (handle, person, day, stamp))
+    return True
+
+
+def process(handle, kind, event_id, recipient, message, user_id):
+    if os.getenv("SENDER_REQUIRE_PERSISTENCE") == "1" and not DATABASE_URL:
+        return
+    if not enabled(handle) or not user_id or not re.fullmatch(r"[0-9]{1,40}", user_id):
+        return
     account = ACCOUNTS[handle]
     options = places(handle, message)
-    if not options and kind == "comments":
-        return
+    if kind == "comments":
+        query = normalize(re.sub(r"@[\w.]+", "", message))
+        exact = any(query == normalize(place[0]) for place in options)
+        explicit = bool(re.search(r"\b(previsao|tempo|chuva|temperatura|clima|alerta|alertas|aviso|avisos|inmet|defesa civil|amanha|hoje|vai chover|sete dias|7 dias)\b", query))
+        if not options or not (exact or explicit):
+            return
     key = (handle, kind, event_id)
-    with sqlite3.connect(DATABASE) as db:
+    person = hmac.new(account.app_secret.encode(), user_id.encode(), hashlib.sha256).hexdigest()
+    with connect(DATABASE) as db:
+        if db.execute("SELECT 1 FROM eventos WHERE perfil=? AND tipo=? AND id=?", key).fetchone():
+            return
+    follows = follower(account, user_id)
+    with connect(DATABASE, timeout=15) as db:
         db.execute("DELETE FROM eventos WHERE criado < datetime('now', '-8 days')")
-        claim = db.execute("INSERT OR IGNORE INTO eventos (perfil,tipo,id,status) VALUES (?,?,?,0)", key)
-        if not claim.rowcount:
+    with connect(DATABASE, timeout=15) as db:
+        if not reserve(db, key, person, follows, datetime.now(TIME_ZONE)):
             return
     try:
         if len(options) == 1:
             try:
-                answer = forecast(options[0])
-            except (requests.RequestException, KeyError, ValueError):
+                answer = forecast(options[0], bool(re.search(r"\b(7 dias|sete dias|semana)\b", normalize(message))))
+                if re.search(r"\b(alerta|alertas|aviso|avisos|defesa civil|inmet)\b", normalize(message)):
+                    answer = answer + "\n\n" + official_alerts(handle, options[0][0])
+            except (requests.RequestException, KeyError, ValueError, TypeError):
                 app.logger.warning("Previsão indisponível para %s", handle)
                 answer = "A previsão está temporariamente indisponível. Tente mais tarde."
         elif options:
@@ -190,20 +297,20 @@ def process(handle, kind, event_id, recipient, message):
                    {"recipient": recipient, "message": {"text": answer[:1000]}})
         if kind == "comments":
             graph_post(account, f"{event_id}/replies",
-                       {"message": "Enviei os detalhes no direct. ☔"})
-        with sqlite3.connect(DATABASE) as db:
+                       {"message": ("Enviei os detalhes no Direct. ☔", "Confira a previsão no seu Direct! 🌦️", "A previsão foi enviada por mensagem. ☀️")[int(hashlib.sha256(event_id.encode()).hexdigest(), 16) % 3]})
+        with connect(DATABASE) as db:
             db.execute("UPDATE eventos SET status=1 WHERE perfil=? AND tipo=? AND id=?", key)
     except requests.RequestException as error:
         status = error.response.status_code if error.response is not None else None
         app.logger.warning("Falha no atendimento de %s (%s), HTTP %s", handle, kind, status)
 
 
-def enqueue(handle, kind, event_id, recipient, message):
+def enqueue(handle, kind, event_id, recipient, message, user_id):
     if not message or not event_id.isascii() or not re.fullmatch(r"[\w.:-]{1,200}", event_id):
         return True
     if not QUEUE_SLOTS.acquire(blocking=False):
         return False
-    future = EXECUTOR.submit(process, handle, kind, event_id, recipient, message)
+    future = EXECUTOR.submit(process, handle, kind, event_id, recipient, message, user_id)
     future.add_done_callback(finished)
     return True
 
@@ -218,6 +325,10 @@ def finished(future):
 def ping():
     return {"ok": True, "perfis_configurados": len(ACCOUNTS),
             "perfis": sorted(ACCOUNTS),
+            "perfis_habilitados": sorted(h for h in ACCOUNTS if enabled(h)),
+            "assinaturas_meta": dict(SUBSCRIPTIONS),
+            "armazenamento_temporario": not DATABASE_URL,
+            "persistencia_configurada": bool(DATABASE_URL),
             "credenciais_completas": {
                 handle: all((account.instagram_id, account.access_token,
                              account.app_secret, account.verify_token))
@@ -251,14 +362,14 @@ def webhook(handle):
 
     expected = "sha256=" + hmac.new(account.app_secret.encode(), request.get_data(),
                                     hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, request.headers.get("X-Hub-Signature-256", "")):
+    if not account.app_secret or not hmac.compare_digest(expected, request.headers.get("X-Hub-Signature-256", "")):
         abort(403)
     payload = request.get_json()
     if payload.get("object") != "instagram":
         return "", 204
     for entry in payload.get("entry", []):
         target = HANDLES_BY_ID.get(str(entry.get("id", "")))
-        if target is None or ACCOUNTS[target].app_secret != account.app_secret:
+        if target is None or not enabled(target) or ACCOUNTS[target].app_secret != account.app_secret:
             continue
         instagram_id = ACCOUNTS[target].instagram_id
         for value in comment_values(entry):
@@ -267,14 +378,25 @@ def webhook(handle):
                     and (author.get("username") or "").casefold() != target):
                 event_id = str(value.get("id", ""))
                 if not enqueue(target, "comments", event_id, {"comment_id": event_id},
-                               value.get("text", "")):
+                               value.get("text", ""), str(author.get("id", ""))):
                     abort(503)
         for item in entry.get("messaging", []):
             message = item.get("message") or {}
             sender = str(item.get("sender", {}).get("id", ""))
+            timestamp = item.get("timestamp")
+            if timestamp is not None:
+                try:
+                    age = datetime.now(TIME_ZONE).timestamp() - float(timestamp) / 1000
+                    if age > 86400 or age < -300:
+                        continue
+                except (ValueError, TypeError):
+                    continue
             if (sender and sender != instagram_id and not message.get("is_echo")
                     and not message.get("is_self")):
                 if not enqueue(target, "messages", str(message.get("mid", "")),
-                               {"id": sender}, message.get("text", "")):
+                               {"id": sender}, message.get("text", ""), sender):
                     abort(503)
     return "", 204
+
+
+Thread(target=subscribe_accounts, daemon=True, name="meta-subscriptions").start()

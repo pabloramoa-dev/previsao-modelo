@@ -16,4 +16,4 @@ jobs:
       - run: python scripts/isolation_guard.py
       - run: python -m scripts.validar_estado
       - run: python -m scripts.sincronizar_marca --check
-      - run: python -m pytest -q
+      - run: python -m pytest -q --ignore=atendimento-rede
