@@ -122,7 +122,7 @@ def cartazes(beats):
                    gravidade=d["grau_alerta"].lower(),risco=d["titulo"])
             if d["extras_painel"]: f["detalhe"]=" · ".join(k+": "+v for k,v in d["extras_painel"])
         else:
-            f=dict(cena="frase",quem=b["quem"],fala=b["fala"])
+            f=dict(cena="cta",quem=b["quem"],fala=b["fala"],chamada="COMPARTILHE",sub="Defesa Civil 199 • Bombeiros 193")
         falas.append(f)
     return falas
 

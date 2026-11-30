@@ -91,9 +91,9 @@ def carregar_roteiro(caminho, agora=None, ignorar_validade=False):
         raise RoteiroInvalido('apresenta deve ser bia ou bira')
     outro = 'bira' if apresenta == 'bia' else 'bia'
     falas = r.get('falas') or []
-    if len(falas) < 3:
+    if len(falas) < (2 if tipo=='alerta' and falas and falas[0].get('cena')=='cartaz' else 3):
         raise RoteiroInvalido('são necessárias pelo menos 3 falas (abertura, conteúdo e CTA)')
-    if falas[0].get('cena') != 'abertura':
+    if falas[0].get('cena') != 'abertura' and not (tipo=='alerta' and falas[0].get('cena')=='cartaz'):
         raise RoteiroInvalido('a primeira fala tem de ser cena: abertura')
     if falas[-1].get('cena') != 'cta':
         raise RoteiroInvalido('a última fala tem de ser cena: cta')
