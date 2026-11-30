@@ -1,0 +1,24 @@
+name: Testes Sender
+on:
+  pull_request:
+    branches: [atendimento-compartilhado]
+    paths:
+      - 'atendimento-rede/**'
+      - '.github/workflows/test_sender.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: atendimento-rede
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v test_sender
