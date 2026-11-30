@@ -42,6 +42,8 @@ IGNORAR_CAMINHOS = {Path('scripts/rede'), Path('scripts/novo_estado.py'),
                     # radar de ocorrências: central, roda só no modelo
                     Path('.github/workflows/radar_ocorrencias_regionais.yml'),
                     Path('.github/workflows/monitor_defesa_civil_brasil.yml'),
+                    Path('.github/workflows/monitor_sender.yml'),
+                    Path('.github/workflows/cemaden_regional.yml'),
                     Path('tests/test_radar.py'), Path('tests/fixtures/radar')}
 
 # Canais que já existem fora da rede gerada aqui.
