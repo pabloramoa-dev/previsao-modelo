@@ -1,11 +1,15 @@
 # EXEMPLO de ALERTA de tempo em dupla. Copie, troque os dados e dispare o
 # workflow "Comunicado em dupla". Só use números de fonte oficial (INMET,
 # Defesa Civil, Cemaden) e escreva a fonte em `fonte:`.
+# Regra editorial: agrupar avisos por tipo, grau e fonte; até dez municípios,
+# citar somente os nomes; acima de dez, somente a quantidade. Não narrar
+# percentuais, recortes ou deduplicação. A validade falada contém apenas a data.
+# Preservar a validade precisa em metadados e alternar Bia e Bira.
 tipo: alerta
 apresenta: bia                 # quem abre e faz o CTA; o outro acompanha
 validade: "2026-11-18T23:59"   # depois disso não renderiza nem publica
 titulo: "ALERTA DE TEMPESTADE"
-etiquetas: ["AVISO DO INMET", "HOJE · ATÉ 23H59"]
+etiquetas: ["AVISO DO INMET", "ATÉ DIA 18 DO 11"]
 fonte: "INMET — aviso amarelo de tempestade (perigo potencial)"
 ticker: ["CHUVA ATÉ 30 MM/H", "RAJADAS ATÉ 60 KM/H", "POSSIBILIDADE DE GRANIZO", "DEFESA CIVIL 199"]
 falas:
@@ -14,7 +18,7 @@ falas:
   - cena: alerta
     titulo: "TEMPESTADE COM GRANIZO"
     detalhe: "Cidade A · Cidade B · Cidade C"
-    fala: "Valeu, Bia. O aviso vale até as 23h59 de hoje para a Cidade A, a Cidade B e a Cidade C."
+    fala: "O aviso amarelo vale até dia 18 do 11 para a Cidade A, a Cidade B e a Cidade C."
   - cena: numero
     numero: "30 mm/h"
     sub: "CHUVA FORTE"
@@ -36,7 +40,7 @@ falas:
     sub: "{arroba} · aviso do Inmet"
     fala: "Manda esse alerta pra quem mora na região."
 legenda: |
-  ⚠️ ALERTA DE TEMPESTADE — possibilidade de granizo até as 23h59 de hoje.
+  ⚠️ ALERTA DE TEMPESTADE — possibilidade de granizo até dia 18 do 11.
   🌧️ Chuva de até 30 mm/h (até 50 mm no dia)
   🌬️ Rajadas de 40 a 60 km/h
   Defesa Civil: 199 · Bombeiros: 193
