@@ -2,6 +2,8 @@ name: Defesa Civil Brasil — conferência nacional 08h BRT
 on:
   schedule:
     - cron: '0 11 * * *'
+    # Segunda coleta independente fora do pico, para recuperar cron omitido.
+    - cron: '13 11 * * *'
   workflow_dispatch:
   push:
     paths:
