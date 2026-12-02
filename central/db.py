@@ -70,6 +70,11 @@ class Banco:
         with self.conexao() as c:
             c.executescript(ESQUEMA)
 
+    def reabrir(self) -> None:
+        """Após fork: travas e conexões novas (as herdadas podem estar presas)."""
+        self._local = threading.local()
+        self._trava_escrita = threading.Lock()
+
     def _con(self) -> sqlite3.Connection:
         con = getattr(self._local, "con", None)
         if con is None:

@@ -59,12 +59,26 @@ def create_app(ajustes: Ajustes | None = None, contas=None, iniciar_threads=True
     inicio = time.time()
     log.info("Central iniciada: %s perfis ativos de %s", sum(c.ativo for c in contas.values()), len(contas))
 
-    if iniciar_threads and _iniciado.acquire(blocking=False):
-        threading.Thread(target=at.laco, name="fila", daemon=True).start()
-        if aj.monitor:
-            threading.Thread(target=mon.laco, name="monitor", daemon=True).start()
-            threading.Thread(target=lambda: (mon._tokens(), mon.assinar()), name="meta-inicio",
-                             daemon=True).start()
+    estado_threads = {"pid": None}
+
+    def garantir_threads():
+        """Inicia fila e monitor no processo que atende (seguro com fork do gunicorn)."""
+        if not iniciar_threads or estado_threads["pid"] == os.getpid():
+            return
+        with _iniciado:
+            if estado_threads["pid"] == os.getpid():
+                return
+            estado_threads["pid"] = os.getpid()
+            banco.reabrir()
+            threading.Thread(target=at.laco, name="fila", daemon=True).start()
+            if aj.monitor:
+                threading.Thread(target=mon.laco, name="monitor", daemon=True).start()
+                threading.Thread(target=lambda: (mon._tokens(), mon.assinar()), name="meta-inicio",
+                                 daemon=True).start()
+            log.info("Rotinas de fundo iniciadas no processo %s", os.getpid())
+
+    app.before_request(garantir_threads)
+    app.extensions["central"]["garantir_threads"] = garantir_threads
 
     @app.get("/")
     @app.get("/ping")
