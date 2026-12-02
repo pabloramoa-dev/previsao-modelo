@@ -341,6 +341,6 @@ def test_nivel_e_granizo_e_janela(ambiente):
     g = ctx["at"].montar("previsaosulflu", "Tem previsão de granizo em Paraty?", None, "dm", "x")["dm"]
     assert "🧊" in g
     from central.clima import janela_chuva
-    horas = [dict(t=f"2026-12-02T{h:02d}:00", prob=80 if h >= 10 else 0, mm=1) for h in range(24)]
+    horas = [dict(t=f"2026-12-02T{h:02d}:00", prob=80 if h >= 10 else 0, mm=1 if h >= 10 else 0) for h in range(24)]
     assert janela_chuva(horas) == "a partir das 10h até a meia-noite"
     assert janela_chuva([dict(t=f"2026-12-05T{h:02d}:00", prob=90, mm=2) for h in range(24)]) == "ao longo de todo o dia"
