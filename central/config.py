@@ -31,10 +31,7 @@ class Conta:
 
     @property
     def credenciais_completas(self) -> bool:
-        base = all((self.access_token, self.app_secret, self.verify_token))
-        if self.api == "facebook":
-            return base and bool(self.instagram_id and self.page_id)
-        return base
+        return all((self.access_token, self.app_secret, self.verify_token))
 
 
 def _env(handle: str, nome: str) -> str:
@@ -60,7 +57,8 @@ def carregar_contas() -> dict[str, Conta]:
             bairros=p.get("bairros"),
             access_token=e.get("access_token") or _env(handle, "TOKEN"),
             app_secret=e.get("app_secret") or _env(handle, "APP_SECRET"),
-            verify_token=e.get("verify_token") or _env(handle, "VERIFY_TOKEN"),
+            verify_token=(e.get("verify_token") or _env(handle, "VERIFY_TOKEN")
+                          or (os.getenv("REDE_VERIFY_TOKEN") or "").strip()),
             instagram_id=str(e.get("instagram_id") or _env(handle, "ID")),
             page_id=str(e.get("page_id") or _env(handle, "PAGE_ID")),
         )

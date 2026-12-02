@@ -29,7 +29,7 @@
   "previsaorj": {
     "nome": "Previsão RJ",
     "repositorio": "pabloramoa-dev/previsao-rj",
-    "api": "instagram",
+    "api": "auto",
     "uf": "RJ",
     "regiao_ibge": [
       "3304557",
@@ -50,7 +50,7 @@
   "previsaovr": {
     "nome": "Previsão Volta Redonda",
     "repositorio": "pabloramoa-dev/previsaovr-instagram",
-    "api": "instagram",
+    "api": "auto",
     "uf": "RJ",
     "regiao_ibge": [
       "3306305"
@@ -63,7 +63,7 @@
   "otemposp": {
     "nome": "O Tempo SP",
     "repositorio": "pabloramoa-dev/o-tempo-sp",
-    "api": "instagram",
+    "api": "auto",
     "uf": "SP",
     "regiao_ibge": [
       "3550308"
@@ -75,7 +75,7 @@
   "previsaopr": {
     "nome": "Previsão PR",
     "repositorio": "pabloramoa-dev/previsao-pr",
-    "api": "instagram",
+    "api": "auto",
     "uf": "PR",
     "regiao_ibge": [
       "4106902"
@@ -87,7 +87,7 @@
   "previsaors": {
     "nome": "Previsão RS",
     "repositorio": "pabloramoa-dev/previsao-rs",
-    "api": "facebook",
+    "api": "auto",
     "uf": "RS",
     "regiao_ibge": [
       "4314902"
@@ -99,7 +99,7 @@
   "previsaomg": {
     "nome": "Previsão MG",
     "repositorio": "pabloramoa-dev/previsaomg",
-    "api": "facebook",
+    "api": "auto",
     "uf": "MG",
     "regiao_ibge": [
       "3106200"
@@ -111,7 +111,7 @@
   "tempobsb": {
     "nome": "Tempo BSB",
     "repositorio": "pabloramoa-dev/previsao-bsb",
-    "api": "facebook",
+    "api": "auto",
     "uf": "DF",
     "regiao_ibge": [
       "5300108"
@@ -123,7 +123,7 @@
   "previsaoba": {
     "nome": "Previsão BA",
     "repositorio": "pabloramoa-dev/previsaobahia",
-    "api": "facebook",
+    "api": "auto",
     "uf": "BA",
     "regiao_ibge": [
       "2927408"

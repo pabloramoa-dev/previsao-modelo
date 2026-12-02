@@ -367,3 +367,35 @@ def test_bairros_curados_do_rj():
     assert c.resolver("Campo Grande MS", "previsaorj", "RJ", reg).local.municipio.uf == "MS"
     assert c.resolver("Centro", "previsaorj", "RJ", reg).situacao == "ambiguo"
     assert c.resolver("Icaraí", "previsaorj", "RJ", reg).local.municipio.nome == "Niterói"
+
+
+def test_deteccao_de_token_facebook():
+    from central.config import Conta
+    from central.meta import ClienteMeta
+
+    class R:
+        def __init__(s, st, j): s.status_code, s._j = st, j
+        def json(s): return s._j
+
+    class H:
+        def __init__(s): s.urls = []
+        def request(s, m, url, params=None, **kw):
+            s.urls.append(url)
+            if "graph.instagram.com" in url:
+                return R(400, {"error": {"code": 190, "message": "Cannot parse access token"}})
+            if url.endswith("me/accounts"):
+                return R(200, {"data": [{"id": "PG1", "access_token": "pagtok",
+                                         "instagram_business_account": {"id": "IG9", "username": "previsaors"}}]})
+            return R(200, {})
+    c = Conta(handle="previsaors", nome="RS", api="auto", uf="RS", regiao_ibge=set(), assinatura="a",
+              trava_seguidor=False, ativo=True, access_token="systok", app_secret="x", verify_token="v")
+    h = H()
+    eu = ClienteMeta(c, sessao=h).quem_sou()
+    assert eu == {"id": "IG9", "username": "previsaors"}
+    assert c.api == "facebook" and c.page_id == "PG1" and c.access_token == "pagtok"
+
+
+def test_verify_token_unico_da_rede(monkeypatch):
+    from central.config import carregar_contas
+    monkeypatch.setenv("REDE_VERIFY_TOKEN", "unico")
+    assert carregar_contas()["otemposp"].verify_token == "unico"

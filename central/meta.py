@@ -38,8 +38,12 @@ class ClienteMeta:
     def __init__(self, conta, versao="v23.0", sessao=None):
         self.conta = conta
         self.http = sessao or requests.Session()
-        host = "graph.facebook.com" if conta.api == "facebook" else "graph.instagram.com"
-        self.base = f"https://{host}/{versao}"
+        self.versao = versao
+        self._definir_host()
+
+    def _definir_host(self):
+        host = "graph.facebook.com" if self.conta.api == "facebook" else "graph.instagram.com"
+        self.base = f"https://{host}/{self.versao}"
 
     def _req(self, metodo, caminho, **kw):
         kw.setdefault("timeout", 15)
@@ -64,10 +68,31 @@ class ClienteMeta:
 
     # ------------------------------------------------------------ identidade
     def quem_sou(self) -> dict:
-        if self.conta.api == "facebook":
-            return self._req("GET", self.conta.instagram_id, params={"fields": "id,username"})
-        j = self._req("GET", "me", params={"fields": "user_id,username"})
-        return {"id": str(j.get("user_id") or j.get("id")), "username": j.get("username")}
+        """Identifica a conta e, se preciso, detecta o tipo de token (Instagram x Facebook)."""
+        if self.conta.api != "facebook":
+            try:
+                j = self._req("GET", "me", params={"fields": "user_id,username"})
+                return {"id": str(j.get("user_id") or j.get("id")), "username": j.get("username")}
+            except ErroMeta as e:
+                if not e.token_invalido:
+                    raise
+                # token do Login do Facebook / usuário do sistema: tenta o outro host
+                self.conta.api = "facebook"
+                self._definir_host()
+        if self.conta.instagram_id and self.conta.page_id:
+            j = self._req("GET", self.conta.instagram_id, params={"fields": "id,username"})
+            return {"id": str(j.get("id")), "username": j.get("username")}
+        paginas = self._req("GET", "me/accounts", params={
+            "fields": "id,name,access_token,instagram_business_account{id,username}", "limit": 100})
+        for pg in paginas.get("data", []):
+            ig = pg.get("instagram_business_account") or {}
+            if (ig.get("username") or "").casefold() == self.conta.handle:
+                self.conta.instagram_id = str(ig["id"])
+                self.conta.page_id = str(pg["id"])
+                if pg.get("access_token"):
+                    self.conta.access_token = pg["access_token"]  # token da Página para mensagens
+                return {"id": self.conta.instagram_id, "username": ig.get("username")}
+        raise ErroMeta(404, mensagem="conta do Instagram não encontrada nas Páginas do token")
 
     def assinar_webhooks(self) -> dict:
         if self.conta.api == "facebook":
