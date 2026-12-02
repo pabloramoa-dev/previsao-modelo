@@ -75,9 +75,12 @@ class ClienteMeta:
         Páginas. Guarda em self.diagnostico só os códigos de cada tentativa.
         """
         self.diagnostico = []
+        original = self.conta.api_original or self.conta.api
         tentativas = []
-        if self.conta.api in {"instagram", "auto"}:
+        if original in {"instagram", "auto"}:
             tentativas.append("ig_host")
+        if self.conta.instagram_id:
+            tentativas.append("fb_igid")
         tentativas += ["fb_me", "fb_paginas"]
         for t in tentativas:
             try:
@@ -86,8 +89,16 @@ class ClienteMeta:
                     j = self._req("GET", "me", params={"fields": "user_id,username"})
                     return {"id": str(j.get("user_id") or j.get("id")), "username": j.get("username")}
                 self.conta.api = "facebook"; self._definir_host()
+                if t == "fb_igid":
+                    j = self._req("GET", self.conta.instagram_id, params={"fields": "id,username"})
+                    if (j.get("username") or "").casefold() == self.conta.handle:
+                        self.conta.api = "facebook_ig"
+                        self._definir_host()
+                        return {"id": str(j["id"]), "username": j.get("username")}
+                    self.diagnostico.append(f"{t}: id pertence a {j.get('username')}")
+                    continue
                 if t == "fb_me":
-                    j = self._req("GET", "me", params={"fields": "id,username,name"})
+                    j = self._req("GET", "me", params={"fields": "id,name"})
                     if (j.get("username") or "").casefold() == self.conta.handle:
                         self.conta.instagram_id = str(j["id"])
                         self.conta.api = "facebook_ig"  # token do Instagram via graph.facebook.com

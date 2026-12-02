@@ -27,6 +27,7 @@ class Conta:
     instagram_id: str = ""
     page_id: str = ""
     username_confirmado: str = ""
+    api_original: str = ""
     extras: dict = field(default_factory=dict)
 
     @property
@@ -59,9 +60,10 @@ def carregar_contas() -> dict[str, Conta]:
             app_secret=e.get("app_secret") or _env(handle, "APP_SECRET"),
             verify_token=(e.get("verify_token") or _env(handle, "VERIFY_TOKEN")
                           or (os.getenv("REDE_VERIFY_TOKEN") or "").strip()),
-            instagram_id=str(e.get("instagram_id") or _env(handle, "ID")),
+            instagram_id=str(e.get("instagram_id") or _env(handle, "ID") or p.get("instagram_id") or ""),
             page_id=str(e.get("page_id") or _env(handle, "PAGE_ID")),
         )
+        conta.api_original = conta.api
         contas[handle] = conta
     return contas
 

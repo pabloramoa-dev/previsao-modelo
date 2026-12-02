@@ -24,7 +24,8 @@
     "bairros": "bairros_sulflu.json",
     "trava_seguidor": true,
     "assinatura": "— Bia e Bira, @previsaosulflu 🌦️",
-    "ativo": true
+    "ativo": true,
+    "instagram_id": "17841416986637862"
   },
   "previsaorj": {
     "nome": "Previsão RJ",
@@ -70,7 +71,8 @@
     ],
     "trava_seguidor": false,
     "assinatura": "— Bia e Bira, @otemposp 🌦️",
-    "ativo": false
+    "ativo": false,
+    "instagram_id": "17841457577698473"
   },
   "previsaopr": {
     "nome": "Previsão PR",
@@ -82,7 +84,8 @@
     ],
     "trava_seguidor": false,
     "assinatura": "— Bia e Bira, @previsaopr 🌦️",
-    "ativo": false
+    "ativo": false,
+    "instagram_id": "17841440813977496"
   },
   "previsaors": {
     "nome": "Previsão RS",
@@ -94,7 +97,8 @@
     ],
     "trava_seguidor": false,
     "assinatura": "— Bia e Bira, @previsaors 🌦️",
-    "ativo": false
+    "ativo": false,
+    "instagram_id": "17841452412176263"
   },
   "previsaomg": {
     "nome": "Previsão MG",
@@ -106,7 +110,8 @@
     ],
     "trava_seguidor": false,
     "assinatura": "— Bia e Bira, @previsaomg 🌦️",
-    "ativo": false
+    "ativo": false,
+    "instagram_id": "17841480891642068"
   },
   "tempobsb": {
     "nome": "Tempo BSB",
@@ -118,7 +123,8 @@
     ],
     "trava_seguidor": false,
     "assinatura": "— Bia e Bira, @tempobsb 🌦️",
-    "ativo": false
+    "ativo": false,
+    "instagram_id": "17841458829113145"
   },
   "previsaoba": {
     "nome": "Previsão BA",
@@ -130,6 +136,7 @@
     ],
     "trava_seguidor": false,
     "assinatura": "— Bia e Bira, @previsaoba 🌦️",
-    "ativo": false
+    "ativo": false,
+    "instagram_id": "17841435816517253"
   }
 }

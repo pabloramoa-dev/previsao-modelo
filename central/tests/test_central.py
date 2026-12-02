@@ -415,11 +415,12 @@ def test_token_instagram_aceito_no_host_facebook():
         def request(s, m, url, params=None, **kw):
             if "graph.instagram.com" in url:
                 return R(400, {"error": {"code": 190}})
-            if url.endswith("/me"):
+            if url.endswith("/IG7"):
                 return R(200, {"id": "IG7", "username": "otemposp"})
             return R(200, {"message_id": "x"})
     c = Conta(handle="otemposp", nome="SP", api="auto", uf="SP", regiao_ibge=set(), assinatura="a",
-              trava_seguidor=False, ativo=True, access_token="t", app_secret="x", verify_token="v")
+              trava_seguidor=False, ativo=True, access_token="t", app_secret="x", verify_token="v",
+              instagram_id="IG7")
     cli = ClienteMeta(c, sessao=H())
     assert cli.quem_sou() == {"id": "IG7", "username": "otemposp"}
     assert c.api == "facebook_ig" and cli._remetente() == "IG7"
