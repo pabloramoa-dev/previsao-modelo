@@ -42,7 +42,7 @@
       "3303203",
       "3302858"
     ],
-    "trava_seguidor": false,
+    "trava_seguidor": true,
     "assinatura": "— Bia e Bira, @previsaorj 🌦️",
     "ativo": false,
     "bairros": "bairros_rj.json"
