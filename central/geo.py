@@ -45,6 +45,13 @@ APELIDOS = {
     "rio de janeiro capital": ("Rio de Janeiro", "RJ"), "cidade do rio": ("Rio de Janeiro", "RJ"),
     "floripa": ("Florianópolis", "SC"), "cwb": ("Curitiba", "PR"),
     "ssa": ("Salvador", "BA"), "jf": ("Juiz de Fora", "MG"),
+    # pontos de referência (evitam confundir com municípios homônimos)
+    "serra das araras": ("Piraí", "RJ"), "serra da araras": ("Piraí", "RJ"),
+    "represa do funil": ("Resende", "RJ"), "usina do funil": ("Resende", "RJ"),
+    "represa de funil": ("Resende", "RJ"), "penedo": ("Itatiaia", "RJ"),
+    "maringa rj": ("Itatiaia", "RJ"), "visconde de maua": ("Resende", "RJ"),
+    "conservatoria": ("Valença", "RJ"), "ilha grande": ("Angra dos Reis", "RJ"),
+    "trindade paraty": ("Paraty", "RJ"), "lidice": ("Rio Claro", "RJ"),
 }
 
 # Municípios cujo nome é palavra comum; exigem preposição ou mensagem isolada.

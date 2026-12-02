@@ -344,3 +344,11 @@ def test_nivel_e_granizo_e_janela(ambiente):
     horas = [dict(t=f"2026-12-02T{h:02d}:00", prob=80 if h >= 10 else 0, mm=1 if h >= 10 else 0) for h in range(24)]
     assert janela_chuva(horas) == "a partir das 10h até a meia-noite"
     assert janela_chuva([dict(t=f"2026-12-05T{h:02d}:00", prob=90, mm=2) for h in range(24)]) == "ao longo de todo o dia"
+
+
+def test_pontos_de_referencia(ambiente):
+    _, ctx, _, _ = ambiente
+    cat = ctx["cat"]
+    r = cat.resolver("A Serra das Araras estará interditada?", "previsaosulflu", "RJ", set())
+    assert r.local.municipio.nome == "Piraí"
+    assert cat.resolver("represa do Funil", "previsaosulflu", "RJ", set()).local.municipio.nome == "Resende"

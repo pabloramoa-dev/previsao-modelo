@@ -186,7 +186,7 @@ def _foco(pedido, prev, agora_local, alertas=(), texto_original="") -> str | Non
             nivel = a["titulo"] if a["fonte"] == "INMET" else f"{a['titulo']} ({a['nivel']})"
             partes.append(f"🚨 Nível mais alto vigente: {nivel} — {a['orgao']}.")
         if "graniz" in texto_original.casefold() or "pedra" in texto_original.casefold():
-            cods = {h.get("cod") for h in horas}
+            cods = {h.get("cod") for h in horas} | {d.get("cod")}
             if cods & {96, 99}:
                 partes.append("🧊 O modelo indica trovoadas com possibilidade de granizo.")
             elif any(c is not None for c in cods):
