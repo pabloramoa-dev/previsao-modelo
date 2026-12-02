@@ -148,7 +148,11 @@ def janela_chuva(horas) -> str | None:
     while fim < len(horas) - 1 and horas[fim + 1] in marcadas:
         fim += 1
     h0 = int(horas[ini]["t"][11:13])
-    h1 = (int(horas[fim]["t"][11:13]) + 1) % 24
+    h1 = int(horas[fim]["t"][11:13]) + 1
+    if ini == 0 and fim == len(horas) - 1 and len(horas) >= 20:
+        return "ao longo de todo o dia"
+    if h1 >= 24:
+        return f"a partir das {h0}h até a meia-noite" if h0 else "até a meia-noite"
     return f"entre {h0}h e {h1}h"
 
 

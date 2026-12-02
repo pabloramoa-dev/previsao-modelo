@@ -78,7 +78,7 @@ class Atendimento:
         avisos = self.alertas.vigentes(local.municipio.ibge)
         fontes = self.alertas.estado_fontes()
         dm = respostas.resposta_direct(pedido, local, prev, avisos, fontes, agora_local,
-                                       conta.assinatura)
+                                       conta.assinatura, texto)
         publico = respostas.resposta_publica(pedido, local, prev, avisos, semente)
         return dict(tipo="previsao", dm=dm, publico=publico, local=local, alertas=avisos,
                     tem_previsao=prev is not None)

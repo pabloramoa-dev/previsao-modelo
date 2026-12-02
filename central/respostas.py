@@ -9,6 +9,7 @@ from .alertas import COR_INMET, SEGURANCA, grave, tema
 from .clima import DESCRICAO_WMO, horas_do_dia, janela_chuva
 
 SEMANA = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
+DIAS_EXTENSO = {0: "Segunda", 1: "Terça", 2: "Quarta", 3: "Quinta", 4: "Sexta", 5: "Sábado", 6: "Domingo"}
 
 
 def _escolher(opcoes, semente: str):
@@ -37,8 +38,12 @@ def linha_alerta(a, fuso) -> str:
         nivel = a["titulo"]  # "Laranja — perigo"
     else:
         nivel = f"{a['titulo']} (severidade informada: {a['nivel']})"
-    return (f"{_icone(a)} {a['orgao']}: {a['evento']} — {nivel}. "
-            f"Válido até {_hora_local(a['fim'], fuso)}. {a['url']}")
+    inicio = datetime.fromisoformat(a["inicio"]).replace(tzinfo=timezone.utc)
+    if inicio > datetime.now(timezone.utc):
+        validade = f"De {_hora_local(a['inicio'], fuso)} até {_hora_local(a['fim'], fuso)}"
+    else:
+        validade = f"Válido até {_hora_local(a['fim'], fuso)}"
+    return f"{_icone(a)} {a['orgao']}: {a['evento']} — {nivel}. {validade}. {a['url']}"
 
 
 def bloco_alertas(alertas, estado_fontes, fuso, agora_local) -> str:
@@ -74,7 +79,10 @@ def _resumo_dia(prev, dia, rotulo, agora_local, detalhado=True):
     eh_hoje = dia == agora_local.strftime("%Y-%m-%d")
     horas = horas_do_dia(prev, dia, agora_local if eh_hoje else None)
     data = datetime.fromisoformat(dia)
-    cab = f"{rotulo.capitalize()} ({SEMANA[data.weekday()]} {data:%d/%m})"
+    if rotulo in DIAS_EXTENSO.values():
+        cab = f"{rotulo} ({data:%d/%m})"
+    else:
+        cab = f"{rotulo[:1].upper() + rotulo[1:]} ({SEMANA[data.weekday()]} {data:%d/%m})"
     partes = [f"🌡️ {_num(d['tmin'])}° a {_num(d['tmax'])}°"]
     if d.get("cod") in DESCRICAO_WMO:
         partes.append(DESCRICAO_WMO[d["cod"]])
@@ -107,7 +115,8 @@ def rodape_fonte(prev, fuso):
     return txt
 
 
-def resposta_direct(pedido, local, prev, alertas, estado_fontes, agora_local, assinatura) -> str:
+def resposta_direct(pedido, local, prev, alertas, estado_fontes, agora_local, assinatura,
+                    texto_original="") -> str:
     fuso = prev["fuso"] if prev else local.municipio.fuso
     linhas = [f"📍 {local.rotulo}"]
     alertas_txt = bloco_alertas(alertas, estado_fontes, fuso, agora_local)
@@ -116,12 +125,12 @@ def resposta_direct(pedido, local, prev, alertas, estado_fontes, agora_local, as
     if prev:
         linhas.append("")
         linhas.append("📊 PREVISÃO (modelo meteorológico, não é alerta oficial)")
-        foco = _foco(pedido, prev, agora_local)
+        foco = _foco(pedido, prev, agora_local, alertas, texto_original)
         if foco:
             linhas.append(foco)
         for i, dia in enumerate(pedido.dias[:5]):
             rot = pedido.rotulo_periodo if len(pedido.dias) == 1 else \
-                ("hoje" if dia == agora_local.date() else SEMANA[dia.weekday()])
+                ("hoje" if dia == agora_local.date() else DIAS_EXTENSO[dia.weekday()])
             bloco = _resumo_dia(prev, dia.isoformat(), rot, agora_local, detalhado=len(pedido.dias) <= 2)
             if bloco:
                 linhas += ["", bloco]
@@ -137,7 +146,7 @@ def resposta_direct(pedido, local, prev, alertas, estado_fontes, agora_local, as
     return "\n".join(linhas)[:990]
 
 
-def _foco(pedido, prev, agora_local) -> str | None:
+def _foco(pedido, prev, agora_local, alertas=(), texto_original="") -> str | None:
     dia = pedido.dias[0].isoformat()
     d = prev["dias"].get(dia)
     if not d:
@@ -170,6 +179,19 @@ def _foco(pedido, prev, agora_local) -> str | None:
         if p < 30:
             return "🏖️ Sem muita chuva, mas a temperatura não ajuda tanto."
         return "🏖️ Pela previsão, há chance considerável de chuva. Não é o melhor dia."
+    if i == "alerta":
+        partes = []
+        if alertas:
+            a = alertas[0]
+            nivel = a["titulo"] if a["fonte"] == "INMET" else f"{a['titulo']} ({a['nivel']})"
+            partes.append(f"🚨 Nível mais alto vigente: {nivel} — {a['orgao']}.")
+        if "graniz" in texto_original.casefold() or "pedra" in texto_original.casefold():
+            cods = {h.get("cod") for h in horas}
+            if cods & {96, 99}:
+                partes.append("🧊 O modelo indica trovoadas com possibilidade de granizo.")
+            elif any(c is not None for c in cods):
+                partes.append("🧊 O modelo não indica granizo para o período (granizo é difícil de prever com antecedência).")
+        return " ".join(partes) or None
     if i == "infra":
         return ("ℹ️ Sobre abertura de comportas e interdição de estradas eu não tenho uma fonte "
                 "oficial automática. Confira nos canais oficiais da operadora da represa, da "

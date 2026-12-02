@@ -209,7 +209,7 @@ def test_amanha_fim_de_semana_horario_acumulado(ambiente):
     at = ctx["at"]
     assert "Amanhã (" in at.montar("previsaosulflu", "Amanhã vai ter temporal em Resende?", None, "dm", "a")["dm"]
     fds = at.montar("previsaosulflu", "Como estará o tempo no fim de semana em Paraty?", None, "dm", "b")["dm"]
-    assert "sáb" in fds or "dom" in fds
+    assert "Sábado (" in fds and "Domingo (" in fds
     hor = at.montar("previsaosulflu", "Que horas começa a chover em Volta Redonda?", None, "dm", "c")["dm"]
     assert "entre 15h e 19h" in hor
     acc = at.montar("previsaosulflu", "Qual o acumulado de chuva em Piraí?", None, "dm", "d")["dm"]
@@ -332,3 +332,15 @@ def test_sem_dados_pessoais_apos_envio(ambiente):
         s = c.execute("SELECT destino, texto FROM saidas").fetchone()
     assert ev["status"] == "concluido" and ev["texto"] is None and ev["remetente"] is None
     assert s["destino"] is None and s["texto"] is None
+
+
+def test_nivel_e_granizo_e_janela(ambiente):
+    _, ctx, _, _ = ambiente
+    r = ctx["at"].montar("previsaosulflu", "Qual o nível do alerta em Resende?", None, "dm", "x")["dm"]
+    assert "Nível mais alto vigente: Laranja (perigo) — INMET" in r
+    g = ctx["at"].montar("previsaosulflu", "Tem previsão de granizo em Paraty?", None, "dm", "x")["dm"]
+    assert "🧊" in g
+    from central.clima import janela_chuva
+    horas = [dict(t=f"2026-12-02T{h:02d}:00", prob=80 if h >= 10 else 0, mm=1) for h in range(24)]
+    assert janela_chuva(horas) == "a partir das 10h até a meia-noite"
+    assert janela_chuva([dict(t=f"2026-12-05T{h:02d}:00", prob=90, mm=2) for h in range(24)]) == "ao longo de todo o dia"
