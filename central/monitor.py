@@ -107,18 +107,23 @@ class Monitor:
                 if not ok:
                     conta.ativo = False  # nunca responder em nome da conta errada
             except ErroMeta as e:
-                self.at._marcar_token(h, False, f"HTTP {e.http} codigo {e.codigo}")
+                self.at._marcar_token(h, False, f"HTTP {e.http} codigo {e.codigo}: {e.mensagem[:250]}")
                 self.banco.falha("token", h, e.codigo or e.http, e.mensagem)
 
     def assinar(self):
+        with self.banco.conexao() as c:
+            ok = {l["perfil"] for l in c.execute("SELECT perfil FROM perfis_saude WHERE token_ok=1")}
         for h, conta in self.contas.items():
             if not conta.ativo or not conta.credenciais_completas:
+                continue
+            if h not in ok:
+                self.estado.setdefault("assinaturas", {})[h] = "aguardando token válido"
                 continue
             try:
                 self.at.cliente(h).assinar_webhooks()
                 self.estado.setdefault("assinaturas", {})[h] = "ok"
             except ErroMeta as e:
-                self.estado.setdefault("assinaturas", {})[h] = f"HTTP {e.http} codigo {e.codigo}"
+                self.estado.setdefault("assinaturas", {})[h] = f"HTTP {e.http} codigo {e.codigo} {e.mensagem[:80]}"
                 self.banco.falha("assinatura", h, e.codigo or e.http, e.mensagem)
 
     def _github(self):

@@ -42,7 +42,7 @@ class ClienteMeta:
         self._definir_host()
 
     def _definir_host(self):
-        host = "graph.facebook.com" if self.conta.api == "facebook" else "graph.instagram.com"
+        host = "graph.facebook.com" if self.conta.api in {"facebook", "facebook_ig"} else "graph.instagram.com"
         self.base = f"https://{host}/{self.versao}"
 
     def _req(self, metodo, caminho, **kw):
@@ -68,33 +68,54 @@ class ClienteMeta:
 
     # ------------------------------------------------------------ identidade
     def quem_sou(self) -> dict:
-        """Identifica a conta e, se preciso, detecta o tipo de token (Instagram x Facebook)."""
-        if self.conta.api != "facebook":
+        """Identifica a conta testando os formatos de token possíveis.
+
+        Ordem: (1) Login do Instagram em graph.instagram.com; (2) token de usuário do
+        Instagram aceito em graph.facebook.com; (3) usuário do Facebook/sistema com
+        Páginas. Guarda em self.diagnostico só os códigos de cada tentativa.
+        """
+        self.diagnostico = []
+        tentativas = []
+        if self.conta.api in {"instagram", "auto"}:
+            tentativas.append("ig_host")
+        tentativas += ["fb_me", "fb_paginas"]
+        for t in tentativas:
             try:
-                j = self._req("GET", "me", params={"fields": "user_id,username"})
-                return {"id": str(j.get("user_id") or j.get("id")), "username": j.get("username")}
+                if t == "ig_host":
+                    self.conta.api = "instagram"; self._definir_host()
+                    j = self._req("GET", "me", params={"fields": "user_id,username"})
+                    return {"id": str(j.get("user_id") or j.get("id")), "username": j.get("username")}
+                self.conta.api = "facebook"; self._definir_host()
+                if t == "fb_me":
+                    j = self._req("GET", "me", params={"fields": "id,username,name"})
+                    if (j.get("username") or "").casefold() == self.conta.handle:
+                        self.conta.instagram_id = str(j["id"])
+                        self.conta.api = "facebook_ig"  # token do Instagram via graph.facebook.com
+                        self._definir_host()
+                        return {"id": self.conta.instagram_id, "username": j.get("username")}
+                    self.diagnostico.append(f"{t}: conta nao e Instagram ({'username' in j})")
+                    continue
+                paginas = self._req("GET", "me/accounts", params={
+                    "fields": "id,name,access_token,instagram_business_account{id,username}", "limit": 100})
+                nomes = []
+                for pg in paginas.get("data", []):
+                    ig = pg.get("instagram_business_account") or {}
+                    nomes.append(ig.get("username") or "-")
+                    if (ig.get("username") or "").casefold() == self.conta.handle:
+                        self.conta.instagram_id = str(ig["id"])
+                        self.conta.page_id = str(pg["id"])
+                        if pg.get("access_token"):
+                            self.conta.access_token = pg["access_token"]
+                        return {"id": self.conta.instagram_id, "username": ig.get("username")}
+                self.diagnostico.append(f"{t}: {len(nomes)} paginas sem a conta")
             except ErroMeta as e:
-                if not e.token_invalido:
-                    raise
-                # token do Login do Facebook / usuário do sistema: tenta o outro host
-                self.conta.api = "facebook"
-                self._definir_host()
-        if self.conta.instagram_id and self.conta.page_id:
-            j = self._req("GET", self.conta.instagram_id, params={"fields": "id,username"})
-            return {"id": str(j.get("id")), "username": j.get("username")}
-        paginas = self._req("GET", "me/accounts", params={
-            "fields": "id,name,access_token,instagram_business_account{id,username}", "limit": 100})
-        for pg in paginas.get("data", []):
-            ig = pg.get("instagram_business_account") or {}
-            if (ig.get("username") or "").casefold() == self.conta.handle:
-                self.conta.instagram_id = str(ig["id"])
-                self.conta.page_id = str(pg["id"])
-                if pg.get("access_token"):
-                    self.conta.access_token = pg["access_token"]  # token da Página para mensagens
-                return {"id": self.conta.instagram_id, "username": ig.get("username")}
-        raise ErroMeta(404, mensagem="conta do Instagram não encontrada nas Páginas do token")
+                self.diagnostico.append(f"{t}: HTTP {e.http} cod {e.codigo} sub {e.subcodigo} {e.mensagem[:60]}")
+        raise ErroMeta(404, mensagem=" ; ".join(self.diagnostico)[:300])
 
     def assinar_webhooks(self) -> dict:
+        if self.conta.api == "facebook_ig":
+            return self._req("POST", f"{self.conta.instagram_id}/subscribed_apps",
+                             params={"subscribed_fields": "comments,messages"})
         if self.conta.api == "facebook":
             if not self.conta.page_id:
                 raise ErroMeta(400, mensagem="page_id ausente")
@@ -104,7 +125,11 @@ class ClienteMeta:
                          params={"subscribed_fields": "comments,messages"})
 
     def _remetente(self):
-        return self.conta.page_id if self.conta.api == "facebook" else "me"
+        if self.conta.api == "facebook":
+            return self.conta.page_id
+        if self.conta.api == "facebook_ig":
+            return self.conta.instagram_id
+        return "me"
 
     # ------------------------------------------------------------ envios
     def enviar_dm(self, destino: dict, texto: str) -> str:

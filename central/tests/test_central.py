@@ -383,6 +383,8 @@ def test_deteccao_de_token_facebook():
             s.urls.append(url)
             if "graph.instagram.com" in url:
                 return R(400, {"error": {"code": 190, "message": "Cannot parse access token"}})
+            if url.endswith("/me") and "facebook" in url:
+                return R(200, {"id": "u1", "name": "Pablo"})
             if url.endswith("me/accounts"):
                 return R(200, {"data": [{"id": "PG1", "access_token": "pagtok",
                                          "instagram_business_account": {"id": "IG9", "username": "previsaors"}}]})
@@ -399,3 +401,25 @@ def test_verify_token_unico_da_rede(monkeypatch):
     from central.config import carregar_contas
     monkeypatch.setenv("REDE_VERIFY_TOKEN", "unico")
     assert carregar_contas()["otemposp"].verify_token == "unico"
+
+
+def test_token_instagram_aceito_no_host_facebook():
+    from central.config import Conta
+    from central.meta import ClienteMeta
+
+    class R:
+        def __init__(s, st, j): s.status_code, s._j = st, j
+        def json(s): return s._j
+
+    class H:
+        def request(s, m, url, params=None, **kw):
+            if "graph.instagram.com" in url:
+                return R(400, {"error": {"code": 190}})
+            if url.endswith("/me"):
+                return R(200, {"id": "IG7", "username": "otemposp"})
+            return R(200, {"message_id": "x"})
+    c = Conta(handle="otemposp", nome="SP", api="auto", uf="SP", regiao_ibge=set(), assinatura="a",
+              trava_seguidor=False, ativo=True, access_token="t", app_secret="x", verify_token="v")
+    cli = ClienteMeta(c, sessao=H())
+    assert cli.quem_sou() == {"id": "IG7", "username": "otemposp"}
+    assert c.api == "facebook_ig" and cli._remetente() == "IG7"
