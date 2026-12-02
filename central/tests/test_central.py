@@ -1,0 +1,334 @@
+"""Testes da central com Meta e fontes simuladas (sem rede)."""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import pytest
+import requests
+
+from central.app import create_app
+from central.config import Ajustes, Conta
+from central.meta import ErroMeta
+
+TZ = ZoneInfo("America/Sao_Paulo")
+
+
+# ---------------------------------------------------------------- fontes falsas
+class Resp:
+    def __init__(self, status, corpo=None, conteudo=b""):
+        self.status_code, self._corpo, self.content = status, corpo, conteudo
+
+    def json(self):
+        return self._corpo
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(f"HTTP {self.status_code}")
+
+
+def open_meteo(params):
+    hoje = datetime.now(TZ).date()
+    tempos, dias = [], []
+    for d in range(7):
+        dia = hoje + timedelta(days=d)
+        dias.append(dia.isoformat())
+        for h in range(24):
+            tempos.append(f"{dia.isoformat()}T{h:02d}:00")
+    n = len(tempos)
+    prob = [80 if 15 <= int(t[11:13]) <= 18 else 10 for t in tempos]
+    mm = [3.0 if p == 80 else 0.0 for p in prob]
+    return dict(hourly=dict(time=tempos, temperature_2m=[22 + (i % 24) / 3 for i in range(n)],
+                            precipitation_probability=prob, precipitation=mm,
+                            wind_speed_10m=[12] * n, wind_gusts_10m=[35] * n, weather_code=[3] * n),
+                daily=dict(time=dias, temperature_2m_max=[29.6] * 7, temperature_2m_min=[18.2] * 7,
+                           precipitation_sum=[12.0] * 7, precipitation_probability_max=[80] * 7,
+                           wind_speed_10m_max=[18] * 7, wind_gusts_10m_max=[35] * 7,
+                           weather_code=[81] * 7, uv_index_max=[9] * 7))
+
+
+def cap_inmet(ident, sev="Severe"):
+    agora = datetime.now(timezone.utc)
+    return f"""<?xml version="1.0"?><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+<identifier>{ident}</identifier><sender>cap@inmet.gov.br</sender><sent>{agora.isoformat()}</sent>
+<status>Actual</status><msgType>Alert</msgType><scope>Public</scope>
+<info><event>Tempestade</event><severity>{sev}</severity>
+<onset>{(agora - timedelta(hours=1)).isoformat()}</onset><expires>{(agora + timedelta(hours=20)).isoformat()}</expires>
+<description>Chuva entre 30 e 60 mm/h</description><instruction>Evite abrigo sob árvores</instruction>
+<web>https://alertas2.inmet.gov.br/{ident}</web>
+<parameter><valueName>Municipios</valueName><value>Resende - RJ (3304201), Itatiaia - RJ (3302254)</value></parameter>
+</info></alert>""".encode()
+
+
+def feed_idap():
+    agora = datetime.now(timezone.utc)
+    return f"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>DC-1</identifier><sender>cenad</sender>
+<sent>{agora.isoformat()}</sent><status>Actual</status><msgType>Alert</msgType><scope>Public</scope>
+<source>Defesa Civil</source>
+<info><event>Alagamentos</event><severity>Moderate</severity><headline>Alerta Moderado de alagamentos</headline>
+<senderName>Defesa Civil do Estado do Rio de Janeiro</senderName>
+<onset>{(agora - timedelta(hours=1)).isoformat()}</onset><expires>{(agora + timedelta(hours=10)).isoformat()}</expires>
+<area><areaDesc>Barra Mansa/RJ</areaDesc></area></info></alert></feed>""".encode()
+
+
+class SessaoFalsa:
+    def __init__(self):
+        self.fora = set()
+        self.chamadas = []
+
+    def get(self, url, params=None, headers=None, timeout=None, allow_redirects=True):
+        self.chamadas.append(url)
+        if any(f in url for f in self.fora):
+            raise requests.ConnectionError("fora do ar")
+        if "open-meteo" in url:
+            return Resp(200, open_meteo(params))
+        if url.endswith("/avisos/ativos"):
+            return Resp(200, {"hoje": [{"id": 555, "municipios": "Resende - RJ (3304201), Itatiaia - RJ (3302254)"}],
+                              "futuro": []})
+        if "/avisos/rss/" in url:
+            return Resp(200, conteudo=cap_inmet(url.rsplit("/", 1)[-1]))
+        if "idap" in url:
+            return Resp(200, conteudo=feed_idap())
+        if "met.no" in url:
+            return Resp(503)
+        return Resp(404)
+
+
+class MetaFalsa:
+    def __init__(self, conta, registro):
+        self.conta, self.reg = conta, registro
+
+    def enviar_dm(self, destino, texto):
+        if self.reg.get("falhar"):
+            erro = self.reg["falhar"].pop(0)
+            raise erro
+        self.reg.setdefault("dm", []).append((destino, texto))
+        return "mid.1"
+
+    def responder_comentario(self, cid, texto):
+        self.reg.setdefault("pub", []).append((cid, texto))
+        return "c.1"
+
+    def respostas_do_comentario(self, cid):
+        return [{"id": "c.1", "username": self.conta.handle}] if self.reg.get("pub") else []
+
+    def segue_perfil(self, uid):
+        return self.reg.get("segue", True)
+
+    def quem_sou(self):
+        return {"id": "17841400000000001", "username": self.conta.handle}
+
+    def assinar_webhooks(self):
+        return {"success": True}
+
+
+@pytest.fixture
+def ambiente(tmp_path):
+    conta = Conta(handle="previsaosulflu", nome="Sul Flu", api="instagram", uf="RJ",
+                  regiao_ibge={"3306305", "3300407", "3304201", "3302254"},
+                  assinatura="— Bia e Bira", trava_seguidor=True, ativo=True,
+                  bairros="bairros_sulflu.json", access_token="t", app_secret="segredo",
+                  verify_token="v", instagram_id="17841400000000001")
+    reg = {}
+    sessao = SessaoFalsa()
+    aj = Ajustes(dados=tmp_path, sal="s", monitor=False)
+    app = create_app(aj, {"previsaosulflu": conta}, iniciar_threads=False,
+                     cliente_fabrica=lambda c: MetaFalsa(c, reg), sessao_http=sessao)
+    ctx = app.extensions["central"]
+    ctx["mon"].alertas.atualizar_inmet()
+    ctx["mon"].alertas.atualizar_idap()
+    return app, ctx, reg, sessao
+
+
+def assinar(corpo):
+    bruto = json.dumps(corpo).encode()
+    return bruto, "sha256=" + hmac.new(b"segredo", bruto, hashlib.sha256).hexdigest()
+
+
+def comentario(cid, texto, autor="999"):
+    return {"object": "instagram", "entry": [{"id": "17841400000000001", "time": 1, "changes": [
+        {"field": "comments", "value": {"id": cid, "text": texto, "from": {"id": autor, "username": "fulano"},
+                                         "media": {"id": "m1"}}}]}]}
+
+
+def dm(mid, texto, autor="999"):
+    return {"object": "instagram", "entry": [{"id": "17841400000000001", "time": 1, "messaging": [
+        {"sender": {"id": autor}, "recipient": {"id": "17841400000000001"},
+         "message": {"mid": mid, "text": texto}}]}]}
+
+
+def rodar(ctx, vezes=3):
+    at = ctx["at"]
+    for _ in range(vezes):
+        for ev in ctx["banco"].proximos_eventos():
+            at.processar_evento(ev)
+        for s in ctx["banco"].proximas_saidas():
+            at.enviar_saida(s)
+
+
+def postar(app, corpo, assinatura=None):
+    bruto, sig = assinar(corpo)
+    return app.test_client().post("/webhook/previsaosulflu", data=bruto,
+                                  headers={"X-Hub-Signature-256": assinatura or sig,
+                                           "Content-Type": "application/json"})
+
+
+# ---------------------------------------------------------------- testes
+def test_cidade_sozinha_traz_previsao_e_alerta(ambiente):
+    app, ctx, reg, _ = ambiente
+    assert postar(app, dm("m1", "Resende")).status_code == 200
+    rodar(ctx)
+    texto = reg["dm"][0][1]
+    assert "Resende (RJ)" in texto and "ALERTA OFICIAL" in texto and "Laranja (perigo)" in texto
+    assert "PREVISÃO (modelo" in texto and "Open-Meteo" in texto and "atualizada" in texto
+
+
+def test_bairro_e_ambiguidade(ambiente):
+    app, ctx, reg, _ = ambiente
+    postar(app, dm("m1", "Aterrado"))
+    postar(app, dm("m2", "Vila Santa Cecília", autor="888"))
+    rodar(ctx)
+    assert "Aterrado, Volta Redonda (RJ)" in reg["dm"][0][1]
+    assert "Volta Redonda ou Resende" in reg["dm"][1][1]
+
+
+def test_municipio_homonimo_pede_estado(ambiente):
+    _, ctx, _, _ = ambiente
+    r = ctx["at"].montar("previsaosulflu", "Bom Jesus", None, "dm", "x")
+    assert r["tipo"] == "pergunta"
+    r2 = ctx["at"].montar("previsaosulflu", "Valença BA", None, "dm", "x")
+    assert "Valença (BA)" in r2["dm"]
+
+
+def test_amanha_fim_de_semana_horario_acumulado(ambiente):
+    _, ctx, _, _ = ambiente
+    at = ctx["at"]
+    assert "Amanhã (" in at.montar("previsaosulflu", "Amanhã vai ter temporal em Resende?", None, "dm", "a")["dm"]
+    fds = at.montar("previsaosulflu", "Como estará o tempo no fim de semana em Paraty?", None, "dm", "b")["dm"]
+    assert "sáb" in fds or "dom" in fds
+    hor = at.montar("previsaosulflu", "Que horas começa a chover em Volta Redonda?", None, "dm", "c")["dm"]
+    assert "entre 15h e 19h" in hor
+    acc = at.montar("previsaosulflu", "Qual o acumulado de chuva em Piraí?", None, "dm", "d")["dm"]
+    assert "Acumulado previsto: 12,0 mm" in acc
+    assert "80% de chance" in acc
+
+
+def test_continuidade_da_conversa(ambiente):
+    app, ctx, reg, _ = ambiente
+    postar(app, dm("m1", "Barra Mansa"))
+    rodar(ctx)
+    postar(app, dm("m2", "e amanhã, preciso levar guarda-chuva?"))
+    rodar(ctx)
+    assert "Barra Mansa (RJ)" in reg["dm"][1][1] and "guarda-chuva" in reg["dm"][1][1]
+
+
+def test_alerta_defesa_civil_basta(ambiente):
+    _, ctx, _, _ = ambiente
+    r = ctx["at"].montar("previsaosulflu", "Tem alerta em Barra Mansa?", None, "dm", "x")
+    assert "Defesa Civil do Estado do Rio de Janeiro" in r["dm"]
+    assert "Alerta Moderado de alagamentos" in r["dm"]
+
+
+def test_ausencia_de_alerta_nao_garante(ambiente):
+    _, ctx, _, _ = ambiente
+    r = ctx["at"].montar("previsaosulflu", "Tem alerta em Paraty?", None, "dm", "x")
+    assert "Nenhum aviso oficial vigente foi localizado" in r["dm"]
+    assert "não garante ausência de risco" in r["dm"]
+
+
+def test_fonte_indisponivel_informa(ambiente):
+    _, ctx, _, sessao = ambiente
+    sessao.fora |= {"open-meteo", "met.no", "inmet"}
+    ctx["mon"].alertas.atualizar_inmet()
+    r = ctx["at"].montar("previsaosulflu", "Valença", None, "dm", "x")
+    assert "temporariamente indisponível" in r["dm"]
+    assert "Não consegui consultar agora: INMET" in r["dm"]
+
+
+def test_comentario_publico_so_cita_direct_apos_confirmacao(ambiente):
+    app, ctx, reg, _ = ambiente
+    reg["falhar"] = [ErroMeta(500, 2, mensagem="erro"), ]
+    postar(app, comentario("c1", "Resende tem alerta de chuva?"))
+    rodar(ctx, 1)
+    # DM falhou na 1ª tentativa: comentário público ainda não saiu
+    assert "pub" not in reg
+    ctx["banco"].transacao  # noqa
+    with ctx["banco"].transacao() as c:
+        c.execute("UPDATE saidas SET proxima=0")
+    rodar(ctx, 2)
+    assert reg["dm"][0][0] == {"comment_id": "c1"}
+    pub = reg["pub"][0][1]
+    assert "Direct" in pub and "Aviso oficial INMET" in pub and "199" in pub
+
+
+def test_comentario_publico_sem_citar_direct_quando_dm_falha_definitivo(ambiente):
+    app, ctx, reg, _ = ambiente
+    reg["falhar"] = [ErroMeta(400, 10, mensagem="outside window")]
+    postar(app, comentario("c9", "Resende"))
+    rodar(ctx, 3)
+    assert "dm" not in reg
+    assert "Direct" not in reg["pub"][0][1]
+
+
+def test_duplicidade_e_reinicio(ambiente, tmp_path):
+    app, ctx, reg, sessao = ambiente
+    postar(app, dm("m1", "Resende"))
+    postar(app, dm("m1", "Resende"))  # Meta reenviando o mesmo evento
+    # "reinício": nova app sobre o mesmo disco, antes de processar
+    conta = ctx["contas"]["previsaosulflu"]
+    app2 = create_app(Ajustes(dados=tmp_path, sal="s", monitor=False), {"previsaosulflu": conta},
+                      iniciar_threads=False, cliente_fabrica=lambda c: MetaFalsa(c, reg), sessao_http=sessao)
+    rodar(app2.extensions["central"])
+    rodar(ctx)
+    assert len(reg["dm"]) == 1
+
+
+def test_assinatura_invalida_rejeitada(ambiente):
+    app, ctx, reg, _ = ambiente
+    assert postar(app, dm("m1", "Resende"), assinatura="sha256=00").status_code == 403
+    assert ctx["banco"].proximos_eventos() == []
+
+
+def test_trava_seguidor_libera_alerta(ambiente):
+    app, ctx, reg, _ = ambiente
+    reg["segue"] = False
+    for i in range(2):
+        postar(app, dm(f"p{i}", "Paraty", autor="777"))
+        rodar(ctx)
+    assert "por conta da casa" in reg["dm"][0][1]
+    assert "quem segue" in reg["dm"][1][1]
+    postar(app, dm("p9", "Resende", autor="777"))  # com alerta oficial: sempre libera
+    rodar(ctx)
+    assert "ALERTA OFICIAL" in reg["dm"][2][1]
+
+
+def test_token_190_nao_perde_mensagem(ambiente):
+    app, ctx, reg, _ = ambiente
+    reg["falhar"] = [ErroMeta(400, 190, mensagem="invalid token")]
+    postar(app, dm("m1", "Resende"))
+    rodar(ctx, 1)
+    with ctx["banco"].conexao() as c:
+        st = c.execute("SELECT status, erro FROM saidas").fetchone()
+    assert st["status"] == "pendente" and st["erro"] == "token inválido"
+
+
+def test_elogio_e_infra(ambiente):
+    _, ctx, _, _ = ambiente
+    assert ctx["at"].montar("previsaosulflu", "Parabéns pelo trabalho!", None, "comentario", "x")["tipo"] == "social"
+    r = ctx["at"].montar("previsaosulflu", "A represa do Funil abriu as comportas? Resende", None, "dm", "x")
+    assert "não tenho uma fonte" in r["dm"]
+
+
+def test_sem_dados_pessoais_apos_envio(ambiente):
+    app, ctx, reg, _ = ambiente
+    postar(app, dm("m1", "Resende"))
+    rodar(ctx)
+    with ctx["banco"].conexao() as c:
+        ev = c.execute("SELECT texto, remetente, status FROM eventos").fetchone()
+        s = c.execute("SELECT destino, texto FROM saidas").fetchone()
+    assert ev["status"] == "concluido" and ev["texto"] is None and ev["remetente"] is None
+    assert s["destino"] is None and s["texto"] is None
