@@ -5,18 +5,131 @@
     "repositorio": "pabloramoa-dev/previsao-sul-fluminense",
     "api": "instagram",
     "uf": "RJ",
-    "regiao_ibge": ["3300100", "3300308", "3300407", "3302254", "3303807", "3303955", "3304003", "3304110", "3304128", "3304201", "3304409", "3304508", "3306107", "3306305"],
+    "regiao_ibge": [
+      "3300100",
+      "3300308",
+      "3300407",
+      "3302254",
+      "3303807",
+      "3303955",
+      "3304003",
+      "3304110",
+      "3304128",
+      "3304201",
+      "3304409",
+      "3304508",
+      "3306107",
+      "3306305"
+    ],
     "bairros": "bairros_sulflu.json",
     "trava_seguidor": true,
     "assinatura": "— Bia e Bira, @previsaosulflu 🌦️",
     "ativo": true
   },
-  "previsaorj": {"nome": "Previsão RJ", "repositorio": "pabloramoa-dev/previsao-rj", "api": "instagram", "uf": "RJ", "regiao_ibge": ["3304557", "3303302", "3304904"], "trava_seguidor": false, "assinatura": "— Bia e Bira, @previsaorj 🌦️", "ativo": false},
-  "previsaovr": {"nome": "Previsão Volta Redonda", "repositorio": "pabloramoa-dev/previsaovr-instagram", "api": "instagram", "uf": "RJ", "regiao_ibge": ["3306305"], "bairros": "bairros_sulflu.json", "trava_seguidor": false, "assinatura": "— Bia e Bira, @previsaovr 🌦️", "ativo": false},
-  "otemposp": {"nome": "O Tempo SP", "repositorio": "pabloramoa-dev/o-tempo-sp", "api": "instagram", "uf": "SP", "regiao_ibge": ["3550308"], "trava_seguidor": false, "assinatura": "— Bia e Bira, @otemposp 🌦️", "ativo": false},
-  "previsaopr": {"nome": "Previsão PR", "repositorio": "pabloramoa-dev/previsao-pr", "api": "instagram", "uf": "PR", "regiao_ibge": ["4106902"], "trava_seguidor": false, "assinatura": "— Bia e Bira, @previsaopr 🌦️", "ativo": false},
-  "previsaors": {"nome": "Previsão RS", "repositorio": "pabloramoa-dev/previsao-rs", "api": "facebook", "uf": "RS", "regiao_ibge": ["4314902"], "trava_seguidor": false, "assinatura": "— Bia e Bira, @previsaors 🌦️", "ativo": false},
-  "previsaomg": {"nome": "Previsão MG", "repositorio": "pabloramoa-dev/previsaomg", "api": "facebook", "uf": "MG", "regiao_ibge": ["3106200"], "trava_seguidor": false, "assinatura": "— Bia e Bira, @previsaomg 🌦️", "ativo": false},
-  "tempobsb": {"nome": "Tempo BSB", "repositorio": "pabloramoa-dev/previsao-bsb", "api": "facebook", "uf": "DF", "regiao_ibge": ["5300108"], "trava_seguidor": false, "assinatura": "— Bia e Bira, @tempobsb 🌦️", "ativo": false},
-  "previsaoba": {"nome": "Previsão BA", "repositorio": "pabloramoa-dev/previsaobahia", "api": "facebook", "uf": "BA", "regiao_ibge": ["2927408"], "trava_seguidor": false, "assinatura": "— Bia e Bira, @previsaoba 🌦️", "ativo": false}
+  "previsaorj": {
+    "nome": "Previsão RJ",
+    "repositorio": "pabloramoa-dev/previsao-rj",
+    "api": "instagram",
+    "uf": "RJ",
+    "regiao_ibge": [
+      "3304557",
+      "3303302",
+      "3304904",
+      "3301702",
+      "3303500",
+      "3305109",
+      "3300456",
+      "3303203",
+      "3302858"
+    ],
+    "trava_seguidor": false,
+    "assinatura": "— Bia e Bira, @previsaorj 🌦️",
+    "ativo": false,
+    "bairros": "bairros_rj.json"
+  },
+  "previsaovr": {
+    "nome": "Previsão Volta Redonda",
+    "repositorio": "pabloramoa-dev/previsaovr-instagram",
+    "api": "instagram",
+    "uf": "RJ",
+    "regiao_ibge": [
+      "3306305"
+    ],
+    "bairros": "bairros_sulflu.json",
+    "trava_seguidor": false,
+    "assinatura": "— Bia e Bira, @previsaovr 🌦️",
+    "ativo": false
+  },
+  "otemposp": {
+    "nome": "O Tempo SP",
+    "repositorio": "pabloramoa-dev/o-tempo-sp",
+    "api": "instagram",
+    "uf": "SP",
+    "regiao_ibge": [
+      "3550308"
+    ],
+    "trava_seguidor": false,
+    "assinatura": "— Bia e Bira, @otemposp 🌦️",
+    "ativo": false
+  },
+  "previsaopr": {
+    "nome": "Previsão PR",
+    "repositorio": "pabloramoa-dev/previsao-pr",
+    "api": "instagram",
+    "uf": "PR",
+    "regiao_ibge": [
+      "4106902"
+    ],
+    "trava_seguidor": false,
+    "assinatura": "— Bia e Bira, @previsaopr 🌦️",
+    "ativo": false
+  },
+  "previsaors": {
+    "nome": "Previsão RS",
+    "repositorio": "pabloramoa-dev/previsao-rs",
+    "api": "facebook",
+    "uf": "RS",
+    "regiao_ibge": [
+      "4314902"
+    ],
+    "trava_seguidor": false,
+    "assinatura": "— Bia e Bira, @previsaors 🌦️",
+    "ativo": false
+  },
+  "previsaomg": {
+    "nome": "Previsão MG",
+    "repositorio": "pabloramoa-dev/previsaomg",
+    "api": "facebook",
+    "uf": "MG",
+    "regiao_ibge": [
+      "3106200"
+    ],
+    "trava_seguidor": false,
+    "assinatura": "— Bia e Bira, @previsaomg 🌦️",
+    "ativo": false
+  },
+  "tempobsb": {
+    "nome": "Tempo BSB",
+    "repositorio": "pabloramoa-dev/previsao-bsb",
+    "api": "facebook",
+    "uf": "DF",
+    "regiao_ibge": [
+      "5300108"
+    ],
+    "trava_seguidor": false,
+    "assinatura": "— Bia e Bira, @tempobsb 🌦️",
+    "ativo": false
+  },
+  "previsaoba": {
+    "nome": "Previsão BA",
+    "repositorio": "pabloramoa-dev/previsaobahia",
+    "api": "facebook",
+    "uf": "BA",
+    "regiao_ibge": [
+      "2927408"
+    ],
+    "trava_seguidor": false,
+    "assinatura": "— Bia e Bira, @previsaoba 🌦️",
+    "ativo": false
+  }
 }

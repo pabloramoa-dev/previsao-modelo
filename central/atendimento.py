@@ -61,7 +61,8 @@ class Atendimento:
         elif pessoa:
             ctx = self.banco.contexto(handle, pessoa)
             if ctx:
-                local = Local(self.cat.por_ibge[ctx[0]], ctx[1])
+                mun = self.cat.por_ibge[ctx[0]]
+                local = self.cat._local_bairro(handle, mun, ctx[1]) if ctx[1] else Local(mun)
         if local is None:
             if canal == "comentario":
                 return dict(tipo="ignorar")
@@ -70,7 +71,7 @@ class Atendimento:
             agora_local = datetime.now(ZoneInfo(local.municipio.fuso))
             pedido = interpretar(texto, agora_local.date())
         try:
-            prev = self.clima.previsao(local.municipio)
+            prev = self.clima.previsao(local.municipio, local.coord)
         except FonteIndisponivel as exc:
             log.warning("previsao indisponivel: %s", exc)
             self.banco.falha("previsao", handle, "indisponivel", str(exc)[:200])

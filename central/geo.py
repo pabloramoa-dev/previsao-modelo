@@ -93,6 +93,7 @@ class Municipio:
 class Local:
     municipio: Municipio
     bairro: str | None = None
+    coord: tuple[float, float] | None = None  # coordenada própria do bairro/ponto, se houver
 
     @property
     def rotulo(self) -> str:
@@ -131,14 +132,23 @@ class Catalogo:
         dados = json.loads(arquivo.read_text(encoding="utf-8"))
         indice: dict[str, list[str]] = {}
         nomes: dict[str, str] = {}
+        coords: dict[str, tuple[float, float]] = {}
         for ibge, item in dados.items():
-            for bairro in item["bairros"]:
-                chave = norm(bairro)
-                if chave in {"centro"}:
+            rotulos = [(b, b) for b in item["bairros"]] + list((item.get("aliases") or {}).items())
+            for rotulo, bairro in rotulos:
+                chave = norm(rotulo)
+                if (chave in {"centro"} and not item.get("coords")) or len(chave) < 3:
                     continue
-                indice.setdefault(chave, []).append(ibge)
+                if ibge not in indice.setdefault(chave, []):
+                    indice[chave].append(ibge)
                 nomes[chave + "|" + ibge] = bairro
-        self.bairros[perfil] = {"indice": indice, "nomes": nomes}
+            for bairro, (lat, lon) in (item.get("coords") or {}).items():
+                coords[bairro + "|" + ibge] = (float(lat), float(lon))
+        self.bairros[perfil] = {"indice": indice, "nomes": nomes, "coords": coords}
+
+    def _local_bairro(self, perfil, mun, bairro) -> Local:
+        c = self.bairros.get(perfil, {}).get("coords", {}).get(bairro + "|" + mun.ibge)
+        return Local(mun, bairro, c)
 
     def buscar_nome(self, nome: str, uf: str) -> Municipio | None:
         for m in self.por_nome.get(norm(nome), []):
@@ -210,9 +220,17 @@ class Catalogo:
             junto = [i for i in ibges if i in municipios_citados]
             if len(junto) == 1:
                 mun = self.por_ibge[junto[0]]
-                return Resultado("ok", Local(mun, nomes[chave + "|" + mun.ibge]))
+                return Resultado("ok", self._local_bairro(perfil, mun, nomes[chave + "|" + mun.ibge]))
             # Conflito bairro x município de outro lugar com o mesmo nome
             mesmo_trecho = [c for c in candidatos if c[0] == ini and c[1] == fim]
+            coords_perfil = self.bairros[perfil].get("coords", {})
+            curado = len(ibges) == 1 and (nomes[chave + "|" + ibges[0]] + "|" + ibges[0]) in coords_perfil
+            if (curado and mesmo_trecho and not [c for c in candidatos if c not in mesmo_trecho]
+                    and not (uf_citada and uf_citada != self.por_ibge[ibges[0]].uf)
+                    and not any(m.uf == self.por_ibge[ibges[0]].uf for m in mesmo_trecho[0][2])):
+                # bairro do cadastro editorial do perfil vence homônimo de outro estado
+                mun = self.por_ibge[ibges[0]]
+                return Resultado("ok", self._local_bairro(perfil, mun, nomes[chave + "|" + mun.ibge]))
             if mesmo_trecho and not [c for c in candidatos if c not in mesmo_trecho]:
                 if uf_citada and any(m.uf == uf_citada for m in mesmo_trecho[0][2]) and \
                         not any(self.por_ibge[i].uf == uf_citada for i in ibges):
@@ -224,7 +242,7 @@ class Catalogo:
             if not [c for c in candidatos if not (c[0] == ini and c[1] == fim)]:
                 if len(ibges) == 1:
                     mun = self.por_ibge[ibges[0]]
-                    return Resultado("ok", Local(mun, nomes[chave + "|" + mun.ibge]))
+                    return Resultado("ok", self._local_bairro(perfil, mun, nomes[chave + "|" + mun.ibge]))
                 opcoes = [f"{nomes[chave + '|' + i]} em {self.por_ibge[i].nome}" for i in ibges]
                 return Resultado("ambiguo", opcoes=opcoes,
                                  pergunta="Esse bairro existe em mais de uma cidade. Qual delas: "

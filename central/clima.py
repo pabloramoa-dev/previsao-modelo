@@ -34,8 +34,13 @@ class Clima:
         self._travas = [threading.Lock() for _ in range(16)]
         self._bloqueio_open_meteo = 0.0
 
-    def previsao(self, municipio) -> dict:
-        chave = f"prev:{municipio.ibge}"
+    def previsao(self, municipio, coord=None) -> dict:
+        if coord:
+            from dataclasses import replace
+            municipio = replace(municipio, lat=coord[0], lon=coord[1])
+            chave = f"prev:{municipio.ibge}:{coord[0]:.3f},{coord[1]:.3f}"
+        else:
+            chave = f"prev:{municipio.ibge}"
         with self._travas[hash(chave) % 16]:
             achado = self.banco.cache_ler(chave)
             if achado:

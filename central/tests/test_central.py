@@ -352,3 +352,18 @@ def test_pontos_de_referencia(ambiente):
     r = cat.resolver("A Serra das Araras estará interditada?", "previsaosulflu", "RJ", set())
     assert r.local.municipio.nome == "Piraí"
     assert cat.resolver("represa do Funil", "previsaosulflu", "RJ", set()).local.municipio.nome == "Resende"
+
+
+def test_bairros_curados_do_rj():
+    from pathlib import Path
+    from central.geo import Catalogo
+    c = Catalogo()
+    c.carregar_bairros("previsaorj", Path(__file__).parents[1] / "dados" / "bairros_rj.json")
+    reg = {"3304557", "3303302"}
+    r = c.resolver("Vai chover no Maracanã?", "previsaorj", "RJ", reg)
+    assert r.local.bairro == "Maracanã" and r.local.coord
+    assert c.resolver("Barra", "previsaorj", "RJ", reg).local.bairro == "Barra da Tijuca"
+    assert c.resolver("Campo Grande", "previsaorj", "RJ", reg).local.municipio.uf == "RJ"
+    assert c.resolver("Campo Grande MS", "previsaorj", "RJ", reg).local.municipio.uf == "MS"
+    assert c.resolver("Centro", "previsaorj", "RJ", reg).situacao == "ambiguo"
+    assert c.resolver("Icaraí", "previsaorj", "RJ", reg).local.municipio.nome == "Niterói"
