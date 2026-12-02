@@ -284,9 +284,13 @@ class Atendimento:
                 self.acordar.clear()
 
 
-def extrair_eventos(corpo: dict, ids_por_perfil: dict[str, str], handle_url: str):
+def extrair_eventos(corpo: dict, ids_por_perfil: dict[str, str], handle_url: str, descartes=None):
     """Converte o JSON do webhook em eventos (perfil, tipo, id, remetente, texto, midia)."""
     saida = []
+    descartes = descartes if descartes is not None else {}
+
+    def desc(motivo):
+        descartes[motivo] = descartes.get(motivo, 0) + 1
     for entrada in corpo.get("entry", []) or []:
         alvo = handle_url
         ident_conta = str(entrada.get("id", ""))
@@ -310,15 +314,26 @@ def extrair_eventos(corpo: dict, ids_por_perfil: dict[str, str], handle_url: str
             if re.fullmatch(r"[\w.:-]{1,200}", cid):
                 saida.append((alvo, "comentario", cid, str(autor.get("id") or "") or None,
                               str(v.get("text") or ""), str((v.get("media") or {}).get("id") or "")))
+        if not valores and not entrada.get("messaging"):
+            desc("entrada_sem_comentario_ou_mensagem:" + ",".join(sorted(k for k in entrada if k not in {"id", "time"}))[:60])
         for item in entrada.get("messaging", []) or []:
             msg = item.get("message") or {}
             rem = str((item.get("sender") or {}).get("id", ""))
-            if not msg or msg.get("is_echo") or msg.get("is_self") or not rem or rem == conta_id:
+            if not msg:
+                desc("messaging_sem_message:" + ",".join(sorted(k for k in item if k not in {"sender", "recipient", "timestamp"}))[:60])
+                continue
+            if msg.get("is_echo") or msg.get("is_self"):
+                desc("eco")
+                continue
+            if not rem or rem == conta_id:
+                desc("remetente_e_a_conta")
                 continue
             mid = str(msg.get("mid", ""))
             texto = msg.get("text") or ""
             if not texto and msg.get("attachments"):
                 texto = ""  # áudio/imagem: responde pedindo texto
-            if re.fullmatch(r"[\w.:\-=+/]{1,300}", mid):
+            if re.fullmatch(r"[\w.:\-=+/]{1,400}", mid):
                 saida.append((alvo, "dm", mid, rem, texto or "__anexo__", None))
+            else:
+                desc("mid_invalido")
     return saida

@@ -150,16 +150,22 @@ def create_app(ajustes: Ajustes | None = None, contas=None, iniciar_threads=True
             banco.falha("webhook", handle, "assinatura", "")
             abort(403)
         corpo = request.get_json(silent=True) or {}
+        banco.somar(handle, "webhooks_recebidos")
         if corpo.get("object") not in {"instagram", "page"}:
+            banco.somar(handle, f"webhook_objeto_{str(corpo.get('object'))[:20]}")
             return "", 200
         mesmos = {h: c.instagram_id for h, c in contas.items() if c.app_secret == conta.app_secret}
         novos = 0
-        for perfil, tipo, ident, rem, texto, midia in extrair_eventos(corpo, mesmos, handle):
+        descartes = {}
+        for perfil, tipo, ident, rem, texto, midia in extrair_eventos(corpo, mesmos, handle, descartes):
             if perfil not in mesmos:
                 continue
             if banco.registrar_evento(perfil, tipo, ident, rem, texto, midia):
                 novos += 1
                 banco.somar(perfil, "eventos_" + tipo)
+        for motivo, n in descartes.items():
+            banco.somar(handle, "descarte:" + motivo, n)
+            log.warning("webhook %s: descartado %s x%s", handle, motivo, n)
         if novos:
             at.acordar.set()
         return "", 200
