@@ -20,10 +20,8 @@ log = logging.getLogger("central")
 ESPERAS = [30, 120, 600, 1800, 3600, 3 * 3600]  # repetição progressiva (s)
 MAX_TENTATIVAS = len(ESPERAS)
 
-# Comentário de previsão recebe resposta pública na conversa E resposta privada no Direct.
-# A pública sai sempre; o sufixo só entra se o Direct foi aceito pela Meta.
-AVISO_ENVIADO = ["📩 Também te mandei no Direct.", "📩 Mandei no seu Direct também.",
-                 "📩 Enviei também no Direct."]
+# Comentário recebe só a resposta pública na conversa: o Direct para quem não tem
+# função no app exige acesso avançado (App Review), que a rede não tem.
 
 
 class Atendimento:
@@ -122,10 +120,8 @@ class Atendimento:
                 saidas.append(dict(canal="dm", destino={"id": pessoa}, texto=r["texto"]))
         elif r["tipo"] == "pergunta":
             if canal == "comentario":
-                saidas.append(dict(canal="resposta_privada", destino={"comment_id": ev["id"]},
-                                   texto=r["texto"]))
                 saidas.append(dict(canal="comentario", destino={"comment_id": ev["id"]},
-                                   texto=r["texto"], depende_de=0))
+                                   texto=r["texto"]))
             else:
                 saidas.append(dict(canal="dm", destino={"id": pessoa}, texto=r["texto"]))
         else:
@@ -153,11 +149,8 @@ class Atendimento:
                          f"{local.rotulo} nas fontes consultadas.")
                 saidas.append(dict(canal="dm", destino={"id": pessoa}, texto=aviso))
             elif canal == "comentario":
-                saidas.append(dict(canal="resposta_privada", destino={"comment_id": ev["id"]},
-                                   texto=r["dm"]))
                 saidas.append(dict(canal="comentario", destino={"comment_id": ev["id"]},
-                                   texto=r["publico"], depende_de=0,
-                                   sufixo_confirmacao=random.choice(AVISO_ENVIADO)))
+                                   texto=r["publico"]))
             else:
                 saidas.append(dict(canal="dm", destino={"id": pessoa}, texto=r["dm"]))
             self.banco.somar(handle, "pedidos_previsao")
