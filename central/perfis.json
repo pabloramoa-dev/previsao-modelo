@@ -121,6 +121,7 @@
     "regiao_ibge": [
       "5300108"
     ],
+    "bairros": "bairros_df.json",
     "trava_seguidor": false,
     "assinatura": "— Bia e Bira, @tempobsb 🌦️",
     "ativo": false,
