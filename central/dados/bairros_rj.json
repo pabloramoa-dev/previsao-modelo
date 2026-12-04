@@ -109,7 +109,8 @@
       "Nilton Santos",
       "São Januário",
       "Barcas - Praça XV",
-      "Rocinha"
+      "Rocinha",
+      "Senador Camará"
     ],
     "coords": {
       "Copacabana": [
@@ -251,6 +252,10 @@
       "Rocinha": [
         -22.985833,
         -43.245
+      ],
+      "Senador Camará": [
+        -22.8744,
+        -43.4936
       ]
     },
     "aliases": {
@@ -321,7 +326,71 @@
       "barcas": "Barcas - Praça XV",
       "barca": "Barcas - Praça XV",
       "barra": "Barra da Tijuca",
-      "comunidade da rocinha": "Rocinha"
+      "comunidade da rocinha": "Rocinha",
+      "senador vasconcelos": "Campo Grande",
+      "santissimo": "Campo Grande",
+      "cosmos": "Campo Grande",
+      "inhoaiba": "Campo Grande",
+      "sepetiba": "Santa Cruz",
+      "vila kennedy": "Bangu",
+      "gericino": "Bangu",
+      "jardim sulacap": "Bangu",
+      "sulacap": "Bangu",
+      "magalhaes bastos": "Bangu",
+      "vila militar": "Bangu",
+      "deodoro": "Bangu",
+      "marechal hermes": "Madureira",
+      "bento ribeiro": "Madureira",
+      "oswaldo cruz": "Madureira",
+      "rocha miranda": "Madureira",
+      "honorio gurgel": "Madureira",
+      "vaz lobo": "Madureira",
+      "campinho": "Madureira",
+      "turiacu": "Madureira",
+      "quintino": "Madureira",
+      "pavuna": "Irajá",
+      "costa barros": "Irajá",
+      "ricardo de albuquerque": "Irajá",
+      "coelho neto": "Irajá",
+      "acari": "Irajá",
+      "bras de pina": "Penha",
+      "parada de lucas": "Penha",
+      "vigario geral": "Penha",
+      "bonsucesso": "Penha",
+      "complexo do alemao": "Penha",
+      "inhauma": "Méier",
+      "cachambi": "Méier",
+      "todos os santos": "Méier",
+      "lins de vasconcelos": "Méier",
+      "engenho novo": "Méier",
+      "del castilho": "Méier",
+      "tomas coelho": "Méier",
+      "engenho da rainha": "Méier",
+      "encantado": "Méier",
+      "jacarezinho": "Méier",
+      "sao cristovao": "Maracanã",
+      "andarai": "Tijuca",
+      "praca da bandeira": "Tijuca",
+      "rio comprido": "Tijuca",
+      "santa teresa": "Lapa",
+      "estacio": "Centro",
+      "catumbi": "Centro",
+      "santo cristo": "Saúde e Gamboa",
+      "cosme velho": "Flamengo",
+      "gavea": "Leblon",
+      "vidigal": "Leblon",
+      "jardim botanico rj": "Leblon",
+      "jacarepagua": "Taquara",
+      "praca seca": "Taquara",
+      "vila valqueire": "Taquara",
+      "cidade de deus": "Taquara",
+      "rio das pedras": "Taquara",
+      "anil": "Freguesia",
+      "gardenia azul": "Freguesia",
+      "itanhanga": "Barra da Tijuca",
+      "camorim": "Recreio dos Bandeirantes",
+      "vargem grande": "Recreio dos Bandeirantes",
+      "vargem pequena": "Recreio dos Bandeirantes"
     }
   }
 }
