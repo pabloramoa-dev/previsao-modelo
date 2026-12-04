@@ -1,321 +1,327 @@
 {
- "3304557": {
-  "cidade": "Rio de Janeiro",
-  "bairros": [
-   "Copacabana",
-   "Ipanema",
-   "Leblon",
-   "Botafogo",
-   "Flamengo",
-   "Urca",
-   "Tijuca",
-   "Maracanã",
-   "Vila Isabel",
-   "Grajaú",
-   "Alto da Boa Vista",
-   "Centro",
-   "Lapa",
-   "Saúde e Gamboa",
-   "Glória",
-   "Méier",
-   "Madureira",
-   "Irajá",
-   "Penha",
-   "Ilha do Governador",
-   "Freguesia",
-   "Taquara",
-   "Pechincha",
-   "Curicica",
-   "Barra da Tijuca",
-   "Recreio dos Bandeirantes",
-   "Joá",
-   "Campo Grande",
-   "Bangu",
-   "Santa Cruz",
-   "Guaratiba",
-   "Nilton Santos",
-   "São Januário",
-   "Barcas - Praça XV"
-  ],
-  "coords": {
-   "Copacabana": [
-    -22.9711,
-    -43.1822
-   ],
-   "Ipanema": [
-    -22.9847,
-    -43.202
-   ],
-   "Leblon": [
-    -22.9838,
-    -43.223
-   ],
-   "Botafogo": [
-    -22.9519,
-    -43.1806
-   ],
-   "Flamengo": [
-    -22.933,
-    -43.175
-   ],
-   "Urca": [
-    -22.95,
-    -43.165
-   ],
-   "Tijuca": [
-    -22.9249,
-    -43.2322
-   ],
-   "Maracanã": [
-    -22.9122,
-    -43.2302
-   ],
-   "Vila Isabel": [
-    -22.917,
-    -43.247
-   ],
-   "Grajaú": [
-    -22.92,
-    -43.262
-   ],
-   "Alto da Boa Vista": [
-    -22.963,
-    -43.278
-   ],
-   "Centro": [
-    -22.9035,
-    -43.2096
-   ],
-   "Lapa": [
-    -22.9139,
-    -43.1801
-   ],
-   "Saúde e Gamboa": [
-    -22.8985,
-    -43.1905
-   ],
-   "Glória": [
-    -22.92,
-    -43.175
-   ],
-   "Méier": [
-    -22.902,
-    -43.279
-   ],
-   "Madureira": [
-    -22.873,
-    -43.339
-   ],
-   "Irajá": [
-    -22.83,
-    -43.33
-   ],
-   "Penha": [
-    -22.841,
-    -43.279
-   ],
-   "Ilha do Governador": [
-    -22.81,
-    -43.2
-   ],
-   "Freguesia": [
-    -22.938,
-    -43.34
-   ],
-   "Taquara": [
-    -22.92,
-    -43.37
-   ],
-   "Pechincha": [
-    -22.93,
-    -43.355
-   ],
-   "Curicica": [
-    -22.95,
-    -43.39
-   ],
-   "Barra da Tijuca": [
-    -23.0004,
-    -43.3659
-   ],
-   "Recreio dos Bandeirantes": [
-    -23.023,
-    -43.465
-   ],
-   "Joá": [
-    -23.008,
-    -43.293
-   ],
-   "Campo Grande": [
-    -22.9068,
-    -43.5616
-   ],
-   "Bangu": [
-    -22.879,
-    -43.465
-   ],
-   "Santa Cruz": [
-    -22.917,
-    -43.685
-   ],
-   "Guaratiba": [
-    -23.02,
-    -43.59
-   ],
-   "Nilton Santos": [
-    -22.8935,
-    -43.2922
-   ],
-   "São Januário": [
-    -22.8905,
-    -43.227
-   ],
-   "Barcas - Praça XV": [
-    -22.902,
-    -43.173
-   ]
+  "3303302": {
+    "cidade": "Niterói",
+    "bairros": [
+      "Centro de Niterói",
+      "Icaraí",
+      "São Francisco",
+      "Charitas",
+      "Piratininga",
+      "Camboinhas",
+      "Itaipu",
+      "Itacoatiara",
+      "Barcas - Niterói"
+    ],
+    "coords": {
+      "Centro de Niterói": [
+        -22.893,
+        -43.118
+      ],
+      "Icaraí": [
+        -22.9071,
+        -43.1103
+      ],
+      "São Francisco": [
+        -22.928,
+        -43.096
+      ],
+      "Charitas": [
+        -22.935,
+        -43.095
+      ],
+      "Piratininga": [
+        -22.945,
+        -43.064
+      ],
+      "Camboinhas": [
+        -22.96,
+        -43.05
+      ],
+      "Itaipu": [
+        -22.97,
+        -43.045
+      ],
+      "Itacoatiara": [
+        -22.975,
+        -43.025
+      ],
+      "Barcas - Niterói": [
+        -22.8935,
+        -43.123
+      ]
+    },
+    "aliases": {
+      "centro niteroi": "Centro de Niterói",
+      "icarai niteroi": "Icaraí",
+      "sao francisco niteroi": "São Francisco",
+      "jurujuba": "Charitas",
+      "itaipu niteroi": "Itaipu",
+      "itacoa": "Itacoatiara",
+      "praia de Icaraí": "Icaraí",
+      "praia do Icaraí": "Icaraí",
+      "praia de Piratininga": "Piratininga",
+      "praia do Piratininga": "Piratininga",
+      "praia de Camboinhas": "Camboinhas",
+      "praia do Camboinhas": "Camboinhas",
+      "praia de Itaipu": "Itaipu",
+      "praia do Itaipu": "Itaipu",
+      "praia de Itacoatiara": "Itacoatiara",
+      "praia do Itacoatiara": "Itacoatiara",
+      "barcas niteroi": "Barcas - Niterói",
+      "estacao das barcas": "Barcas - Niterói",
+      "centro": "Centro de Niterói"
+    }
   },
-  "aliases": {
-   "copa": "Copacabana",
-   "posto 5": "Copacabana",
-   "leme": "Copacabana",
-   "arpoador": "Ipanema",
-   "posto 9": "Ipanema",
-   "humaita": "Botafogo",
-   "catete": "Flamengo",
-   "laranjeiras": "Flamengo",
-   "praia vermelha": "Urca",
-   "pao de acucar": "Urca",
-   "saens pena": "Tijuca",
-   "praca saens pena": "Tijuca",
-   "maracana bairro": "Maracanã",
-   "vila": "Vila Isabel",
-   "abv": "Alto da Boa Vista",
-   "floresta da tijuca": "Alto da Boa Vista",
-   "centro rio": "Centro",
-   "centro rj": "Centro",
-   "centro do rio": "Centro",
-   "cinelandia": "Centro",
-   "arcos da lapa": "Lapa",
-   "saude": "Saúde e Gamboa",
-   "gamboa": "Saúde e Gamboa",
-   "porto maravilha": "Saúde e Gamboa",
-   "boulevard olimpico": "Saúde e Gamboa",
-   "engenho de dentro": "Méier",
-   "cascadura": "Madureira",
-   "vicente de carvalho": "Irajá",
-   "olaria": "Penha",
-   "ramos": "Penha",
-   "ilha": "Ilha do Governador",
-   "jardim guanabara": "Ilha do Governador",
-   "galeao": "Ilha do Governador",
-   "freguesia jacarepagua": "Freguesia",
-   "tanque": "Pechincha",
-   "barra rj": "Barra da Tijuca",
-   "barrashopping": "Barra da Tijuca",
-   "recreio": "Recreio dos Bandeirantes",
-   "pontal": "Recreio dos Bandeirantes",
-   "sao conrado": "Joá",
-   "campo grande rj": "Campo Grande",
-   "realengo": "Bangu",
-   "padre miguel": "Bangu",
-   "paciencia": "Santa Cruz",
-   "barra de guaratiba": "Guaratiba",
-   "pedra de guaratiba": "Guaratiba",
-   "estadio do maracana": "Maracanã",
-   "mario filho": "Maracanã",
-   "engenhao": "Nilton Santos",
-   "estadio nilton santos": "Nilton Santos",
-   "estadio sao januario": "São Januário",
-   "praia de Copacabana": "Copacabana",
-   "praia do Copacabana": "Copacabana",
-   "praia de Ipanema": "Ipanema",
-   "praia do Ipanema": "Ipanema",
-   "praia de Leblon": "Leblon",
-   "praia do Leblon": "Leblon",
-   "praia de Barra da Tijuca": "Barra da Tijuca",
-   "praia do Barra da Tijuca": "Barra da Tijuca",
-   "praia de Recreio": "Recreio dos Bandeirantes",
-   "praia do Recreio": "Recreio dos Bandeirantes",
-   "praia de Grumari": "Guaratiba",
-   "praia do Grumari": "Guaratiba",
-   "praca xv": "Barcas - Praça XV",
-   "barcas": "Barcas - Praça XV",
-   "barca": "Barcas - Praça XV",
-   "barra": "Barra da Tijuca"
+  "3304557": {
+    "cidade": "Rio de Janeiro",
+    "bairros": [
+      "Copacabana",
+      "Ipanema",
+      "Leblon",
+      "Botafogo",
+      "Flamengo",
+      "Urca",
+      "Tijuca",
+      "Maracanã",
+      "Vila Isabel",
+      "Grajaú",
+      "Alto da Boa Vista",
+      "Centro",
+      "Lapa",
+      "Saúde e Gamboa",
+      "Glória",
+      "Méier",
+      "Madureira",
+      "Irajá",
+      "Penha",
+      "Ilha do Governador",
+      "Freguesia",
+      "Taquara",
+      "Pechincha",
+      "Curicica",
+      "Barra da Tijuca",
+      "Recreio dos Bandeirantes",
+      "Joá",
+      "Campo Grande",
+      "Bangu",
+      "Santa Cruz",
+      "Guaratiba",
+      "Nilton Santos",
+      "São Januário",
+      "Barcas - Praça XV",
+      "Rocinha"
+    ],
+    "coords": {
+      "Copacabana": [
+        -22.9711,
+        -43.1822
+      ],
+      "Ipanema": [
+        -22.9847,
+        -43.202
+      ],
+      "Leblon": [
+        -22.9838,
+        -43.223
+      ],
+      "Botafogo": [
+        -22.9519,
+        -43.1806
+      ],
+      "Flamengo": [
+        -22.933,
+        -43.175
+      ],
+      "Urca": [
+        -22.95,
+        -43.165
+      ],
+      "Tijuca": [
+        -22.9249,
+        -43.2322
+      ],
+      "Maracanã": [
+        -22.9122,
+        -43.2302
+      ],
+      "Vila Isabel": [
+        -22.917,
+        -43.247
+      ],
+      "Grajaú": [
+        -22.92,
+        -43.262
+      ],
+      "Alto da Boa Vista": [
+        -22.963,
+        -43.278
+      ],
+      "Centro": [
+        -22.9035,
+        -43.2096
+      ],
+      "Lapa": [
+        -22.9139,
+        -43.1801
+      ],
+      "Saúde e Gamboa": [
+        -22.8985,
+        -43.1905
+      ],
+      "Glória": [
+        -22.92,
+        -43.175
+      ],
+      "Méier": [
+        -22.902,
+        -43.279
+      ],
+      "Madureira": [
+        -22.873,
+        -43.339
+      ],
+      "Irajá": [
+        -22.83,
+        -43.33
+      ],
+      "Penha": [
+        -22.841,
+        -43.279
+      ],
+      "Ilha do Governador": [
+        -22.81,
+        -43.2
+      ],
+      "Freguesia": [
+        -22.938,
+        -43.34
+      ],
+      "Taquara": [
+        -22.92,
+        -43.37
+      ],
+      "Pechincha": [
+        -22.93,
+        -43.355
+      ],
+      "Curicica": [
+        -22.95,
+        -43.39
+      ],
+      "Barra da Tijuca": [
+        -23.0004,
+        -43.3659
+      ],
+      "Recreio dos Bandeirantes": [
+        -23.023,
+        -43.465
+      ],
+      "Joá": [
+        -23.008,
+        -43.293
+      ],
+      "Campo Grande": [
+        -22.9068,
+        -43.5616
+      ],
+      "Bangu": [
+        -22.879,
+        -43.465
+      ],
+      "Santa Cruz": [
+        -22.917,
+        -43.685
+      ],
+      "Guaratiba": [
+        -23.02,
+        -43.59
+      ],
+      "Nilton Santos": [
+        -22.8935,
+        -43.2922
+      ],
+      "São Januário": [
+        -22.8905,
+        -43.227
+      ],
+      "Barcas - Praça XV": [
+        -22.902,
+        -43.173
+      ],
+      "Rocinha": [
+        -22.985833,
+        -43.245
+      ]
+    },
+    "aliases": {
+      "copa": "Copacabana",
+      "posto 5": "Copacabana",
+      "leme": "Copacabana",
+      "arpoador": "Ipanema",
+      "posto 9": "Ipanema",
+      "humaita": "Botafogo",
+      "catete": "Flamengo",
+      "laranjeiras": "Flamengo",
+      "praia vermelha": "Urca",
+      "pao de acucar": "Urca",
+      "saens pena": "Tijuca",
+      "praca saens pena": "Tijuca",
+      "maracana bairro": "Maracanã",
+      "vila": "Vila Isabel",
+      "abv": "Alto da Boa Vista",
+      "floresta da tijuca": "Alto da Boa Vista",
+      "centro rio": "Centro",
+      "centro rj": "Centro",
+      "centro do rio": "Centro",
+      "cinelandia": "Centro",
+      "arcos da lapa": "Lapa",
+      "saude": "Saúde e Gamboa",
+      "gamboa": "Saúde e Gamboa",
+      "porto maravilha": "Saúde e Gamboa",
+      "boulevard olimpico": "Saúde e Gamboa",
+      "engenho de dentro": "Méier",
+      "cascadura": "Madureira",
+      "vicente de carvalho": "Irajá",
+      "olaria": "Penha",
+      "ramos": "Penha",
+      "ilha": "Ilha do Governador",
+      "jardim guanabara": "Ilha do Governador",
+      "galeao": "Ilha do Governador",
+      "freguesia jacarepagua": "Freguesia",
+      "tanque": "Pechincha",
+      "barra rj": "Barra da Tijuca",
+      "barrashopping": "Barra da Tijuca",
+      "recreio": "Recreio dos Bandeirantes",
+      "pontal": "Recreio dos Bandeirantes",
+      "sao conrado": "Joá",
+      "campo grande rj": "Campo Grande",
+      "realengo": "Bangu",
+      "padre miguel": "Bangu",
+      "paciencia": "Santa Cruz",
+      "barra de guaratiba": "Guaratiba",
+      "pedra de guaratiba": "Guaratiba",
+      "estadio do maracana": "Maracanã",
+      "mario filho": "Maracanã",
+      "engenhao": "Nilton Santos",
+      "estadio nilton santos": "Nilton Santos",
+      "estadio sao januario": "São Januário",
+      "praia de Copacabana": "Copacabana",
+      "praia do Copacabana": "Copacabana",
+      "praia de Ipanema": "Ipanema",
+      "praia do Ipanema": "Ipanema",
+      "praia de Leblon": "Leblon",
+      "praia do Leblon": "Leblon",
+      "praia de Barra da Tijuca": "Barra da Tijuca",
+      "praia do Barra da Tijuca": "Barra da Tijuca",
+      "praia de Recreio": "Recreio dos Bandeirantes",
+      "praia do Recreio": "Recreio dos Bandeirantes",
+      "praia de Grumari": "Guaratiba",
+      "praia do Grumari": "Guaratiba",
+      "praca xv": "Barcas - Praça XV",
+      "barcas": "Barcas - Praça XV",
+      "barca": "Barcas - Praça XV",
+      "barra": "Barra da Tijuca",
+      "comunidade da rocinha": "Rocinha"
+    }
   }
- },
- "3303302": {
-  "cidade": "Niterói",
-  "bairros": [
-   "Centro de Niterói",
-   "Icaraí",
-   "São Francisco",
-   "Charitas",
-   "Piratininga",
-   "Camboinhas",
-   "Itaipu",
-   "Itacoatiara",
-   "Barcas - Niterói"
-  ],
-  "coords": {
-   "Centro de Niterói": [
-    -22.893,
-    -43.118
-   ],
-   "Icaraí": [
-    -22.9071,
-    -43.1103
-   ],
-   "São Francisco": [
-    -22.928,
-    -43.096
-   ],
-   "Charitas": [
-    -22.935,
-    -43.095
-   ],
-   "Piratininga": [
-    -22.945,
-    -43.064
-   ],
-   "Camboinhas": [
-    -22.96,
-    -43.05
-   ],
-   "Itaipu": [
-    -22.97,
-    -43.045
-   ],
-   "Itacoatiara": [
-    -22.975,
-    -43.025
-   ],
-   "Barcas - Niterói": [
-    -22.8935,
-    -43.123
-   ]
-  },
-  "aliases": {
-   "centro niteroi": "Centro de Niterói",
-   "icarai niteroi": "Icaraí",
-   "sao francisco niteroi": "São Francisco",
-   "jurujuba": "Charitas",
-   "itaipu niteroi": "Itaipu",
-   "itacoa": "Itacoatiara",
-   "praia de Icaraí": "Icaraí",
-   "praia do Icaraí": "Icaraí",
-   "praia de Piratininga": "Piratininga",
-   "praia do Piratininga": "Piratininga",
-   "praia de Camboinhas": "Camboinhas",
-   "praia do Camboinhas": "Camboinhas",
-   "praia de Itaipu": "Itaipu",
-   "praia do Itaipu": "Itaipu",
-   "praia de Itacoatiara": "Itacoatiara",
-   "praia do Itacoatiara": "Itacoatiara",
-   "barcas niteroi": "Barcas - Niterói",
-   "estacao das barcas": "Barcas - Niterói",
-   "centro": "Centro de Niterói"
-  }
- }
 }
