@@ -34,9 +34,9 @@ Webhook de cada perfil: `https://pablo-guru-direct.onrender.com/webhook/<perfil>
 ## Garantias
 - Assinatura `X-Hub-Signature-256` obrigatória; sem `APP_SECRET` o webhook recusa (503).
 - Evento gravado no disco antes do 200 → nada se perde em reinício.
-- Deduplicação por (perfil, tipo, id). Comentário público só diz "Detalhes no Direct" depois
-  que a Meta confirmou o envio. Resultado desconhecido é reconciliado (comentário) ou não é
-  reenviado às cegas (DM).
+- Deduplicação por (perfil, tipo, id). Perguntas feitas nos comentários recebem a previsão
+  como resposta pública. Perguntas enviadas pelo Direct recebem a previsão no Direct.
+  Envios com resultado desconhecido são reconciliados quando possível.
 - Repetição progressiva: 30 s, 2 min, 10 min, 30 min, 1 h, 3 h. Token inválido (190) segura a
   fila por 6 h em vez de descartar.
 - Previsão: Open-Meteo → MET Norway → cache de até 6 h (informando a hora real). Alertas:

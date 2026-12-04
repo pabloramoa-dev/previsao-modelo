@@ -199,29 +199,25 @@ def _foco(pedido, prev, agora_local, alertas=(), texto_original="") -> str | Non
     return None
 
 
-def resposta_publica(pedido, local, prev, alertas, semente) -> str:
-    """Resumo curto e verdadeiro para responder o comentário."""
-    partes = []
+def resposta_publica(pedido, local, prev, alertas, fontes, agora_local, texto_original) -> str:
+    """Responde à consulta na própria conversa do comentário."""
+    partes = [f"📍 {local.rotulo}"]
+    fuso = prev["fuso"] if prev else local.municipio.fuso
+    if alertas or pedido.intencao == "alerta":
+        partes.append(bloco_alertas(alertas[:1], fontes, fuso, agora_local))
     if prev:
-        dia = pedido.dias[0].isoformat()
-        d = prev["dias"].get(dia)
-        if d:
-            txt = f"{local.municipio.nome} {pedido.rotulo_periodo}: {_num(d['tmin'])}° a {_num(d['tmax'])}°"
-            if d.get("prob") is not None:
-                txt += f", chuva {_num(d['prob'])}%"
-            if d.get("mm") is not None and d["mm"] >= 1:
-                txt += f" (até {_num(d['mm'], 1)} mm)"
-            partes.append(txt + ".")
-    if alertas:
-        a = alertas[0]
-        nivel = a["nivel"] if a["fonte"] == "INMET" else a["titulo"]
-        partes.append(f"{_icone(a)} Aviso oficial {a['orgao']} vigente: {a['evento']} ({nivel}).")
-        if any(grave(x) for x in alertas):
-            partes.append(SEGURANCA[tema(a["evento"])] + " Emergência: 199 / 193.")
-    elif not prev:
-        return ""
-    abertura = _escolher(["", "📍 ", "🌦️ ", "👀 "], semente)
-    return (abertura + " ".join(partes))[:600]
+        foco = _foco(pedido, prev, agora_local, alertas, texto_original)
+        if foco:
+            partes.append(foco)
+        for dia in pedido.dias[:5]:
+            rotulo = pedido.rotulo_periodo if len(pedido.dias) == 1 else DIAS_EXTENSO[dia.weekday()]
+            resumo = _resumo_dia(prev, dia.isoformat(), rotulo, agora_local, detalhado=False)
+            if resumo:
+                partes.append(resumo)
+        partes.append(rodape_fonte(prev, fuso))
+    else:
+        partes.append("⚠️ Previsão temporariamente indisponível. Tente novamente em alguns minutos.")
+    return "\n\n".join(partes)
 
 
 def social(tipo: str, semente: str, handle: str) -> str:

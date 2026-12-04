@@ -249,29 +249,24 @@ def test_fonte_indisponivel_informa(ambiente):
     assert "Não consegui consultar agora: INMET" in r["dm"]
 
 
-def test_comentario_publico_so_cita_direct_apos_confirmacao(ambiente):
+def test_previsao_responde_no_proprio_comentario(ambiente):
     app, ctx, reg, _ = ambiente
-    reg["falhar"] = [ErroMeta(500, 2, mensagem="erro"), ]
+    reg["segue"] = False
     postar(app, comentario("c1", "Resende tem alerta de chuva?"))
-    rodar(ctx, 1)
-    # DM falhou na 1ª tentativa: comentário público ainda não saiu
-    assert "pub" not in reg
-    ctx["banco"].transacao  # noqa
-    with ctx["banco"].transacao() as c:
-        c.execute("UPDATE saidas SET proxima=0")
-    rodar(ctx, 2)
-    assert reg["dm"][0][0] == {"comment_id": "c1"}
-    pub = reg["pub"][0][1]
-    assert "Direct" in pub and "Aviso oficial INMET" in pub and "199" in pub
-
-
-def test_comentario_publico_sem_citar_direct_quando_dm_falha_definitivo(ambiente):
-    app, ctx, reg, _ = ambiente
-    reg["falhar"] = [ErroMeta(400, 10, mensagem="outside window")]
-    postar(app, comentario("c9", "Resende"))
-    rodar(ctx, 3)
+    rodar(ctx)
+    ident, resposta = reg["pub"][0]
+    assert ident == "c1"
+    assert "Resende (RJ)" in resposta and "INMET" in resposta and "199" in resposta
+    assert "Chuva:" in resposta and "Direct" not in resposta
     assert "dm" not in reg
-    assert "Direct" not in reg["pub"][0][1]
+
+
+def test_pedido_sem_cidade_recebe_pergunta_publica(ambiente):
+    app, ctx, reg, _ = ambiente
+    postar(app, comentario("c9", "Qual a previsão do tempo?"))
+    rodar(ctx)
+    assert "cidade" in reg["pub"][0][1]
+    assert "dm" not in reg
 
 
 def test_duplicidade_e_reinicio(ambiente, tmp_path):

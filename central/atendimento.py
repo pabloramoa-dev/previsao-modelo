@@ -20,10 +20,6 @@ log = logging.getLogger("central")
 ESPERAS = [30, 120, 600, 1800, 3600, 3 * 3600]  # repetição progressiva (s)
 MAX_TENTATIVAS = len(ESPERAS)
 
-AVISO_ENVIADO = ["📩 Detalhes no seu Direct.", "📩 Enviei os detalhes no Direct.",
-                 "📩 Mandei a previsão completa no Direct."]
-
-
 class Atendimento:
     def __init__(self, banco, catalogo, clima, alertas, contas, ajustes, cliente_fabrica=None):
         self.banco, self.cat, self.clima, self.alertas = banco, catalogo, clima, alertas
@@ -64,7 +60,8 @@ class Atendimento:
                 mun = self.cat.por_ibge[ctx[0]]
                 local = self.cat._local_bairro(handle, mun, ctx[1]) if ctx[1] else Local(mun)
         if local is None:
-            if canal == "comentario":
+            if canal == "comentario" and pedido.intencao == "previsao" and not re.search(
+                    r"\b(previs[aã]o|tempo|clima)\b", texto, re.I):
                 return dict(tipo="ignorar")
             return dict(tipo="pergunta", texto=respostas.PEDIR_CIDADE)
         if local.municipio.fuso != "America/Sao_Paulo":
@@ -80,7 +77,7 @@ class Atendimento:
         fontes = self.alertas.estado_fontes()
         dm = respostas.resposta_direct(pedido, local, prev, avisos, fontes, agora_local,
                                        conta.assinatura, texto)
-        publico = respostas.resposta_publica(pedido, local, prev, avisos, semente)
+        publico = respostas.resposta_publica(pedido, local, prev, avisos, fontes, agora_local, texto)
         return dict(tipo="previsao", dm=dm, publico=publico, local=local, alertas=avisos,
                     tem_previsao=prev is not None)
 
@@ -119,7 +116,7 @@ class Atendimento:
                 saidas.append(dict(canal="dm", destino={"id": pessoa}, texto=r["texto"]))
         elif r["tipo"] == "pergunta":
             if canal == "comentario":
-                saidas.append(dict(canal="resposta_privada", destino={"comment_id": ev["id"]},
+                saidas.append(dict(canal="comentario", destino={"comment_id": ev["id"]},
                                    texto=r["texto"]))
             else:
                 saidas.append(dict(canal="dm", destino={"id": pessoa}, texto=r["texto"]))
@@ -129,7 +126,7 @@ class Atendimento:
                 self.banco.salvar_contexto(handle, pessoa, local.municipio.ibge, local.bairro)
             tem_alerta = bool(r["alertas"])
             bloquear = False
-            if conta.trava_seguidor and not tem_alerta and pessoa:
+            if canal == "dm" and conta.trava_seguidor and not tem_alerta and pessoa:
                 segue = self.cliente(handle).segue_perfil(pessoa) if self.aj.envio_real else None
                 if segue is False:
                     if self.banco.cortesia_usada(handle, pessoa):
@@ -146,16 +143,10 @@ class Atendimento:
                          "Alertas oficiais e orientações de segurança continuam liberados "
                          "para todos — e no momento não localizei aviso oficial vigente para "
                          f"{local.rotulo} nas fontes consultadas.")
-                destino = {"comment_id": ev["id"]} if canal == "comentario" else {"id": pessoa}
-                saidas.append(dict(canal="resposta_privada" if canal == "comentario" else "dm",
-                                   destino=destino, texto=aviso))
+                saidas.append(dict(canal="dm", destino={"id": pessoa}, texto=aviso))
             elif canal == "comentario":
-                saidas.append(dict(canal="resposta_privada", destino={"comment_id": ev["id"]},
-                                   texto=r["dm"]))
-                if r["publico"]:
-                    saidas.append(dict(canal="comentario", destino={"comment_id": ev["id"]},
-                                       texto=r["publico"], depende_de=0,
-                                       sufixo_confirmacao=random.choice(AVISO_ENVIADO)))
+                saidas.append(dict(canal="comentario", destino={"comment_id": ev["id"]},
+                                   texto=r["publico"]))
             else:
                 saidas.append(dict(canal="dm", destino={"id": pessoa}, texto=r["dm"]))
             self.banco.somar(handle, "pedidos_previsao")
