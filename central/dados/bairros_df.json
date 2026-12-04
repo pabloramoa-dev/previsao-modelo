@@ -1,0 +1,195 @@
+{
+ "5300108": {
+  "cidade": "Brasília",
+  "bairros": [
+   "Plano Piloto",
+   "Gama",
+   "Taguatinga",
+   "Brazlândia",
+   "Sobradinho",
+   "Planaltina",
+   "Paranoá",
+   "Núcleo Bandeirante",
+   "Ceilândia",
+   "Guará",
+   "Cruzeiro",
+   "Samambaia",
+   "Santa Maria",
+   "São Sebastião",
+   "Recanto das Emas",
+   "Lago Sul",
+   "Riacho Fundo",
+   "Lago Norte",
+   "Candangolândia",
+   "Águas Claras",
+   "Riacho Fundo II",
+   "Sudoeste",
+   "Varjão",
+   "Park Way",
+   "Estrutural",
+   "Sobradinho II",
+   "Jardim Botânico",
+   "Itapoã",
+   "Vicente Pires",
+   "Fercal",
+   "Sol Nascente",
+   "Arniqueira",
+   "Setor de Indústria e Abastecimento"
+  ],
+  "aliases": {
+   "Asa Sul": "Plano Piloto",
+   "Asa Norte": "Plano Piloto",
+   "Noroeste": "Plano Piloto",
+   "Octogonal": "Sudoeste",
+   "SCIA": "Estrutural",
+   "Cidade Estrutural": "Estrutural",
+   "Pôr do Sol": "Sol Nascente",
+   "Por do Sol": "Sol Nascente",
+   "Recanto": "Recanto das Emas",
+   "Bandeirante": "Núcleo Bandeirante",
+   "Candanga": "Candangolândia",
+   "Taguá": "Taguatinga",
+   "Ceilandia": "Ceilândia",
+   "Guara": "Guará",
+   "Aguas Claras": "Águas Claras",
+   "Brazlandia": "Brazlândia",
+   "Paranoa": "Paranoá",
+   "Riacho Fundo 2": "Riacho Fundo II",
+   "Sobradinho 2": "Sobradinho II"
+  },
+  "coords": {
+   "Plano Piloto": [
+    -15.7939,
+    -47.8828
+   ],
+   "Gama": [
+    -16.0194,
+    -48.0611
+   ],
+   "Taguatinga": [
+    -15.8336,
+    -48.0564
+   ],
+   "Brazlândia": [
+    -15.6797,
+    -48.1975
+   ],
+   "Sobradinho": [
+    -15.6528,
+    -47.7908
+   ],
+   "Planaltina": [
+    -15.6214,
+    -47.6539
+   ],
+   "Paranoá": [
+    -15.7744,
+    -47.7797
+   ],
+   "Núcleo Bandeirante": [
+    -15.8711,
+    -47.9686
+   ],
+   "Ceilândia": [
+    -15.8197,
+    -48.1083
+   ],
+   "Guará": [
+    -15.8256,
+    -47.9811
+   ],
+   "Cruzeiro": [
+    -15.7906,
+    -47.9406
+   ],
+   "Samambaia": [
+    -15.8781,
+    -48.0886
+   ],
+   "Santa Maria": [
+    -16.0194,
+    -48.0128
+   ],
+   "São Sebastião": [
+    -15.9033,
+    -47.7753
+   ],
+   "Recanto das Emas": [
+    -15.9147,
+    -48.0614
+   ],
+   "Lago Sul": [
+    -15.8436,
+    -47.8711
+   ],
+   "Riacho Fundo": [
+    -15.8828,
+    -48.0172
+   ],
+   "Lago Norte": [
+    -15.7339,
+    -47.8461
+   ],
+   "Candangolândia": [
+    -15.8525,
+    -47.9506
+   ],
+   "Águas Claras": [
+    -15.8394,
+    -48.0283
+   ],
+   "Riacho Fundo II": [
+    -15.9033,
+    -48.0469
+   ],
+   "Sudoeste": [
+    -15.7967,
+    -47.9256
+   ],
+   "Varjão": [
+    -15.7108,
+    -47.8783
+   ],
+   "Park Way": [
+    -15.9028,
+    -47.9631
+   ],
+   "Estrutural": [
+    -15.7836,
+    -47.9989
+   ],
+   "Sobradinho II": [
+    -15.6458,
+    -47.8247
+   ],
+   "Jardim Botânico": [
+    -15.8683,
+    -47.7964
+   ],
+   "Itapoã": [
+    -15.7483,
+    -47.7686
+   ],
+   "Vicente Pires": [
+    -15.8036,
+    -48.0278
+   ],
+   "Fercal": [
+    -15.6031,
+    -47.8714
+   ],
+   "Sol Nascente": [
+    -15.8031,
+    -48.1347
+   ],
+   "Arniqueira": [
+    -15.8611,
+    -48.0081
+   ],
+   "Setor de Indústria e Abastecimento": [
+    -15.8022,
+    -47.9533
+   ]
+  }
+ }
+}
