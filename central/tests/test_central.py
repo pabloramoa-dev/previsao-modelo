@@ -419,3 +419,18 @@ def test_token_instagram_aceito_no_host_facebook():
     cli = ClienteMeta(c, sessao=H())
     assert cli.quem_sou() == {"id": "IG7", "username": "otemposp"}
     assert c.api == "facebook_ig" and cli._remetente() == "IG7"
+
+
+def test_previsaope_variacoes_e_ambiguidade():
+    from central import geo
+    c = geo.Catalogo()
+    r = c.resolver("previsão para Jaboatão", perfil="previsaope", uf_perfil="PE")
+    assert r.situacao == "ok" and r.local.municipio.nome == "Jaboatão dos Guararapes"
+    assert c.resolver("Noronha", perfil="previsaope", uf_perfil="PE").local.municipio.ibge == "2605459"
+    assert c.resolver("Porto de Galinhas", perfil="previsaope", uf_perfil="PE").local.municipio.nome == "Ipojuca"
+    r = c.resolver("santa cruz", perfil="previsaope", uf_perfil="PE")
+    assert r.situacao == "ambiguo" and "Santa Cruz do Capibaribe" in r.pergunta
+    assert c.resolver("Santa Cruz do Capibaribe", perfil="previsaope", uf_perfil="PE").situacao == "ok"
+    # outros perfis seguem como antes
+    assert c.resolver("Cabo Frio", perfil="previsaosulflu", uf_perfil="RJ").local.municipio.nome == "Cabo Frio"
+    assert "previsaosulflu" not in c.ambiguos

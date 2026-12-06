@@ -52,6 +52,14 @@ APELIDOS = {
     "maringa rj": ("Itatiaia", "RJ"), "visconde de maua": ("Resende", "RJ"),
     "conservatoria": ("Valença", "RJ"), "ilha grande": ("Angra dos Reis", "RJ"),
     "trindade paraty": ("Paraty", "RJ"), "lidice": ("Rio Claro", "RJ"),
+    # Pernambuco (@previsaope): variações comuns e praias
+    "jaboatao": ("Jaboatão dos Guararapes", "PE"), "noronha": ("Fernando de Noronha", "PE"),
+    "ilha de noronha": ("Fernando de Noronha", "PE"), "itamaraca": ("Ilha de Itamaracá", "PE"),
+    "iguaraci": ("Iguaracy", "PE"), "porto de galinhas": ("Ipojuca", "PE"),
+    "maracaipe": ("Ipojuca", "PE"), "praia dos carneiros": ("Tamandaré", "PE"),
+    "boa viagem recife": ("Recife", "PE"), "maria farinha": ("Paulista", "PE"),
+    "cabo de santo agostinho": ("Cabo de Santo Agostinho", "PE"),
+    "sao caitano": ("São Caetano", "PE"), "gloria de goita": ("Glória do Goitá", "PE"),
 }
 
 # Municípios cujo nome é palavra comum; exigem preposição ou mensagem isolada.
@@ -124,6 +132,15 @@ class Catalogo:
         self.nomes = list(self.por_nome)
         self.max_tokens = max(len(n.split()) for n in self.nomes)
         self.bairros: dict[str, dict[str, list[str]]] = {}
+        # Ambiguidades declaradas por perfil em perfis.json (hoje só @previsaope).
+        self.ambiguos: dict[str, dict[str, list[str]]] = {}
+        try:
+            perfis = json.loads(Path(__file__).with_name("perfis.json").read_text(encoding="utf-8"))
+            for nome, dados in perfis.items():
+                if isinstance(dados, dict) and dados.get("ambiguos"):
+                    self.ambiguos[nome] = {norm(k): list(v) for k, v in dados["ambiguos"].items()}
+        except (OSError, ValueError):
+            pass
 
     def __len__(self) -> int:
         return len(self.por_ibge)
@@ -269,6 +286,17 @@ class Catalogo:
             return Resultado("ambiguo", opcoes=nomes,
                              pergunta="Você citou mais de um lugar. Qual quer consultar: "
                              + _lista(nomes) + "?")
+        # Ambiguidades declaradas pelo perfil (perfis.json -> "ambiguos"): o
+        # trecho citado é exatamente um nome que serve a mais de um lugar da
+        # área do perfil (ex.: "Santa Cruz" em PE) -> pergunta antes de responder.
+        amb = self.ambiguos.get(perfil or "", {})
+        if amb:
+            ini, fim, _ = sorted(candidatos)[0]
+            chave = " ".join(tokens[ini:fim])
+            if chave in amb and not uf_citada:
+                nomes = [self.por_ibge[i].nome for i in amb[chave] if i in self.por_ibge]
+                return Resultado("ambiguo", opcoes=nomes,
+                                 pergunta="Qual delas você quer consultar: " + _lista(nomes) + "?")
         return self._escolher(grupos[0], uf_citada, uf_perfil, ibges_regiao)
 
     def _escolher(self, lista, uf_citada, uf_perfil, ibges_regiao) -> Resultado:
