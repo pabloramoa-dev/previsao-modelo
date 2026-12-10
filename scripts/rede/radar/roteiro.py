@@ -34,6 +34,40 @@ SEGURANCA = {
 }
 
 
+PASSADO = {
+    'enchente': 'houve enchente na cidade', 'alagamento': 'houve alagamentos na cidade',
+    'enxurrada': 'uma enxurrada atingiu a cidade', 'deslizamento': 'houve deslizamentos na cidade',
+    'granizo': 'caiu granizo na cidade', 'vendaval': 'um vendaval atingiu a cidade',
+    'tornado': 'houve registro de tornado', 'ciclone': 'os efeitos do ciclone atingiram a cidade',
+    'temporal': 'um temporal atingiu a cidade',
+}
+
+
+def quando_do_fato(evidencias, agora):
+    """'' se a notícia mais recente tem até 4 h (fato em andamento); senão o período passado."""
+    datas = []
+    for e in evidencias or []:
+        try:
+            d = datetime.fromisoformat(str(e.get('publicado')))
+        except (TypeError, ValueError):
+            continue
+        if d.tzinfo:
+            datas.append(d.astimezone(FUSO))
+    if not datas:
+        return ''
+    d = max(datas)
+    ag = agora.astimezone(FUSO)
+    if ag - d <= timedelta(hours=4):
+        return ''
+    periodo = 'de madrugada' if d.hour < 6 else 'pela manhã' if d.hour < 12 else 'à tarde' if d.hour < 18 else 'à noite'
+    if d.date() == ag.date():
+        return {'de madrugada': 'nesta madrugada', 'pela manhã': 'nesta manhã',
+                'à tarde': 'nesta tarde', 'à noite': 'nesta noite'}[periodo]
+    if (ag.date() - d.date()).days == 1:
+        return 'ontem ' + periodo if periodo != 'de madrugada' else 'na madrugada de ontem'
+    return 'nos últimos dias'
+
+
 def _lista(xs, n=3):
     xs = list(xs)[:n]
     return xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' e ' + xs[-1] if xs else ''
@@ -85,11 +119,16 @@ def montar(oc: dict, fatos: dict, evidencias: list[dict], agora: datetime, canal
     apoio, servicos = fatos.get('pontos_de_apoio') or [], fatos.get('servicos_afetados') or []
     tels = [t for t in fatos.get('telefones') or [] if re.sub(r'\D', '', t) not in ('199', '193')]
 
-    # gancho localizado
+    # gancho localizado, no tempo certo: notícia de horas atrás não vira "atinge agora"
+    quando = quando_do_fato(evidencias, agora)
     if tp == 'transbordamento' and rios:
-        gancho = f'Atenção, {cidade}! A chuva forte fez transbordar {"os rios " + _lista([_sem_prefixo_rio(r) for r in rios], 2) if len(rios) > 1 else "o " + rios[0]}.'
-    else:
+        alvo = "os rios " + _lista([_sem_prefixo_rio(r) for r in rios], 2) if len(rios) > 1 else "o " + rios[0]
+        gancho = (f'Atenção, {cidade}! A chuva forte fez transbordar {alvo}.' if not quando else
+                  f'{cidade}: {quando}, a chuva forte fez transbordar {alvo}.')
+    elif not quando:
         gancho = f'Atenção, {cidade}! {ROTULO.get(tp, "Temporal").capitalize()} atinge a cidade.'
+    else:
+        gancho = f'{cidade}: {quando}, {PASSADO.get(tp, "um temporal atingiu a cidade")}.'
 
     falas = [{'cena': 'abertura', 'fala': gancho}]
     detalhe = ' · '.join(bairros[:3]) or cidade.upper()
@@ -130,12 +169,8 @@ def montar(oc: dict, fatos: dict, evidencias: list[dict], agora: datetime, canal
         if len(opcionais) <= 1:
             break
         falas.pop(opcionais[0])
-    # curto demais: completa com orientações gerais (nenhum fato novo é inventado)
-    reforcos = [f'A Defesa Civil de {cidade} segue monitorando a situação; acompanhe só os avisos oficiais.',
-                'Evite áreas de risco, como encostas e margens de rios, enquanto a chuva continuar.',
-                'Se precisar sair de casa, leve documentos e remédios e avise alguém do seu destino.']
-    while dur(falas) < alvo_min and reforcos:
-        falas.insert(len(falas) - 2, {'cena': 'frase', 'fala': reforcos.pop(0)})
+    # Política de alertas (10/12/2026): vídeo curto é melhor que frase genérica.
+    # Não se completa mais o tempo com orientações de enchimento.
 
     fontes_txt = []
     for e in evidencias:

@@ -116,6 +116,6 @@ editorial:
 
 # --------------------------------------------------------------- edição extraordinária
 edicao:
-  duracao_alvo_s: [45, 75]
+  duracao_alvo_s: [25, 60]
   formato: "1080x1920 MP4 vertical"
   apresenta: bia
