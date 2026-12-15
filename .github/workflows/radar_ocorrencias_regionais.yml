@@ -175,6 +175,7 @@ jobs:
       - name: Identidade do canal (personagens e estúdio originais, marca do perfil)
         env:
           CANAL: ${{ matrix.item.canal }}
+          REDE_TOKEN: ${{ secrets.RADAR_REDE_TOKEN }}
         run: |
           if [ -f "scripts/rede/identidades/$CANAL/estado.yaml" ]; then
             # configuração do motor + identidade própria do canal por cima
@@ -183,7 +184,11 @@ jobs:
             echo "PREVISAO_CONFIG_DIR=/tmp/ident" >> "$GITHUB_ENV"; exit 0
           fi
           REPO=$(python -c "import yaml;print(yaml.safe_load(open('scripts/rede/radar.yml'))['canais']['$CANAL']['repo'])")
-          git clone -q --depth 1 "https://github.com/$REPO" /tmp/canal
+          if ! git clone -q --depth 1 "https://github.com/$REPO" /tmp/canal 2>/dev/null; then
+            test -n "$REDE_TOKEN" || { echo "::error::Sem RADAR_REDE_TOKEN para ler canal privado."; exit 1; }
+            GH_TOKEN="$REDE_TOKEN" gh auth setup-git --hostname github.com
+            GH_TOKEN="$REDE_TOKEN" git clone -q --depth 1 "https://github.com/$REPO" /tmp/canal
+          fi
           test -f /tmp/canal/config/estado.yaml || { echo "Canal sem config/estado.yaml: crie scripts/rede/identidades/$CANAL"; exit 1; }
           echo "PREVISAO_CONFIG_DIR=/tmp/canal/config" >> "$GITHUB_ENV"
 
