@@ -54,6 +54,17 @@ canais:
   previsao-bsb:            {uf: DF, handle: tempobsb,      repo: pabloramoa-dev/previsao-bsb}
   previsaobahia:           {uf: BA, handle: previsaoba, repo: pabloramoa-dev/previsaobahia, ativo: true}
 
+  previsao-pe: {uf: PE, handle: previsaope, repo: pabloramoa-dev/previsao-pe, ativo: true}
+  previsao-sc: {uf: SC, handle: previsaosc, repo: pabloramoa-dev/previsao-sc, ativo: true}
+  previsao-se: {uf: SE, handle: previsaosergipe, repo: pabloramoa-dev/previsao-se, ativo: true}
+  previsao-to: {uf: TO, handle: previsaoto, repo: pabloramoa-dev/previsao-to, ativo: true}
+  previsao-ac: {uf: AC, handle: previsaoac, repo: pabloramoa-dev/previsao-ac, ativo: true}
+  previsao-al: {uf: AL, handle: previsaoal, repo: pabloramoa-dev/previsao-al, ativo: true}
+  # Repositórios em implantação: ativar só depois de configurar identidade e receptor.
+  previsao-ms: {uf: MS, handle: previsaoms, repo: pabloramoa-dev/previsao-ms, ativo: false}
+  previsao-mt: {uf: MT, handle: previsaomt, repo: pabloramoa-dev/previsao-mt, ativo: false}
+  previsao-go: {uf: GO, handle: previsaogo, repo: pabloramoa-dev/previsao-go, ativo: false}
+
 # @previsaovr: coberto pelo @previsaosulflu (mesmo recorte). Não monitora em
 # duplicidade; reative aqui só se o perfil voltar a ter repositório próprio.
 
