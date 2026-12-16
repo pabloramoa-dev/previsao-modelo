@@ -6,6 +6,7 @@ import os
 import shutil
 import threading
 import time
+from datetime import datetime, timezone
 
 import requests
 
@@ -21,6 +22,7 @@ INTERVALOS = {
     "tokens": int(os.getenv("INTERVALO_TOKENS", str(6 * 3600))),
     "limpeza": 24 * 3600,
     "novos_alertas": 300,
+    "comentarios_sp": 180,
 }
 
 
@@ -95,6 +97,7 @@ class Monitor:
             if not conta.ativo:
                 continue
             if not conta.credenciais_completas:
+                log.warning("Meta %s: credenciais incompletas", h)
                 self.at._marcar_token(h, False, "credenciais incompletas")
                 continue
             try:
@@ -104,9 +107,11 @@ class Monitor:
                 ok = conta.username_confirmado in {h, ""}
                 self.at._marcar_token(h, ok, None if ok else f"token de outra conta: {eu.get('username')}",
                                       eu.get("username"), conta.instagram_id)
+                log.info("Meta %s: identidade validada=%s api=%s", h, ok, conta.api)
                 if not ok:
                     conta.ativo = False  # nunca responder em nome da conta errada
             except ErroMeta as e:
+                log.warning("Meta %s: identidade falhou HTTP=%s codigo=%s", h, e.http, e.codigo)
                 self.at._marcar_token(h, False, f"HTTP {e.http} codigo {e.codigo}: {e.mensagem[:250]}")
                 self.banco.falha("token", h, e.codigo or e.http, e.mensagem)
 
@@ -122,8 +127,10 @@ class Monitor:
             try:
                 self.at.cliente(h).assinar_webhooks()
                 self.estado.setdefault("assinaturas", {})[h] = "ok"
+                log.info("Meta %s: assinatura webhook solicitada com sucesso", h)
             except ErroMeta as e:
                 self.estado.setdefault("assinaturas", {})[h] = f"HTTP {e.http} codigo {e.codigo} {e.mensagem[:80]}"
+                log.warning("Meta %s: assinatura falhou HTTP=%s codigo=%s", h, e.http, e.codigo)
                 self.banco.falha("assinatura", h, e.codigo or e.http, e.mensagem)
 
     def _github(self):
@@ -161,6 +168,102 @@ class Monitor:
                     with self.banco.transacao() as c:
                         c.execute("INSERT OR IGNORE INTO execucoes VALUES (?,?,?)",
                                   (f"alerta:{h}:{a['chave']}", "detectado", time.time()))
+
+    def _comentarios_sp(self):
+        """Recuperação restrita a pedidos de previsão de SP, sem repetir respostas."""
+        h = "otemposp"
+        conta = self.contas.get(h)
+        if not conta or not conta.ativo or not conta.credenciais_completas:
+            log.warning("Recuperacao %s: perfil inativo ou credenciais incompletas", h)
+            return
+        # Nunca consultar/publicar com credenciais de outra conta.
+        if conta.username_confirmado != h or not conta.instagram_id:
+            log.warning("Recuperacao %s: aguardando identidade confirmada", h)
+            return
+        with self.banco.conexao() as c:
+            saude = c.execute("SELECT token_ok FROM perfis_saude WHERE perfil=?", (h,)).fetchone()
+        if not saude or not saude["token_ok"]:
+            log.warning("Recuperacao %s: token nao validado", h)
+            return
+        cli = self.at.cliente(h)
+        vistos = novos = 0
+        limite = datetime.now(timezone.utc).timestamp() - 24 * 3600
+
+        def paginas(caminho, campos, max_paginas):
+            params = {"fields": campos, "limit": 50}
+            for _ in range(max_paginas):
+                j = cli._req("GET", caminho, params=dict(params))
+                for item in j.get("data", []):
+                    yield item
+                paging = j.get("paging") or {}
+                if not paging.get("next"):
+                    return
+                cursor = (paging.get("cursors") or {}).get("after")
+                if not cursor or cursor == params.get("after"):
+                    break
+                params["after"] = cursor
+            # Resultado incompleto: não presumir ausência de resposta.
+            raise ErroMeta(409, mensagem="paginacao incompleta")
+
+        try:
+            # Limites intencionais: cinco publicações recentes, duas páginas de comentários.
+            midias = cli._req("GET", f"{conta.instagram_id}/media",
+                              params={"fields": "id", "limit": 5}).get("data", [])
+            for midia in midias:
+                mid = str(midia.get("id") or "")
+                if not mid.isdecimal():
+                    continue
+                try:
+                    for item in paginas(f"{mid}/comments", "id,text,timestamp,username,from", 2):
+                        cid = str(item.get("id") or "")
+                        texto = str(item.get("text") or "")[:500]
+                        autor = item.get("from") or {}
+                        usuario = str(item.get("username") or autor.get("username") or "").casefold()
+                        pessoa = str(autor.get("id") or "")
+                        if not cid.isdecimal() or not usuario or usuario == h or pessoa == conta.instagram_id:
+                            continue
+                        try:
+                            ts = datetime.fromisoformat(str(item.get("timestamp") or "").replace("Z", "+00:00"))
+                            if ts.tzinfo is None or ts.timestamp() < limite:
+                                continue
+                        except ValueError:
+                            continue
+                        # Não recuperar elogios, propaganda ou comentários sem município.
+                        res = self.at.cat.resolver(texto, h, conta.uf, conta.regiao_ibge)
+                        if res.situacao != "ok" or res.local.municipio.uf != conta.uf:
+                            continue
+                        vistos += 1
+                        with self.banco.conexao() as c:
+                            existente = c.execute(
+                                "SELECT 1 FROM eventos WHERE perfil=? AND tipo='comentario' AND id=?",
+                                (h, cid)).fetchone()
+                        if existente:
+                            continue
+                        try:
+                            respondeu = any(
+                                str(x.get("username") or (x.get("from") or {}).get("username") or "").casefold() == h
+                                or str((x.get("from") or {}).get("id") or "") == conta.instagram_id
+                                for x in paginas(f"{cid}/replies", "id,username,from", 2))
+                        except ErroMeta as e:
+                            log.warning("Recuperacao %s: nao foi possivel conferir replies HTTP=%s codigo=%s", h, e.http, e.codigo)
+                            continue
+                        if respondeu:
+                            continue
+                        if self.banco.registrar_evento(h, "comentario", cid, pessoa or None, texto, mid):
+                            novos += 1
+                            self.banco.somar(h, "comentarios_recuperados")
+                            self.at.acordar.set()
+                            if novos >= 10:
+                                break
+                    if novos >= 10:
+                        break
+                except ErroMeta as e:
+                    log.warning("Recuperacao %s: consulta comentarios HTTP=%s codigo=%s", h, e.http, e.codigo)
+                    self.banco.falha("recuperacao_comentarios", h, e.codigo or e.http, "consulta comentarios")
+            log.info("Recuperacao %s: pedidos encontrados=%s enfileirados=%s", h, vistos, novos)
+        except ErroMeta as e:
+            log.warning("Recuperacao %s: consulta midias HTTP=%s codigo=%s", h, e.http, e.codigo)
+            self.banco.falha("recuperacao_comentarios", h, e.codigo or e.http, "consulta midias")
 
     def _limpeza(self):
         self.banco.limpar()
