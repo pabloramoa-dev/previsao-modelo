@@ -269,7 +269,7 @@ class Catalogo:
             return Resultado("nenhum")
         # Mais de um município diferente citado: pergunta qual
         grupos = []
-        for _, _, lista in sorted(candidatos):
+        for _, _, lista in sorted(candidatos, key=lambda c: (c[0], c[1])):
             if lista not in grupos:
                 grupos.append(lista)
         if len(grupos) > 1:
@@ -291,7 +291,7 @@ class Catalogo:
         # área do perfil (ex.: "Santa Cruz" em PE) -> pergunta antes de responder.
         amb = self.ambiguos.get(perfil or "", {})
         if amb:
-            ini, fim, _ = sorted(candidatos)[0]
+            ini, fim, _ = sorted(candidatos, key=lambda c: (c[0], c[1]))[0]
             chave = " ".join(tokens[ini:fim])
             if chave in amb and not uf_citada:
                 nomes = [self.por_ibge[i].nome for i in amb[chave] if i in self.por_ibge]
