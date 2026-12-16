@@ -45,6 +45,8 @@ def carregar_contas() -> dict[str, Conta]:
     extra = json.loads(os.getenv("INSTAGRAM_CONTAS") or "{}")
     ativos_env = {h.strip().lstrip("@").casefold() for h in (os.getenv("PERFIS_ATIVOS") or "").split(",")
                   if h.strip()}
+    ativos_adicionais = {h.strip().lstrip("@").casefold() for h in (os.getenv("PERFIS_ATIVOS_ADICIONAIS") or "").split(",")
+                         if h.strip()}
     contas = {}
     for handle, p in dados.items():
         if handle.startswith("_"):
@@ -54,7 +56,7 @@ def carregar_contas() -> dict[str, Conta]:
             handle=handle, nome=p["nome"], api=p.get("api", "instagram"), uf=p["uf"],
             regiao_ibge=set(p.get("regiao_ibge", [])), assinatura=p["assinatura"],
             trava_seguidor=bool(p.get("trava_seguidor")),
-            ativo=(handle in ativos_env) if ativos_env else bool(p.get("ativo")),
+            ativo=((handle in ativos_env) if ativos_env else bool(p.get("ativo"))) or handle in ativos_adicionais,
             bairros=p.get("bairros"),
             access_token=e.get("access_token") or _env(handle, "TOKEN"),
             app_secret=e.get("app_secret") or _env(handle, "APP_SECRET"),
