@@ -193,8 +193,8 @@ jobs:
               page = api('GET', uid + '/media', params)
               for m in page.get('data', []):
                   if m.get('media_type') == 'CAROUSEL_ALBUM' and m.get('caption','').strip() == caption:
-                      finish(m['id'])
-                      raise SystemExit(0)
+                      print('Possible duplicate Meta ID: ' + m['id'])
+                      raise SystemExit('Matching caption without verified campaign state; reconcile images manually before publishing')
               if not page.get('paging',{}).get('next'):
                   break
               after = page.get('paging',{}).get('cursors',{}).get('after')
