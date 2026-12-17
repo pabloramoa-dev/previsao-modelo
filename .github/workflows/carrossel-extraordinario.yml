@@ -1,0 +1,231 @@
+name: Carrossel extraordinário (reutilizável)
+on:
+  workflow_call:
+    inputs:
+      campaign:
+        type: string
+        required: true
+      account:
+        type: string
+        required: true
+      images_json:
+        type: string
+        required: true
+      caption:
+        type: string
+        required: true
+      inmet_source:
+        type: string
+        required: true
+      checked_at:
+        type: string
+        required: true
+      valid_until:
+        type: string
+        required: true
+      graph_version:
+        type: string
+        default: v26.0
+      dry_run:
+        type: boolean
+        default: true
+    secrets:
+      IG_USER_ID:
+        required: true
+      IG_ACCESS_TOKEN:
+        required: true
+    outputs:
+      media_id:
+        value: ${{ jobs.publish.outputs.media_id }}
+permissions:
+  contents: write
+concurrency:
+  group: extraordinary-carousel-${{ inputs.account }}-${{ inputs.campaign }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      media_id: ${{ steps.publish.outputs.media_id }}
+    steps:
+      - name: Install validation dependencies
+        run: python -m pip install --disable-pip-version-check requests Pillow
+      - name: Validate and publish approved carousel
+        id: publish
+        env:
+          CAMPAIGN: ${{ inputs.campaign }}
+          ACCOUNT: ${{ inputs.account }}
+          IMAGES: ${{ inputs.images_json }}
+          CAPTION: ${{ inputs.caption }}
+          INMET_SOURCE: ${{ inputs.inmet_source }}
+          CHECKED_AT: ${{ inputs.checked_at }}
+          VALID_UNTIL: ${{ inputs.valid_until }}
+          GRAPH_VERSION: ${{ inputs.graph_version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          STATE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          python - <<'PY'
+          import base64, datetime as dt, hashlib, io, json, os, re, time
+          from urllib.parse import urlparse
+          import requests
+          from PIL import Image
+
+          e = os.environ
+          now = dt.datetime.now(dt.timezone.utc)
+          def parse(s):
+              value = dt.datetime.fromisoformat(s.replace('Z', '+00:00'))
+              if value.tzinfo is None:
+                  raise ValueError('Use ISO 8601 with time zone')
+              return value
+          checked, expires = parse(e['CHECKED_AT']), parse(e['VALID_UNTIL'])
+          if not checked <= now < expires or now - checked > dt.timedelta(hours=12):
+              raise SystemExit('INMET review expired or missing')
+          source = urlparse(e['INMET_SOURCE'])
+          if source.scheme != 'https' or source.hostname not in ('portal.inmet.gov.br', 'avisos.inmet.gov.br'):
+              raise SystemExit('Official INMET source required')
+          if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,79}', e['CAMPAIGN']):
+              raise SystemExit('Invalid campaign key')
+          if not re.fullmatch(r'[a-z0-9_.]{1,30}', e['ACCOUNT']):
+              raise SystemExit('Invalid account')
+          if not re.fullmatch(r'v\d+\.\d+', e['GRAPH_VERSION']):
+              raise SystemExit('Invalid Graph version')
+          caption = e['CAPTION'].strip()
+          if not caption or len(caption) > 2200 or '#' in caption:
+              raise SystemExit('Caption must be SEO text without hashtags, max 2200 characters')
+          images = json.loads(e['IMAGES'])
+          if not isinstance(images, list) or len(images) != 8:
+              raise SystemExit('Exactly eight ordered approved images required')
+          urls = []
+          for item in images:
+              url, sha = item['url'], item['sha256']
+              p = urlparse(url)
+              if p.scheme != 'https' or not p.hostname or p.username or p.password:
+                  raise SystemExit('Use public HTTPS image URLs')
+              if not re.fullmatch(r'[0-9a-f]{64}', sha):
+                  raise SystemExit('Approved image SHA256 required')
+              with requests.get(url, timeout=45, stream=True) as r:
+                  r.raise_for_status()
+                  data = bytearray()
+                  for chunk in r.iter_content(65536):
+                      data.extend(chunk)
+                      if len(data) > 8 * 1024 * 1024:
+                          raise SystemExit('Image exceeds 8 MB')
+              if hashlib.sha256(data).hexdigest() != sha:
+                  raise SystemExit('Image checksum differs from approved asset')
+              with Image.open(io.BytesIO(data)) as im:
+                  if im.format != 'JPEG' or im.size != (1080, 1350):
+                      raise SystemExit('Expected JPEG 1080x1350')
+                  im.verify()
+              urls.append(url)
+          if len(set(urls)) != 8:
+              raise SystemExit('Duplicate slide URL')
+          if e['DRY_RUN'].lower() == 'true':
+              print('DRY RUN: eight assets, caption and INMET review validated; no publish')
+              raise SystemExit(0)
+          token, uid = e['IG_ACCESS_TOKEN'], e['IG_USER_ID']
+          if not token or not uid or not e['GH_TOKEN'] or not e['STATE_BRANCH']:
+              raise SystemExit('Missing credentials or state branch')
+          graph = 'https://graph.instagram.com/' + e['GRAPH_VERSION'] + '/'
+          def api(method, endpoint, params=None):
+              args = dict(params or {})
+              args['access_token'] = token
+              try:
+                  r = requests.request(method, graph + endpoint,
+                      params=args if method == 'GET' else None,
+                      data=args if method == 'POST' else None, timeout=45)
+                  data = r.json()
+              except Exception:
+                  raise SystemExit('Graph request uncertain; reconcile before retry')
+              if not r.ok or 'error' in data:
+                  err = data.get('error', {})
+                  raise SystemExit(f"Graph failure HTTP {r.status_code}, code {err.get('code')}, subcode {err.get('error_subcode')}")
+              return data
+          identity = api('GET', uid, {'fields':'id,username'})
+          if identity.get('username','').lower() != e['ACCOUNT']:
+              raise SystemExit('IG account mismatch')
+          state_url = 'https://api.github.com/repos/' + e['GITHUB_REPOSITORY'] + '/contents/extraordinary-carousel-state/' + e['ACCOUNT'] + '/' + e['CAMPAIGN'] + '.json'
+          headers = {'Authorization':'Bearer ' + e['GH_TOKEN'], 'Accept':'application/vnd.github+json'}
+          branch = e['STATE_BRANCH']
+          def state_get():
+              r = requests.get(state_url, headers=headers, params={'ref':branch}, timeout=30)
+              if r.status_code == 404:
+                  return None, None
+              r.raise_for_status()
+              obj = r.json()
+              return json.loads(base64.b64decode(obj['content'])), obj['sha']
+          def state_put(value, sha=None):
+              body = {'message':'Record extraordinary carousel state [skip ci]',
+                      'branch':branch,'content':base64.b64encode(json.dumps(value).encode()).decode()}
+              if sha:
+                  body['sha'] = sha
+              r = requests.put(state_url, headers=headers, json=body, timeout=30)
+              if r.status_code not in (200, 201):
+                  raise SystemExit('Could not persist publication state; no automatic retry')
+          def finish(mid):
+              media = api('GET', mid, {'fields':'id,media_type,caption,permalink'})
+              if media.get('media_type') != 'CAROUSEL_ALBUM' or media.get('caption','').strip() != caption:
+                  raise SystemExit('Media verification mismatch')
+              print('META_MEDIA_ID=' + media['id'])
+              print('PERMALINK=' + media.get('permalink',''))
+              with open(e['GITHUB_OUTPUT'], 'a') as f:
+                  f.write('media_id=' + media['id'] + '\n')
+              with open(e['GITHUB_STEP_SUMMARY'], 'a') as f:
+                  f.write('Meta confirmed: ' + media['id'] + ' ' + media.get('permalink','') + '\n')
+          state, sha = state_get()
+          fingerprint = hashlib.sha256(json.dumps([images, caption],sort_keys=True).encode()).hexdigest()
+          if state:
+              if state.get('fingerprint') != fingerprint:
+                  raise SystemExit('Campaign key reused for different content')
+              if state.get('media_id'):
+                  finish(state['media_id'])
+                  raise SystemExit(0)
+              raise SystemExit('Previous attempt pending; reconcile container and Meta feed before manual recovery')
+          # Scan recent media before locking; exact caption avoids duplicate cross-run posts.
+          params = {'fields':'id,caption,media_type,timestamp', 'limit':100}
+          after = None
+          for _ in range(10):
+              if after:
+                  params['after'] = after
+              page = api('GET', uid + '/media', params)
+              for m in page.get('data', []):
+                  if m.get('media_type') == 'CAROUSEL_ALBUM' and m.get('caption','').strip() == caption:
+                      finish(m['id'])
+                      raise SystemExit(0)
+              if not page.get('paging',{}).get('next'):
+                  break
+              after = page.get('paging',{}).get('cursors',{}).get('after')
+              if not after:
+                  raise SystemExit('Cannot complete duplicate check')
+          else:
+              raise SystemExit('Duplicate scan limit reached; review manually')
+          state = {'fingerprint':fingerprint, 'status':'pending', 'run_id':e['GITHUB_RUN_ID']}
+          state_put(state)
+          def wait_ready(container):
+              for _ in range(60):
+                  status = api('GET', container, {'fields':'status_code'}).get('status_code')
+                  if status == 'FINISHED':
+                      return
+                  if status in ('ERROR','EXPIRED','PUBLISHED'):
+                      raise SystemExit('Unexpected container status: ' + status)
+                  time.sleep(5)
+              raise SystemExit('Container timeout; reconcile before retry')
+          children = []
+          for url in urls:
+              child = api('POST', uid + '/media', {'image_url':url,'is_carousel_item':'true'})['id']
+              wait_ready(child)
+              children.append(child)
+          parent = api('POST', uid + '/media', {'media_type':'CAROUSEL','children':','.join(children),'caption':caption})['id']
+          wait_ready(parent)
+          _, sha = state_get()
+          state['container_id'] = parent
+          state_put(state, sha)
+          mid = api('POST', uid + '/media_publish', {'creation_id':parent})['id']
+          _, sha = state_get()
+          state.update(status='published', media_id=mid)
+          state_put(state, sha)
+          finish(mid)
+          PY
