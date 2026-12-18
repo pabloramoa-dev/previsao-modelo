@@ -14,8 +14,7 @@ Uso:
     # ou, dentro de um template f-string:
     f'<script src="assets/vendor/gsap.min.js"></script>{rig_anatomico.script()}'
 
-Padrão da rede (17/12/2026). Mesma cópia em todos os repositórios de previsão;
-o previsao-modelo é a fonte.
+Padrão da rede (17/12/2026). Mesma cópia em todos os repositórios de previsão.
 """
 from pathlib import Path
 

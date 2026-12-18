@@ -118,10 +118,12 @@
   }
 
   function amostrar(el, svg) {
-    // pontos no espaço do <svg>: [x, y, raio, dedo?]
+    // pontos no espaço do <svg>: [x, y, raio, dedo?, elemento]
     var pts = [];
     var dedo = null;
+    var formas = [];
     el.querySelectorAll("line,path,polyline,circle,ellipse").forEach(function (s) {
+      formas.push(s);
       if (!semTransformAncestral(s, svg)) return;
       var noDedo = null;
       for (var n = s.parentNode; n && n !== el.parentNode; n = n.parentNode) {
@@ -144,7 +146,35 @@
         pts.push([p.x, p.y, r, noDedo, s]);
       }
     });
-    return {pts: pts, dedo: dedo};
+    return {pts: pts, dedo: dedo, formas: formas};
+  }
+
+  // Pontos do braço como estão AGORA no DOM (vale também para rigs que
+  // animam o desenho do braço por coordenadas).
+  function pontosAtuais(geo) {
+    var pts = [];
+    geo.formas.forEach(function (s) {
+      if (!semTransformAncestral(s, geo.svg)) return;
+      var tag = s.tagName.toLowerCase();
+      var vis = 1;
+      for (var n = s; n && n !== geo.svg; n = n.parentNode) {
+        var o = n.getAttribute && parseFloat(getComputedStyle(n).opacity);
+        if (isFinite(o)) vis *= o;
+      }
+      if (vis < 0.05) return;
+      if (tag === "circle" || tag === "ellipse") {
+        var f = forma(s);
+        pts.push([f.cx, f.cy, Math.min(f.rx, f.ry), null, s]);
+        return;
+      }
+      var r = num(s, "stroke-width", 0) / 2;
+      if (r <= 0 || typeof s.getTotalLength !== "function") return;
+      var L = 0;
+      try { L = s.getTotalLength(); } catch (e) { return; }
+      var n2 = Math.max(2, Math.ceil(L / 12));
+      for (var i = 0; i <= n2; i++) { var p = s.getPointAtLength(L * i / n2); pts.push([p.x, p.y, r, null, s]); }
+    });
+    return pts;
   }
 
   function geometria(svg) {
@@ -210,7 +240,7 @@
     if (!/(E|D|esq|dir)$/i.test(braco.id)) lado = origem[0] < cx ? "esquerdo" : "direito";
     var dedoEl = am.dedo;
     var geo = {
-      svg: svg, braco: braco, origem: origem, origemLocal: origem, pts: am.pts, dedo: dedoEl,
+      svg: svg, braco: braco, origem: origem, origemLocal: origem, pts: am.pts, dedo: dedoEl, formas: am.formas,
       zonas: g.cabeca.concat(troncoAtras(braco, svg)),
       limites: lado === "esquerdo" ? LIMITES.ombroEsquerdo : LIMITES.ombroDireito,
       lado: lado
@@ -370,8 +400,9 @@
       return Object.assign({}, z, {cx: c[0], cy: c[1]});
     });
     var mb = M(geo.braco), o = mb ? ap(mb, geo.origemLocal[0], geo.origemLocal[1]) : geo.origem;
-    for (var i = 0; i < geo.pts.length; i++) {
-      var p = geo.pts[i], m = p[4] ? M(p[4]) : null;
+    var atuais = pontosAtuais(geo);
+    for (var i = 0; i < atuais.length; i++) {
+      var p = atuais[i], m = p[4] ? M(p[4]) : null;
       if (!m) continue;
       var w = ap(m, p[0], p[1]);
       var dx = w[0] - o[0], dy = w[1] - o[1];
@@ -419,6 +450,13 @@
     }
     tl.seek(0, false);
     res.correcoes = ocorrencias.length;
+    var resumo = {};
+    ocorrencias.forEach(function (o) {
+      var k = o.id + " pedido " + o.pedido;
+      if (!resumo[k]) resumo[k] = {id: o.id, pedido: o.pedido, aplicadoMin: o.aplicado, aplicadoMax: o.aplicado, vezes: 0};
+      var r = resumo[k]; r.vezes++; r.aplicadoMin = Math.min(r.aplicadoMin, o.aplicado); r.aplicadoMax = Math.max(r.aplicadoMax, o.aplicado);
+    });
+    res.ajustes = Object.keys(resumo).slice(0, 40).map(function (k) { return resumo[k]; });
     return res;
   }
 
