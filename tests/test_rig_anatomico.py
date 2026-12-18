@@ -147,3 +147,16 @@ def test_protecao_segura_o_defeito_mesmo_se_voltar(tmp_path):
         pytest.skip('este rig não tem o gesto de dado do braço dobrado')
     r = _auditar(tmp_path, h2)
     assert not r['erros'], r['erros'][:5]
+
+
+def test_comunicado_em_dupla_continua_encaixando_no_compor():
+    """O comunicado em dupla injeta código no HTML do compor por trechos
+    fixos; a correção dos braços não pode quebrar esses pontos de encaixe."""
+    dupla = HF / 'comunicado_dupla.py'
+    if not dupla.exists():
+        pytest.skip('sem comunicado em dupla')
+    h = _html(_pacote(PERSONAGENS[0]))
+    src = dupla.read_text(encoding='utf-8')
+    for literal in re.findall(r"\(\s*'((?:[^'\\]|\\.)*)',\s*\n", src[src.find('trocas = ['):src.find('for antes, depois in trocas')]):
+        antes = literal.encode('utf-8').decode('unicode_escape').encode('latin-1').decode('utf-8')
+        assert antes in h, f'ponto de encaixe do comunicado em dupla sumiu: {antes[:50]!r}'

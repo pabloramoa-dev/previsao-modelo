@@ -438,7 +438,10 @@
         if (p > r.pior) { r.pior = +p.toFixed(2); r.quadroPior = +t.toFixed(3); }
         r.minRot = Math.min(r.minRot, +aB.toFixed(1));
         r.maxRot = Math.max(r.maxRot, +aB.toFixed(1));
-        if (anterior[b.id] !== undefined) r.maxVelGrausQuadro = Math.max(r.maxVelGrausQuadro, +Math.abs(aB - anterior[b.id]).toFixed(2));
+        if (anterior[b.id] !== undefined) {
+          var vel = +Math.abs(aB - anterior[b.id]).toFixed(2);
+          if (vel > r.maxVelGrausQuadro) { r.maxVelGrausQuadro = vel; r.quadroVelMax = +t.toFixed(3); }
+        }
         anterior[b.id] = aB;
         if (p > geo.pen0 + LIMITES.toleranciaAuditoria) res.erros.push({t: +t.toFixed(3), braco: b.id, penetracao: +p.toFixed(2), repouso: +geo.pen0.toFixed(2)});
         if (aB < geo.limites[0] - 0.01 || aB > geo.limites[1] + 0.01) res.erros.push({t: +t.toFixed(3), braco: b.id, problema: "fora_do_limite_articular", rot: aB});

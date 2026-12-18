@@ -908,7 +908,7 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
     var dado = (c.tipo === "numero" || c.tipo === "alerta");
     tl.to("#ap-pupilas", {{ x: dado ? 8 : 0, y: dado ? -7 : 0, duration: 0.2 }}, c.ini + 0.1);
     if (dado) {{
-      // Braço direito aponta pro telão durante a cena de dado. O braço já é
+      // braço direito aponta pro telão durante a cena de dado. O braço já é
       // dobrado (antebraço erguido): basta abrir o ombro para fora (+12°) e
       // inclinar o dedo para o telão. O antigo -128° era do braço reto e,
       // no braço dobrado, jogava a mão para trás do pescoço (17/12/2026).
