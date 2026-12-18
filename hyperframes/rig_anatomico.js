@@ -109,7 +109,7 @@
 
   // Grupos que só o GSAP transforma (giro/balanço): as coordenadas locais
   // continuam valendo. Qualquer outro "transform" (boca, ícones) fica fora.
-  var RE_GRUPO_ANIMADO = /(cabeca|cabe\u00e7a|head|corpo|braco|bra\u00e7o|dedo|mov)$/i;
+  var RE_GRUPO_ANIMADO = /(cabeca|cabe\u00e7a|head|corpo|braco|bra\u00e7o|dedo|mov)/i;
   function semTransformAncestral(el, svg) {
     for (var n = el.parentNode; n && n !== svg; n = n.parentNode) {
       if (n.getAttribute && n.getAttribute("transform") && !RE_GRUPO_ANIMADO.test(n.id || "")) return false;
@@ -466,6 +466,7 @@
   root.RigAnatomico = {
     versao: VERSAO, limites: LIMITES, auditar: auditar,
     penetracao: function (braco, aB, aD) { var g = dadosDoBraco(braco); return g ? penetracao(g, aB || 0, aD || 0) : 0; },
+    penetracaoReal: function (braco) { var g = dadosDoBraco(braco); return g ? penetracaoReal(g) : 0; },
     correcoes: function () { return ocorrencias.slice(); }
   };
 })(typeof window !== "undefined" ? window : this);

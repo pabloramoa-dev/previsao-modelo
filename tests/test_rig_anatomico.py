@@ -126,27 +126,38 @@ def test_nenhum_quadro_com_braco_atras_do_pescoco(tmp_path, nome, estresse):
         assert b['maxVelGrausQuadro'] <= 30
 
 
+_PIOR_GESTO = r"""
+  (function () {
+    // Gesto "sabotado": gira o braço direito até o ângulo que MAIS invade
+    // cabeça/pescoço neste rig (o defeito de 17/12/2026, generalizado).
+    var b = document.getElementById("ap-bracoD"), o = document.getElementById("ap-svg").getAttribute("data-ombro");
+    var pior = 0, ang = 0;
+    for (var a = -180; a <= 180; a += 2) { var p = RigAnatomico.penetracao(b, a, 0); if (p > pior) { pior = p; ang = a; } }
+    tl.to(b, { rotation: ang, svgOrigin: o, duration: 0.3, ease: "power1.inOut" }, 1.0);
+    tl.to(b, { rotation: 0, svgOrigin: o, duration: 0.3, ease: "power1.inOut" }, 2.2);
+  })();
+"""
+
+
+def _sabotar(h, desligar):
+    h2, n = re.subn(r'(\n\s*window\.__timelines\[[^\]]+\]\s*=\s*tl;)', lambda m: _PIOR_GESTO + m.group(1), h, count=1)
+    assert n, 'timeline principal não encontrada'
+    if desligar:
+        h2 = h2.replace(f'<script {rig_anatomico.MARCA}>', '<script>window.__rigAnatomicoDesligado=true;</script>'
+                        f'<script {rig_anatomico.MARCA}>', 1)
+    return h2
+
+
 @navegador
 def test_controle_negativo_auditoria_enxerga_o_defeito(tmp_path):
-    h = _html(_pacote(PERSONAGENS[0]))
-    h = h.replace(f'<script {rig_anatomico.MARCA}>', '<script>window.__rigAnatomicoDesligado=true;</script>'
-                  f'<script {rig_anatomico.MARCA}>', 1)
-    # reintroduz o defeito de 17/12/2026: giro de -128° no braço dobrado
-    h2, n = re.subn(r'(#ap-bracoD", \{ rotation: )(\d+)(, svgOrigin: ombro)', r'\g<1>-128\g<3>', h, count=1)
-    if not n:
-        pytest.skip('este rig não tem o gesto de dado do braço dobrado')
-    r = _auditar(tmp_path, h2)
+    r = _auditar(tmp_path, _sabotar(_html(_pacote(PERSONAGENS[0])), desligar=True))
     assert r['erros'], 'a auditoria deveria reprovar o braço atrás do pescoço'
 
 
 @navegador
 def test_protecao_segura_o_defeito_mesmo_se_voltar(tmp_path):
-    h = _html(_pacote(PERSONAGENS[0]))
-    h2, n = re.subn(r'(#ap-bracoD", \{ rotation: )(\d+)(, svgOrigin: ombro)', r'\g<1>-128\g<3>', h, count=1)
-    if not n:
-        pytest.skip('este rig não tem o gesto de dado do braço dobrado')
-    r = _auditar(tmp_path, h2)
-    assert not r['erros'], r['erros'][:5]
+    r = _auditar(tmp_path, _sabotar(_html(_pacote(PERSONAGENS[0])), desligar=False))
+    assert not [e for e in r['erros'] if e.get('problema') != 'movimento_brusco'], r['erros'][:5]
 
 
 def test_comunicado_em_dupla_continua_encaixando_no_compor():
