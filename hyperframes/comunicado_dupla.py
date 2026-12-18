@@ -472,8 +472,11 @@ JS_DUPLA = r'''
       tl.to("#bp-pupilas", { x: -12, y: 2, duration: 0.18 }, b.ini + 0.25);
       if (c.tipo === "cartaz") {
         tl.to("#ap-pupilas", { x: 8, y: -7, duration: 0.2 }, b.ini + 0.1);
-        tl.to("#ap-bracoD", { rotation: -128, svgOrigin: svgA.getAttribute("data-ombro"), duration: 0.3, ease: "back.out(1.6)" }, b.ini + 0.15);
-        tl.to("#ap-bracoD", { rotation: 0, svgOrigin: svgA.getAttribute("data-ombro"), duration: 0.3, ease: "power2.inOut" }, Math.max(b.ini + 0.6, b.fim - 0.15));
+        // braço dobrado: abre o ombro e inclina o dedo (o -128° antigo era do braço reto)
+        tl.to("#ap-bracoD", { rotation: 12, svgOrigin: svgA.getAttribute("data-ombro"), duration: 0.35, ease: "power2.out" }, b.ini + 0.15);
+        tl.to("#ap-dedo", { rotation: 28, svgOrigin: "480 270", duration: 0.35, ease: "power2.out" }, b.ini + 0.15);
+        tl.to("#ap-bracoD", { rotation: 0, svgOrigin: svgA.getAttribute("data-ombro"), duration: 0.35, ease: "power2.inOut" }, Math.max(b.ini + 0.6, b.fim - 0.2));
+        tl.to("#ap-dedo", { rotation: 0, svgOrigin: "480 270", duration: 0.35, ease: "power2.inOut" }, Math.max(b.ini + 0.6, b.fim - 0.2));
       }
     }
   });

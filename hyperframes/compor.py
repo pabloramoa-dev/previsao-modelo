@@ -29,6 +29,7 @@ for _p in (str(_RAIZ), str(Path(__file__).resolve().parent)):
 
 from src.previsao import estado  # noqa: E402
 import cenarios  # noqa: E402
+import rig_anatomico  # noqa: E402  (proteção dos braços: padrão da rede)
 
 W, H = 1080, 1920
 INK = "#122E43"       # azul-marinho do elenco
@@ -599,7 +600,7 @@ def compor(p):
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
 <title>{esc(ap["nome"].title())} — {esc(estado.marca_falada())} — HyperFrames</title>
-<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/gsap.min.js"></script>{rig_anatomico.script()}
 <style>
 @font-face {{ font-family: "BarlowC"; src: url("assets/fonts/BarlowCondensed-ExtraBold.woff2") format("woff2"); font-weight: 800; }}
 @font-face {{ font-family: "BarlowCB"; src: url("assets/fonts/BarlowCondensed-Bold.woff2") format("woff2"); font-weight: 700; }}
@@ -891,7 +892,9 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
     if (d) {{
       // O braço E está livre; o braço D continua apontando para o telão.
       var graus = {{ repouso:0, explicar:-7, apontar:-12, enfatizar:-10, alertar:-16, acolher:-5, perguntar:-10 }};
-      var angulo = (graus[d.gesto] || 0) * d.energia;
+      // Sempre para FORA do corpo (positivo no braço esquerdo da tela): o
+      // sinal negativo antigo levava a mão para trás do tronco.
+      var angulo = Math.abs(graus[d.gesto] || 0) * d.energia;
       var trecho = Math.min(.58, Math.max(.2, (b.fim-b.ini)*.28));
       tl.fromTo("#ap-bracoE", {{rotation:0, svgOrigin:ombroE}},
         {{rotation:angulo, duration:trecho, yoyo:true, repeat:1, ease:"sine.inOut", immediateRender:false}}, b.ini+.04);
@@ -905,9 +908,14 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
     var dado = (c.tipo === "numero" || c.tipo === "alerta");
     tl.to("#ap-pupilas", {{ x: dado ? 8 : 0, y: dado ? -7 : 0, duration: 0.2 }}, c.ini + 0.1);
     if (dado) {{
-      // braço direito sobe e aponta pro telão durante a cena de dado
-      tl.to("#ap-bracoD", {{ rotation: -128, svgOrigin: ombro, duration: 0.3, ease: "back.out(1.6)" }}, c.ini + 0.15);
-      tl.to("#ap-bracoD", {{ rotation: 0, svgOrigin: ombro, duration: 0.3, ease: "power2.inOut" }}, Math.max(c.ini + 0.6, c.fim - 0.3));
+      // Braço direito aponta pro telão durante a cena de dado. O braço já é
+      // dobrado (antebraço erguido): basta abrir o ombro para fora (+12°) e
+      // inclinar o dedo para o telão. O antigo -128° era do braço reto e,
+      // no braço dobrado, jogava a mão para trás do pescoço (17/12/2026).
+      tl.to("#ap-bracoD", {{ rotation: 12, svgOrigin: ombro, duration: 0.35, ease: "power2.out" }}, c.ini + 0.15);
+      tl.to("#ap-dedo", {{ rotation: 28, svgOrigin: "480 270", duration: 0.35, ease: "power2.out" }}, c.ini + 0.15);
+      tl.to("#ap-bracoD", {{ rotation: 0, svgOrigin: ombro, duration: 0.35, ease: "power2.inOut" }}, Math.max(c.ini + 0.6, c.fim - 0.35));
+      tl.to("#ap-dedo", {{ rotation: 0, svgOrigin: "480 270", duration: 0.35, ease: "power2.inOut" }}, Math.max(c.ini + 0.6, c.fim - 0.35));
     }}
     if (c.tipo === "quadro") {{
       // Gestos do piloto aprovado: o dedo aponta cada cidade do
