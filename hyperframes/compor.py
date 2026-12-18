@@ -859,13 +859,13 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
   tl.fromTo("#hud", {{ y: -140 }}, {{ y: 0, duration: 0.4, ease: "back.out(1.6)" }}, 0);
   var trilho = document.getElementById("tk-trilho");
   // Rodapé: pausa inicial e 30 px/s (1 pixel por quadro a 30 fps).
-  // Animar left em pixels inteiros evita a reamostragem por transform.
+  // Transform x em pixels inteiros (snap) — o lint do HyperFrames proíbe animar left.
   var tickerMaxPxPorSegundo = 30;
   var tickerPausa = Math.min(2, D.dur / 2);
   var tickerTempo = Math.max(0, D.dur - tickerPausa);
   var tickerDistancia = Math.floor(Math.min(trilho.scrollWidth / 2, tickerMaxPxPorSegundo * tickerTempo));
   if (tickerTempo > 0 && tickerDistancia > 0) {{
-    tl.fromTo(trilho, {{ left: 0 }}, {{ left: -tickerDistancia, duration: tickerDistancia / tickerMaxPxPorSegundo, ease: "none", snap: {{ left: 1 }} }}, tickerPausa);
+    tl.fromTo(trilho, {{ x: 0 }}, {{ x: -tickerDistancia, duration: tickerDistancia / tickerMaxPxPorSegundo, ease: "none", snap: {{ x: 1 }} }}, tickerPausa);
   }}
 
   // 9) LOWER THIRD — entra e sai
