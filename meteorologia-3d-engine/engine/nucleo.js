@@ -160,3 +160,40 @@ export function camera(m, planos, t) {
   m.camera.lookAt(...A);
   return pl;
 }
+
+// ----------------------------------------------- céu pela hora do dia
+// hora 0..24, nublado 0..1 (cobertura de nuvens), flash 0..1 (raio).
+const CEU_HORAS = [
+  [0, '#0b1228', '#1f2a52'], [5, '#142042', '#e59a5c'], [6.3, '#3b6fb6', '#f6c792'], [8, '#3a88dc', '#d6ecf7'],
+  [16, '#2f86e0', '#d2ebf7'], [17.6, '#3d6fb5', '#f7c27a'], [18.6, '#2e3a78', '#f08a5d'], [19.6, '#151d44', '#4a3f74'], [21, '#0b1228', '#1f2a52'], [24, '#0b1228', '#1f2a52'],
+];
+export function aplicarCeuHora(m, hora, nublado = 0, flash = 0) {
+  let a = CEU_HORAS[0], b = CEU_HORAS[CEU_HORAS.length - 1];
+  for (let i = 1; i < CEU_HORAS.length; i++) if (hora <= CEU_HORAS[i][0]) { a = CEU_HORAS[i - 1]; b = CEU_HORAS[i]; break; }
+  const k = smooth((hora - a[0]) / Math.max(.01, b[0] - a[0]));
+  const topo = new THREE.Color(a[1]).lerp(new THREE.Color(b[1]), k);
+  const base = new THREE.Color(a[2]).lerp(new THREE.Color(b[2]), k);
+  const ang = (hora - 6) / 12.6 * Math.PI;                 // nasce ~6h, põe ~18h40
+  const elev = Math.sin(ang);
+  const dia = clamp(elev * 3 + .15);                       // 0 noite .. 1 dia
+  const n = clamp(nublado);
+  const cinzaT = new THREE.Color('#5d6876').multiplyScalar(lerp(.25, 1, dia));
+  const cinzaB = new THREE.Color('#9aa3ad').multiplyScalar(lerp(.3, 1, dia));
+  topo.lerp(cinzaT, n * .85); base.lerp(cinzaB, n * .8);
+  m.ceuMat.uniforms.topo.value.copy(topo);
+  m.ceuMat.uniforms.base.value.copy(base);
+  m.ceuMat.uniforms.flash.value = flash * .85;
+  m.scene.fog.color.copy(base);
+  m.scene.fog.near = lerp(90, 35, n); m.scene.fog.far = lerp(320, 170, n);
+  m.sol.position.set(Math.cos(ang) * -70, Math.max(6, elev * 75), 30);
+  const quente = new THREE.Color('#ffb36b').lerp(new THREE.Color('#fff4e0'), clamp(elev * 2));
+  m.sol.color.copy(quente);
+  m.sol.intensity = 3.0 * dia * (1 - .82 * n);
+  m.hemi.color.set('#dff1ff').lerp(new THREE.Color('#5a6a9a'), 1 - dia).lerp(new THREE.Color('#a3adb9'), n * .6 * dia);
+  m.hemi.groundColor.set('#5d6b4a').multiplyScalar(lerp(.35, 1, dia));
+  m.hemi.intensity = lerp(.35, 1.15, dia) + flash * 2.2;
+  m.raio.intensity = flash * 3.5;
+  m.scene.environmentIntensity = lerp(.18, .6, dia);
+  m.renderer.toneMappingExposure = lerp(1.25, 1.05, dia);
+  return { dia, elev };
+}

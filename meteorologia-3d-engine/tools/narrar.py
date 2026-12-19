@@ -17,8 +17,14 @@ import yaml
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "src"))
-from previsao.render.characters import kokoro as kk          # noqa: E402
-from previsao.render.characters.pipeline import PRESETS      # noqa: E402
+try:                                                          # repositório-modelo
+    from previsao.render.characters import kokoro as kk
+    from previsao.render.characters.pipeline import PRESETS
+except ImportError:                                           # repositórios dos estados (ex.: previsao_rj)
+    import importlib, pkgutil
+    pac = next(m.name for m in pkgutil.iter_modules([str(RAIZ / "src")]) if m.name.startswith("previsao"))
+    kk = importlib.import_module(f"{pac}.render.characters.kokoro")
+    PRESETS = importlib.import_module(f"{pac}.render.characters.pipeline").PRESETS
 
 SR = kk.SR
 
@@ -108,7 +114,7 @@ def main():
             t0, t1 = t, t + len(s) / SR
             leg = fala.get("legenda", fala["texto"])
             c["falas"].append({"texto": fala["texto"], "legenda": leg,
-                               "destaque": fala.get("destaque"),
+                               "destaque": fala.get("destaque"), "tipo": fala.get("tipo"), "dados": fala.get("dados"),
                                "t0": round(t0, 3), "t1": round(t1, 3),
                                "palavras": palavras_da_fala(leg, t0, t1)})
             buf.append(s)

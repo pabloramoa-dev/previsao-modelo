@@ -46,7 +46,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     env:
       TEMA: ${{ inputs.tema || 'alagamento' }}
       PERSONAGEM: ${{ inputs.personagem || 'bira' }}
@@ -80,7 +80,7 @@ jobs:
 
       - name: Produzir vídeo (narração, render 3D, mixagem, capa, QA)
         run: |
-          ARGS="--tema $TEMA --personagem $PERSONAGEM --cenario $CENARIO --saida output/edu3d --workers 3"
+          ARGS="--tema $TEMA --personagem $PERSONAGEM --cenario $CENARIO --saida output/edu3d --workers 4"
           if [ -n "$ROTEIRO" ]; then ARGS="$ARGS --roteiro $ROTEIRO"; fi
           python meteorologia-3d-engine/tools/produzir.py $ARGS
 

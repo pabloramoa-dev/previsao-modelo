@@ -3,7 +3,7 @@
 //   M3D.quadro(t) -> dataURL JPEG 1080x1920
 //   M3D.qa()      -> relatório de anticolisão e desempenho
 import * as THREE from 'three';
-import { criarMundo, aplicarClima, camera as cam, W, H } from './nucleo.js';
+import { criarMundo, aplicarClima, aplicarCeuHora, camera as cam, W, H } from './nucleo.js';
 import { criarCidade } from './cidade.js';
 import { criarNuvens, atualizarNuvens, criarChuva, atualizarChuva, criarRaio } from './clima.js';
 import { criarPersonagem, posar } from './bira.js';
@@ -15,10 +15,10 @@ saida.width = W; saida.height = H;
 const ctx = saida.getContext('2d');
 
 window.M3D = {
-  async preparar({ tempos, roteiro, tema, handle = 'previsaorj', uf = 'RJ', fontes = '/hyperframes/assets/fonts' }) {
+  async preparar({ tempos, roteiro, tema, handle = roteiro?.handle || 'previsaorj', uf = 'RJ', fontes = '/hyperframes/assets/fonts' }) {
     await carregarFontes(fontes);
     const mundo = criarMundo(gl);
-    const cidade = criarCidade(mundo.scene);
+    const cidade = criarCidade(mundo.scene, { cenario: roteiro.cenario });
     const nuvens = criarNuvens(mundo.scene);
     const chuva = criarChuva(mundo.scene);
     const raio = criarRaio(mundo.scene);
@@ -28,6 +28,7 @@ window.M3D = {
       mundo, cidade, tempos, roteiro, handle, raio, estado: { urbano: -1, rio: -1.6 },
       camera: (planos, t) => cam(mundo, planos, t),
       clima: (s, f) => aplicarClima(mundo, s, f),
+      ceuHora: (h, n, f) => aplicarCeuHora(mundo, h, n, f),
       nuvens: (t, s) => atualizarNuvens(nuvens, t, s),
       chuva: (t, k, c, chao) => atualizarChuva(chuva, t, k, c, chao, .18, mundo.camera.position),
       posarBira: (t, o) => posar(bira, t, o),

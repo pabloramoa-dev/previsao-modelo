@@ -30,6 +30,7 @@ function arvore(lote, x, z, s, r, y = 0) {
   lote.add(new THREE.IcosahedronGeometry(.62 * s, 0), cor, matriz(x + .35 * s, y + h + 1.15 * s, z - .2 * s, r(), r(), 0));
 }
 
+let JAN = null;   // janelas acesas/apagadas ficam num lote próprio (brilham à noite)
 function predio(lote, x, z, w, d, h, r, y = 0) {
   const cor = COR.predio[Math.floor(r() * COR.predio.length)];
   lote.caixa(w, h, d, x, y + h / 2, z, cor);
@@ -40,15 +41,16 @@ function predio(lote, x, z, w, d, h, r, y = 0) {
     const yy = y + 2 + a * 3;
     if (yy > y + h - .8) break;
     const nW = Math.max(1, Math.floor(w / 2.2)), nD = Math.max(1, Math.floor(d / 2.2));
+    const jl = () => (JAN ? (r() < .45 ? JAN.acesas : JAN.apagadas) : lote);
     for (let i = 0; i < nW; i++) {
       const xx = x - w / 2 + (i + .5) * w / nW;
-      lote.caixa(1.0, 1.25, .1, xx, yy, z + d / 2 + .02, COR.janela);
-      lote.caixa(1.0, 1.25, .1, xx, yy, z - d / 2 - .02, COR.janela);
+      jl().caixa(1.0, 1.25, .1, xx, yy, z + d / 2 + .02, COR.janela);
+      jl().caixa(1.0, 1.25, .1, xx, yy, z - d / 2 - .02, COR.janela);
     }
     for (let i = 0; i < nD; i++) {
       const zz = z - d / 2 + (i + .5) * d / nD;
-      lote.caixa(.1, 1.25, 1.0, x + w / 2 + .02, yy, zz, COR.janela);
-      lote.caixa(.1, 1.25, 1.0, x - w / 2 - .02, yy, zz, COR.janela);
+      jl().caixa(.1, 1.25, 1.0, x + w / 2 + .02, yy, zz, COR.janela);
+      jl().caixa(.1, 1.25, 1.0, x - w / 2 - .02, yy, zz, COR.janela);
     }
   }
   if (r() < .35) lote.caixa(1.4, 1.2, 1.4, x + w * .2, y + h + .9, z - d * .2, '#d8d2c6');
@@ -236,7 +238,16 @@ function drenagem(grupo) {
 }
 
 // --------------------------------------------------------------- cidade
-export function criarCidade(scene) {
+function coqueiro(lote, x, z, r, y = 0) {
+  const h = 4 + r() * 1.5, inc = (r() - .5) * .3;
+  lote.add(new THREE.CylinderGeometry(.1, .16, h, 6), '#8a6a45', matriz(x, y + h / 2, z, 0, 0, inc));
+  const tx = x - Math.sin(inc) * h, ty = y + h;
+  for (let i = 0; i < 6; i++) lote.add(new THREE.BoxGeometry(.35, .06, 2.0), i % 2 ? '#3f8743' : '#5fae52', matriz(tx + Math.sin(i) * .6, ty - .2, z + Math.cos(i) * .6, -.35, i * 1.05, 0));
+}
+
+export function criarCidade(scene, opts = {}) {
+  const orla = opts.cenario === 'rio-orla';
+  JAN = { acesas: new Lote(), apagadas: new Lote() };
   const grupo = new THREE.Group();
   scene.add(grupo);
   const r = rng(2026);
@@ -271,8 +282,8 @@ export function criarCidade(scene) {
   chao.caixa(X1 - 6, .52, F - L.cruz[1], (X1 + 6) / 2, -.24, (F + L.cruz[1]) / 2, '#d4cfc4');
   // margens rebaixadas e bairro ribeirinho (baixada)
   const B = L.baixada;
-  chao.caixa(X1 - X0, .6, L.margem[1] - L.margem[0], 0, B - .3, (L.margem[0] + L.margem[1]) / 2, COR.grama);
-  chao.caixa(X1 - X0, .6, L.ribeirinha[1] - L.ribeirinha[0], 0, B - .3, (L.ribeirinha[0] + L.ribeirinha[1]) / 2, '#8fb36a');
+  chao.caixa(X1 - X0, .6, L.margem[1] - L.margem[0], 0, B - .3, (L.margem[0] + L.margem[1]) / 2, orla ? '#ead49c' : COR.grama);   // areia na orla
+  if (!orla) chao.caixa(X1 - X0, .6, L.ribeirinha[1] - L.ribeirinha[0], 0, B - .3, (L.ribeirinha[0] + L.ribeirinha[1]) / 2, '#8fb36a');
   // muro de contenção entre a cidade e a margem
   chao.caixa(X1 - X0, -B + .1, .4, 0, B / 2, L.margem[1], '#a49f94');
   // leito do rio
@@ -281,10 +292,12 @@ export function criarCidade(scene) {
   // terreno dos morros (atrás)
   chao.caixa(X1 - X0, .6, L.ribeirinha[0] - L.ZT, 0, -.3, (L.ribeirinha[0] + L.ZT) / 2, '#6e9862');
   // ponte
+  if (!orla) {
   chao.caixa(9, .6, L.rioZ[1] - L.rioZ[0] + 6, 0, .1, (L.rioZ[0] + L.rioZ[1]) / 2, '#b9b3a6');
   chao.caixa(8, .62, L.rioZ[1] - L.rioZ[0] + 6, 0, .1, (L.rioZ[0] + L.rioZ[1]) / 2, COR.asfalto);
   for (const x of [-4.4, 4.4]) chao.caixa(.25, .9, L.rioZ[1] - L.rioZ[0] + 6, x, .75, (L.rioZ[0] + L.rioZ[1]) / 2, '#e9e4da');
   for (const z of [-33.5, -28.5]) chao.caixa(1.2, 2.6, 1.2, 0, -1.2, z, '#a39d90');
+  }
 
   // --- prédios: quarteirões entre o cruzamento e a margem
   const quarteiroes = [
@@ -301,14 +314,30 @@ export function criarCidade(scene) {
   predio(obj, 13, 3.5, 5, 5, 14, r); predio(obj, 20, 4, 5.5, 6, 20, r); predio(obj, 27, 3, 5, 5, 11, r);
   predio(obj, 15.5, 10, 4, 3.5, 6, r);
   // casas no bairro ribeirinho (na baixada)
-  for (let x = X0 + 3; x < X1 - 2; x += 6.5) for (const z of [-38.5, -44]) if (Math.abs(x) > 6) casa(obj, x + (r() - .5), z + (r() - .5), r, B, (r() - .5) * .3);
+  if (!orla) for (let x = X0 + 3; x < X1 - 2; x += 6.5) for (const z of [-38.5, -44]) if (Math.abs(x) > 6) casa(obj, x + (r() - .5), z + (r() - .5), r, B, (r() - .5) * .3);
   // casinhas no parque/fundo à esquerda
   casa(obj, -24, 9, r); casa(obj, -30, 4, r);
 
   // árvores
   for (let i = 0; i < 16; i++) arvore(obj, X0 + 2 + r() * (-9 - X0), 1 + r() * 11, .9 + r() * .5, r);
   for (let z = F - 3; z > L.margem[1] + 2; z -= 7) { if (z > L.cruz[0] - 1 && z < L.cruz[1] + 1) continue; if (z < -1) arvore(obj, -5.4, z, .75, r, .15); arvore(obj, 5.4, z - 2, .75, r, .15); }
-  for (let x = X0 + 2; x < X1; x += 5) if (Math.abs(x) > 6) arvore(obj, x + r(), (L.margem[0] + L.margem[1]) / 2, .8, r, B);
+  for (let x = X0 + 2; x < X1; x += 5) if (Math.abs(x) > 6) { if (orla) coqueiro(obj, x + r(), -23.2 - r() * 1.5, r, B); else arvore(obj, x + r(), (L.margem[0] + L.margem[1]) / 2, .8, r, B); }
+  if (orla) {   // Pão de Açúcar e Morro da Urca saindo da baía, com o bondinho
+    const pao = new THREE.SphereGeometry(1, 9, 7); const pp = pao.attributes.position;
+    for (let i = 0; i < pp.count; i++) { const k = 1 + (r() - .5) * .08; pp.setXYZ(i, pp.getX(i) * k, pp.getY(i), pp.getZ(i) * k); }
+    obj.add(pao, '#6f8f6a', matriz(7, -1, -52, 0, .4, -.12, 5.2, 15, 5.6));
+    obj.add(new THREE.SphereGeometry(1, 9, 7), '#5f8a5a', matriz(-4, -1.5, -48, 0, 0, 0, 7.5, 7.5, 6.5));
+    obj.add(new THREE.SphereGeometry(1, 8, 6), '#6e9862', matriz(-12, -1.5, -45.5, 0, 0, 0, 5, 3.2, 4));
+    for (const [a, b] of [[[-4, 5.8, -48], [7, 13.6, -52]], [[-12, 1.6, -45.5], [-4, 5.8, -48]]]) {
+      const A = new THREE.Vector3(...a), Bv = new THREE.Vector3(...b), len = A.distanceTo(Bv);
+      const m = new THREE.Matrix4().lookAt(A, Bv, new THREE.Vector3(0, 1, 0));
+      const q = new THREE.Quaternion().setFromRotationMatrix(m);
+      const c = A.clone().add(Bv).multiplyScalar(.5);
+      obj.add(new THREE.CylinderGeometry(.03, .03, len, 4).rotateX(Math.PI / 2), '#3a3a3a', new THREE.Matrix4().compose(c, q, new THREE.Vector3(1, 1, 1)));
+      const cab = A.clone().lerp(Bv, .55);
+      obj.add(new THREE.BoxGeometry(.7, .55, .7), '#e94f37', matriz(cab.x, cab.y - .45, cab.z));
+    }
+  }
   for (let i = 0; i < 14; i++) arvore(obj, X0 + r() * (X1 - X0), L.ribeirinha[0] - 1 - r() * 10, 1 + r() * .6, r, 0);
   // montanhas
   for (let i = 0; i < 9; i++) montanha(obj, X0 - 6 + i * 9 + r() * 4, -56 - r() * 6, 8 + r() * 6, 14 + r() * 16, r);
@@ -322,6 +351,10 @@ export function criarCidade(scene) {
   const matChao = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .92, metalness: 0, envMapIntensity: .4 });
   const mChao = chao.malha(matChao, false); grupo.add(mChao);
   const mObj = obj.malha(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .8 }), true); grupo.add(mObj);
+  const matJanela = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .35, emissive: '#ffcf7a', emissiveIntensity: 0 });
+  grupo.add(JAN.acesas.malha(matJanela, false));
+  grupo.add(JAN.apagadas.malha(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .35 }), false));
+  JAN = null;
 
   faceCorte(grupo);
   const dren = drenagem(grupo);
@@ -357,7 +390,7 @@ export function criarCidade(scene) {
   const cores = ['#d8473c', '#f2f2f2', '#3a6fb0', '#f0b94d', '#5a6b78', '#2f8f6f'];
   const carros = cores.map(c => { const g = carro(c); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); grupo.add(g); return g; });
 
-  return { grupo, rio, rua, laminaFace, filme, umido, dren, pluv, aguaPluv, carros, matChao };
+  return { grupo, rio, rua, laminaFace, filme, umido, dren, pluv, aguaPluv, carros, matChao, matJanela };
 }
 
 /** atualiza água do corte da galeria: nível 0..1 (vazia..cheia) */

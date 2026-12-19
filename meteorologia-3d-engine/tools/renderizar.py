@@ -44,7 +44,10 @@ def abrir(pw, porta, args):
     pg.on("pageerror", lambda e: print("[js-erro]", e, file=sys.stderr))
     pg.goto(f"http://127.0.0.1:{porta}/meteorologia-3d-engine/engine/index.html")
     pg.wait_for_function("window.M3D_PRONTO === true", timeout=60000)
-    est = yaml.safe_load(open(RAIZ / "config/estado.yaml", encoding="utf-8"))
+    ep = RAIZ / "config/estado.yaml"
+    est = yaml.safe_load(open(ep, encoding="utf-8")) if ep.exists() else {}
+    rot0 = yaml.safe_load(open(args.roteiro, encoding="utf-8"))
+    est.setdefault("handle", rot0.get("handle", "previsaorj")); est.setdefault("uf", rot0.get("uf", "RJ"))
     cfg = {"tempos": json.load(open(args.tempos, encoding="utf-8")),
            "roteiro": yaml.safe_load(open(args.roteiro, encoding="utf-8")),
            "tema": args.tema, "handle": args.handle or est.get("handle", "previsaorj"), "uf": est.get("uf", "RJ")}
@@ -83,7 +86,7 @@ def main():
         if a.capa is not None:
             linhas = cfg_linhas = yaml.safe_load(open(a.roteiro, encoding="utf-8")).get("titulo_capa")
             rot = yaml.safe_load(open(a.roteiro, encoding="utf-8"))
-            url = pg.evaluate("([t, l, c]) => M3D.capa(t, l, c)", [a.capa, linhas, rot.get("camera_capa")])
+            url = pg.evaluate("([t, l, c, s]) => M3D.capa(t, l, c, s || undefined)", [a.capa, linhas, rot.get("camera_capa"), rot.get("selo_capa")])
             Path(a.capa_saida).write_bytes(base64.b64decode(url.split(",", 1)[1]))
             print(f"[capa] {a.capa_saida}", file=sys.stderr)
         elif a.amostras:

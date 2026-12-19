@@ -231,3 +231,136 @@ export function cta(ctx, handle, t0, t) {
   });
   ctx.restore();
 }
+
+// =================================================== previsão do tempo
+/** ícone de tempo desenhado (sol, nuvem, chuva, noite) */
+export function iconeTempo(ctx, x, y, s, { nuvens = 0, chuva = 0, noite = false } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (nuvens < .8) {
+    if (noite) { ctx.fillStyle = '#f3e9b5'; ctx.beginPath(); ctx.arc(-6, -8, 22, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(18,46,67,1)'; ctx.beginPath(); ctx.arc(4, -14, 18, 0, Math.PI * 2); ctx.fill(); }
+    else {
+      ctx.fillStyle = AMARELO; ctx.beginPath(); ctx.arc(-6, -8, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = AMARELO; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(-6 + Math.cos(a) * 27, -8 + Math.sin(a) * 27); ctx.lineTo(-6 + Math.cos(a) * 35, -8 + Math.sin(a) * 35); ctx.stroke(); }
+    }
+  }
+  if (nuvens > .25) {
+    ctx.fillStyle = chuva > .2 ? '#aab6c2' : '#ffffff';
+    for (const [cx, cy, r] of [[0, 8, 18], [18, 2, 22], [36, 10, 16], [16, 14, 18]]) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); }
+  }
+  if (chuva > .2) { ctx.strokeStyle = '#58c4ff'; ctx.lineWidth = 5; ctx.lineCap = 'round'; for (const dx of [4, 18, 32]) { ctx.beginPath(); ctx.moveTo(dx, 34); ctx.lineTo(dx - 6, 48); ctx.stroke(); } }
+  ctx.restore();
+}
+
+/** relógio da previsão: "SÁB 19/12 · 15h · 35°" + ícone */
+export function relogio(ctx, dia, hora, temp, tempo, alpha = 1) {
+  if (alpha <= .01) return;
+  ctx.save(); ctx.globalAlpha = clamp(alpha);
+  const x = 60, y = 250;
+  ctx.font = '800 50px Barlow';
+  const hh = String(Math.floor(hora) % 24).padStart(2, '0') + 'h';
+  const txt = `${dia} · ${hh}`;
+  const wt = ctx.measureText(txt).width;
+  ctx.font = '900 58px Poppins';
+  const tt = `${Math.round(temp)}°`;
+  const w = wt + ctx.measureText(tt).width + 190;
+  pilula(ctx, x, y - 46, w, 92, 46); ctx.fillStyle = 'rgba(18,46,67,.9)'; ctx.fill();
+  iconeTempo(ctx, x + 52, y - 4, .9, tempo);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = '800 50px Barlow'; ctx.fillStyle = BRANCO; ctx.fillText(txt, x + 108, y + 2);
+  ctx.font = '900 58px Poppins'; ctx.fillStyle = AMARELO; ctx.fillText(tt, x + 128 + wt, y + 4);
+  ctx.restore();
+}
+
+/** quadro "AMANHÃ NA REGIÃO" com as cidades (mín/máx/chuva) */
+export function quadro(ctx, dados, t0, t1, t) {
+  const a = clamp((t - t0) / .35) * (1 - clamp((t - t1) / .35));
+  if (a <= 0) return;
+  const cs = (dados.cidades || []).slice(0, 7);
+  const x = 60, y = 330, w = W - 120, lh = 112, h = 130 + cs.length * lh;
+  ctx.save(); ctx.globalAlpha = clamp(a * 1.3);
+  const e = backOut(clamp((t - t0) / .45));
+  ctx.translate(W / 2, y + h / 2); ctx.scale(e, e); ctx.translate(-W / 2, -(y + h / 2));
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+  pilula(ctx, x, y, w, h, 44); ctx.fillStyle = 'rgba(18,46,67,.94)'; ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.lineWidth = 7; ctx.strokeStyle = AMARELO; ctx.stroke();
+  ctx.fillStyle = AMARELO; ctx.font = '800 58px Barlow'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(dados.titulo || 'AMANHÃ NA REGIÃO', x + 48, y + 70);
+  ctx.font = '800 34px Barlow'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'right';
+  ctx.fillText('MÍN · MÁX · CHUVA', x + w - 48, y + 72);
+  cs.forEach((c, i) => {
+    const k = easeOut(clamp((t - t0 - .25 - i * .12) / .35));
+    if (k <= 0) return;
+    const yy = y + 130 + i * lh + lh / 2 - 6;
+    ctx.save(); ctx.globalAlpha = clamp(a * 1.3) * k; ctx.translate((1 - k) * 60, 0);
+    if (i % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(x + 20, yy - lh / 2 + 8, w - 40, lh - 8); }
+    iconeTempo(ctx, x + 70, yy - 6, .8, { nuvens: c.prob_chuva > 30 ? 1 : .5, chuva: c.prob_chuva >= 45 ? 1 : 0 });
+    ctx.textAlign = 'left'; ctx.fillStyle = BRANCO; ctx.font = '700 46px Poppins';
+    ctx.fillText(c.nome, x + 130, yy);
+    ctx.textAlign = 'right';
+    ctx.font = '700 44px Poppins'; ctx.fillStyle = '#8fd3ff'; ctx.fillText(`${c.min}°`, x + w - 330, yy);
+    ctx.font = '900 54px Poppins'; ctx.fillStyle = '#ff8a5b'; ctx.fillText(`${c.max}°`, x + w - 200, yy);
+    ctx.font = '800 44px Barlow'; ctx.fillStyle = c.prob_chuva >= 45 ? '#58c4ff' : 'rgba(255,255,255,.75)'; ctx.fillText(`${c.prob_chuva}%`, x + w - 48, yy + 2);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+/** dica do dia: ícones que aparecem conforme a palavra é falada */
+export function dicas(ctx, itens, t) {
+  itens.forEach((it, i) => {
+    const e = backOut(clamp((t - it.t0) / .4));
+    const a = clamp((t - it.t0) / .25) * (1 - clamp((t - it.fim) / .3));
+    if (a <= 0) return;
+    const x = W / 2 + (i - (itens.length - 1) / 2) * 300, y = 460;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(e, e);
+    ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    ctx.fillStyle = 'rgba(18,46,67,.92)'; ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.lineWidth = 7; ctx.strokeStyle = AMARELO; ctx.stroke();
+    if (it.tipo === 'agua') {
+      ctx.fillStyle = '#58c4ff'; pilula(ctx, -34, -50, 68, 110, 18); ctx.fill();
+      ctx.fillStyle = '#d9f2ff'; ctx.fillRect(-14, -74, 28, 26); ctx.fillStyle = BRANCO; ctx.fillRect(-26, -12, 52, 26);
+    } else if (it.tipo === 'protetor') {
+      ctx.fillStyle = '#ffb347'; pilula(ctx, -30, -40, 60, 100, 16); ctx.fill();
+      ctx.fillStyle = BRANCO; ctx.fillRect(-14, -70, 28, 32); ctx.fillStyle = INK; ctx.font = '900 30px Poppins'; ctx.textAlign = 'center'; ctx.fillText('FPS', 0, 14);
+    } else {
+      ctx.fillStyle = '#e94f37'; ctx.beginPath(); ctx.arc(0, -6, 66, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = BRANCO; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 54); ctx.arc(-14, 54, 14, 0, Math.PI); ctx.stroke();
+    }
+    ctx.font = `800 ${it.rotulo.length > 9 ? 27 : 34}px Barlow`; ctx.fillStyle = BRANCO; ctx.textAlign = 'center'; ctx.fillText(it.rotulo, 0, 92);
+    ctx.restore();
+  });
+}
+
+/** calor: degradê quente + brilho do sol */
+export function calor(ctx, forca, t) {
+  if (forca <= .01) return;
+  ctx.save();
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `rgba(255,140,40,${.32 * forca})`); g.addColorStop(.5, `rgba(255,170,60,${.12 * forca})`); g.addColorStop(1, `rgba(255,110,40,${.22 * forca})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r = 220 + 20 * Math.sin(t * 3);
+  const s = ctx.createRadialGradient(W * .82, 330, 10, W * .82, 330, r * 2.2);
+  s.addColorStop(0, `rgba(255,250,220,${.85 * forca})`); s.addColorStop(.25, `rgba(255,220,120,${.45 * forca})`); s.addColorStop(1, 'rgba(255,200,80,0)');
+  ctx.fillStyle = s; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+export function chipComparacao(ctx, texto, t0, t1, t, cor = '#e94f37') {
+  const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .3));
+  if (a <= 0) return;
+  const e = backOut(clamp((t - t0) / .4));
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, 1120); ctx.scale(e, e);
+  ctx.font = '900 64px Poppins';
+  const w = ctx.measureText(texto).width + 90;
+  pilula(ctx, -w / 2, -54, w, 108, 54); ctx.fillStyle = cor; ctx.fill();
+  ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = BRANCO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(texto, 0, 4);
+  ctx.restore();
+}
+
+export function kicker(ctx, texto) {
+  ctx.save(); ctx.font = '800 40px Barlow'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(18,46,67,.7)'; ctx.strokeText(texto, 60, 200);
+  ctx.fillStyle = AMARELO; ctx.fillText(texto, 60, 200); ctx.restore();
+}
