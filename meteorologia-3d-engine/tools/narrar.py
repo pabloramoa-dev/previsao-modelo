@@ -95,11 +95,16 @@ def main():
     a = ap.parse_args()
 
     rot = yaml.safe_load(open(a.roteiro, encoding="utf-8"))
-    preset = PRESETS[rot.get("personagem", "bira")]
+    padrao = rot.get("personagem") or (rot.get("personagens") or ["bira"])[0]
     from kokoro_onnx import Kokoro
     onnx, vozes = kk.garantir_modelo()
     k = Kokoro(onnx, vozes)
-    estilo = kk.estilo(k, preset["voice"])
+    estilos = {}
+    def voz_de(quem):          # cada personagem com a sua voz do pipeline
+        if quem not in estilos:
+            estilos[quem] = (kk.estilo(k, PRESETS[quem]["voice"]), PRESETS[quem]["speed"])
+        return estilos[quem]
+    trilhas = {}               # trechos de cada personagem (boca separada na dupla)
 
     saida = Path(a.saida); saida.mkdir(parents=True, exist_ok=True)
     buf = [np.zeros(int(a.inicio * SR), np.float32)]
@@ -108,12 +113,15 @@ def main():
     for ci, cena in enumerate(rot["cenas"]):
         c = {"id": cena["id"], "t0": round(t, 3), "falas": []}
         for fi, fala in enumerate(cena["falas"]):
+            quem = fala.get("quem") or padrao
+            estilo, vel = voz_de(quem)
             s, sr = k.create(kk.normalizar_horario_para_voz(fala["texto"]), voice=estilo,
-                             speed=preset["speed"], lang="pt-br")
+                             speed=vel, lang="pt-br")
             s = aparar(kk.resample_44100(np.asarray(s, np.float32), sr))
             t0, t1 = t, t + len(s) / SR
             leg = fala.get("legenda", fala["texto"])
-            c["falas"].append({"texto": fala["texto"], "legenda": leg,
+            trilhas.setdefault(quem, []).append((t0, s))
+            c["falas"].append({"texto": fala["texto"], "legenda": leg, "quem": quem, "cena": fala.get("cena"),
                                "destaque": fala.get("destaque"), "tipo": fala.get("tipo"), "dados": fala.get("dados"),
                                "t0": round(t0, 3), "t1": round(t1, 3),
                                "palavras": palavras_da_fala(leg, t0, t1)})
@@ -134,9 +142,15 @@ def main():
     dur = len(voz) / SR
     cenas[-1]["t1"] = round(dur, 3)
     amp, zcr = envelope(voz, a.fps)
+    bocas = {}
+    for quem, partes in trilhas.items():
+        so = np.zeros_like(voz)
+        for t0, s in partes:
+            i = int(round(t0 * SR)); so[i:i + len(s)] = s[: len(so) - i]
+        bocas[quem] = envelope(so / (np.abs(voz).max() or 1) * .95, a.fps)[0]
     json.dump({"duracao": round(dur, 3), "fps": a.fps, "titulo": rot.get("titulo"),
                "personagem": rot.get("personagem"), "cenario": rot.get("cenario"),
-               "cenas": cenas, "boca": amp, "chiado": zcr},
+               "cenas": cenas, "boca": amp, "chiado": zcr, "bocas": bocas},
               open(saida / "tempos.json", "w", encoding="utf-8"), ensure_ascii=False)
     print(f"[voz] ok: {dur:.1f}s, {sum(len(c['falas']) for c in cenas)} falas", file=sys.stderr)
 

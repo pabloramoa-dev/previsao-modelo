@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { criarMundo, aplicarClima, aplicarCeuHora, camera as cam, W, H } from './nucleo.js';
 import { criarCidade } from './cidade.js';
-import { criarNuvens, atualizarNuvens, criarChuva, atualizarChuva, criarRaio } from './clima.js';
+import { criarNuvens, atualizarNuvens, criarChuva, atualizarChuva, criarRaio, criarParticulas, atualizarParticulas } from './clima.js';
 import { criarPersonagem, posar } from './bira.js';
 import { carregarFontes } from './overlay.js';
 
@@ -24,8 +24,11 @@ window.M3D = {
     const nuvens = criarNuvens(mundo.scene);
     const chuva = criarChuva(mundo.scene);
     const raio = criarRaio(mundo.scene);
-    const bira = criarPersonagem(roteiro.personagem || 'bira', uf);
-    mundo.scene.add(bira.raiz);
+    // um ou mais apresentadores (dupla Bia e Bira nos alertas/comunicados)
+    const nomes = roteiro.personagens || [roteiro.personagem || 'bira'];
+    const elenco = {};
+    for (const n of nomes) { elenco[n] = criarPersonagem(n, uf); mundo.scene.add(elenco[n].raiz); }
+    const bira = elenco[nomes[0]];
     const E = {
       mundo, cidade, tempos, roteiro, handle, raio, nuvensObj: nuvens, estado: { urbano: -1, rio: -1.6 },
       camera: (planos, t) => cam(mundo, planos, t),
@@ -34,6 +37,8 @@ window.M3D = {
       nuvens: (t, s) => atualizarNuvens(nuvens, t, s),
       chuva: (t, k, c, chao) => atualizarChuva(chuva, t, k, c, chao, .18, mundo.camera.position),
       posarBira: (t, o) => posar(bira, t, o),
+      posarP: (n, t, o) => posar(elenco[n], t, o), elenco,
+      particulas: (o) => criarParticulas(mundo.scene, o), atualizarParticulas,
     };
     const mod = await import(`../temas/${tema}/cenas.js`);
     this.tema = mod.criarTema(E);
@@ -82,9 +87,11 @@ window.M3D = {
     return out;
   },
   qa() {
-    const q = this.bira.qa, ms = this.ms.slice().sort((a, b) => a - b);
-    return { quadros: q.quadros, folga_min_m: +(q.folgaMin * .8).toFixed(4), correcoes_anticolisao: q.correcoes,
-      quadros_com_contato: q.piores.length, piores: q.piores.slice(0, 20),
+    const qs = Object.values(this.E.elenco), ms = this.ms.slice().sort((a, b) => a - b);
+    const piores = qs.flatMap(q => q.qa.piores);
+    return { quadros: Math.max(...qs.map(q => q.qa.quadros)), folga_min_m: +(Math.min(...qs.map(q => q.qa.folgaMin)) * .8).toFixed(4),
+      correcoes_anticolisao: qs.reduce((a, q) => a + q.qa.correcoes, 0),
+      quadros_com_contato: piores.length, piores: piores.slice(0, 20),
       ms_mediana: ms.length ? +ms[Math.floor(ms.length / 2)].toFixed(1) : null,
       triangulos: this.mundo.renderer.info.render.triangles, chamadas: this.mundo.renderer.info.render.calls };
   },

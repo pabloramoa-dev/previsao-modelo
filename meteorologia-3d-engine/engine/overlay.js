@@ -138,9 +138,11 @@ export function destaque(ctx, linhas, t0, t1, t, { y = 410, cor = AMARELO, icone
   ctx.translate(W / 2, y); ctx.scale(e, e); ctx.globalAlpha = clamp(a * 1.4);
   ctx.font = '900 176px Poppins';
   const w1 = ctx.measureText(linhas[0]).width;
-  ctx.font = '700 54px Poppins';
+  let fs2 = 54; ctx.font = `700 ${fs2}px Poppins`;
+  const maxW = W - 100 - 120 - (icone ? 150 : 0);
+  while (linhas[1] && ctx.measureText(linhas[1]).width > maxW && fs2 > 30) { fs2 -= 2; ctx.font = `700 ${fs2}px Poppins`; }
   const w2 = linhas[1] ? ctx.measureText(linhas[1]).width : 0;
-  const w = Math.max(w1, w2) + 120 + (icone ? 150 : 0), h = linhas[1] ? 300 : 230;
+  const w = Math.min(W - 100, Math.max(w1, w2) + 120 + (icone ? 150 : 0)), h = linhas[1] ? 300 : 230;
   ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
   pilula(ctx, -w / 2, -h / 2, w, h, 48); ctx.fillStyle = INK; ctx.fill();
   ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 9; ctx.strokeStyle = cor; ctx.stroke();
@@ -154,7 +156,7 @@ export function destaque(ctx, linhas, t0, t1, t, { y = 410, cor = AMARELO, icone
   ctx.shadowColor = cor; ctx.shadowBlur = 18 + 10 * Math.sin(t * 6);
   ctx.fillText(linhas[0], ox, linhas[1] ? -40 : 6);
   ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.shadowBlur = 0;
-  if (linhas[1]) { ctx.fillStyle = BRANCO; ctx.font = '700 54px Poppins'; ctx.fillText(linhas[1], ox, 92); }
+  if (linhas[1]) { ctx.fillStyle = BRANCO; ctx.font = `700 ${fs2}px Poppins`; ctx.fillText(linhas[1], ox, 92); }
   ctx.restore();
 }
 
@@ -370,4 +372,163 @@ export function kicker(ctx, texto) {
   ctx.save(); ctx.font = '800 40px Barlow'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(18,46,67,.7)'; ctx.strokeText(texto, 60, 200);
   ctx.fillStyle = AMARELO; ctx.fillText(texto, 60, 200); ctx.restore();
+}
+
+// ============================================================ alertas
+export const COR_GRAU = { amarelo: '#F2C230', laranja: '#F07D1A', vermelho: '#D92B2B' };
+
+export function bordaAlerta(ctx, cor, t, forca = 1) {
+  if (forca <= .01) return;
+  const p = .55 + .45 * Math.sin(t * 5.5);
+  ctx.save(); ctx.globalAlpha = forca * (.55 + .45 * p);
+  ctx.lineWidth = 26; ctx.strokeStyle = cor; ctx.strokeRect(13, 13, W - 26, H - 26);
+  const g = ctx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = forca * .35 * p; ctx.fillStyle = g; ctx.fillRect(0, 0, W, 260);
+  ctx.restore();
+}
+
+function triangulo(ctx, x, y, s, cor) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(0, -s * .62); ctx.lineTo(s * .58, s * .42); ctx.lineTo(-s * .58, s * .42); ctx.closePath(); ctx.fill();
+  ctx.lineJoin = 'round'; ctx.lineWidth = s * .08; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = INK; ctx.font = `900 ${Math.round(s * .62)}px Poppins`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, s * .08);
+  ctx.restore();
+}
+
+/** faixa principal: ⚠ ALERTA LARANJA + título + etiquetas + fonte */
+export function bannerAlerta(ctx, m, t0, t1, t, y = 300) {
+  const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .3));
+  if (a <= 0) return;
+  const cor = COR_GRAU[m.grau] || COR_GRAU.laranja, e = backOut(clamp((t - t0) / .45));
+  ctx.save(); ctx.globalAlpha = clamp(a * 1.3);
+  ctx.translate(W / 2, y); ctx.scale(e, e); ctx.translate(-W / 2, -y);
+  const x = 60, w = W - 120;
+  // tarja do grau
+  pilula(ctx, x, y, w, 120, 30); ctx.fillStyle = cor; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  triangulo(ctx, x + 80, y + 62, 84, '#ffffff');
+  ctx.fillStyle = INK; ctx.font = '900 70px Poppins'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(m.tipo === 'alerta' ? `ALERTA ${String(m.grau || '').toUpperCase()}` : (m.selo || 'AVISO'), x + 150, y + 64);
+  // título
+  ctx.font = '900 66px Poppins';
+  let fs = 66; while (ctx.measureText(m.titulo).width > w - 40 && fs > 40) { fs -= 2; ctx.font = `900 ${fs}px Poppins`; }
+  const yt = y + 200;
+  ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = INK;
+  ctx.strokeText(m.titulo, W / 2, yt); ctx.fillStyle = BRANCO; ctx.fillText(m.titulo, W / 2, yt);
+  // etiquetas
+  const et = (m.etiquetas || []).slice(0, 2);
+  ctx.font = '800 40px Barlow';
+  const ws = et.map(s => ctx.measureText(s.toUpperCase()).width + 50);
+  let xx = W / 2 - (ws.reduce((p, v) => p + v, 0) + (ws.length - 1) * 20) / 2;
+  et.forEach((s, i) => {
+    pilula(ctx, xx, yt + 60, ws[i], 64, 32); ctx.fillStyle = i ? 'rgba(18,46,67,.92)' : BRANCO; ctx.fill();
+    ctx.fillStyle = i ? BRANCO : INK; ctx.textAlign = 'center'; ctx.fillText(s.toUpperCase(), xx + ws[i] / 2, yt + 94);
+    xx += ws[i] + 20;
+  });
+  ctx.restore();
+}
+
+/** placa com os dados do aviso (cenas "cartaz" e "alerta") */
+export function placaAviso(ctx, d, grau, t0, t1, t, y = 330) {
+  const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .3));
+  if (a <= 0) return;
+  const cor = COR_GRAU[grau] || COR_GRAU.laranja, e = backOut(clamp((t - t0) / .45));
+  // na placa "alerta" o detalhe é a linha das cidades; no "cartaz" é o risco
+  const linhas = (d._cena === 'alerta'
+    ? [['QUANDO', d.quando], ['ONDE', d.onde || d.detalhe]]
+    : [['QUANDO', d.quando], ['ONDE', d.onde], ['RISCO', d.detalhe]]).filter(l => l[1]);
+  const x = 60, w = W - 120, h = 120 + linhas.length * 112;
+  ctx.save(); ctx.globalAlpha = clamp(a * 1.3);
+  ctx.translate(W / 2, y + h / 2); ctx.scale(e, e); ctx.translate(-W / 2, -(y + h / 2));
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+  pilula(ctx, x, y, w, h, 40); ctx.fillStyle = 'rgba(18,46,67,.95)'; ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 8; ctx.strokeStyle = cor; ctx.stroke();
+  pilula(ctx, x, y, w, 96, 40); ctx.fillStyle = cor; ctx.fill();
+  const titulo = (d.titulo || d.risco || d.nome || '').toUpperCase();
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  let fs = 50; ctx.font = `900 ${fs}px Poppins`; while (ctx.measureText(titulo).width > w - 80 && fs > 30) { fs -= 2; ctx.font = `900 ${fs}px Poppins`; }
+  ctx.fillText(titulo, x + 40, y + 50);
+  linhas.forEach(([k, v], i) => {
+    const yy = y + 160 + i * 112, kk = easeOut(clamp((t - t0 - .3 - i * .15) / .35));
+    ctx.save(); ctx.globalAlpha *= kk; ctx.translate((1 - kk) * 40, 0);
+    ctx.font = '800 34px Barlow'; ctx.fillStyle = cor; ctx.fillText(k, x + 40, yy - 24);
+    let f2 = 46; ctx.font = `700 ${f2}px Poppins`; while (ctx.measureText(v).width > w - 80 && f2 > 28) { f2 -= 2; ctx.font = `700 ${f2}px Poppins`; }
+    ctx.fillStyle = BRANCO; ctx.fillText(v, x + 40, yy + 22);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+/** chips com as cidades sob aviso (até 12 + "e mais N") */
+export function cidadesAviso(ctx, cidades, t0, t1, t, y = 800) {
+  const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .3));
+  if (a <= 0 || !cidades.length) return;
+  const mostra = cidades.slice(0, 12), resto = cidades.length - mostra.length;
+  if (resto > 0) mostra.push(`+ ${resto} cidades`);
+  ctx.save(); ctx.globalAlpha = clamp(a * 1.3); ctx.font = '700 38px Poppins'; ctx.textBaseline = 'middle';
+  let x = 60, yy = y, linha = [];
+  const linhas = [];
+  for (const c of mostra) { const w = ctx.measureText(c).width + 44; if (x + w > W - 60) { linhas.push(linha); linha = []; x = 60; } linha.push([c, w]); x += w + 14; }
+  linhas.push(linha);
+  linhas.forEach((ln, li) => {
+    const tot = ln.reduce((s, [, w]) => s + w + 14, -14); let xx = W / 2 - tot / 2;
+    ln.forEach(([c, w], ci) => {
+      const k = backOut(clamp((t - t0 - (li * 4 + ci) * .06) / .35));
+      ctx.save(); ctx.translate(xx + w / 2, yy + li * 74); ctx.scale(k, k);
+      pilula(ctx, -w / 2, -30, w, 60, 30); ctx.fillStyle = c.startsWith('+') ? AMARELO : 'rgba(255,255,255,.95)'; ctx.fill();
+      ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(c, 0, 2); ctx.restore();
+      xx += w + 14;
+    });
+  });
+  ctx.restore();
+}
+
+/** contatos de emergência + chamada final */
+export function ctaEmergencia(ctx, d, t0, t) {
+  const a = clamp((t - t0) / .35);
+  if (a <= 0) return;
+  const cards = [['199', 'DEFESA CIVIL', '#F07D1A'], ['193', 'BOMBEIROS', '#D92B2B']];
+  cards.forEach(([n, r, cor], i) => {
+    const e = backOut(clamp((t - t0 - i * .2) / .45)); if (e <= 0) return;
+    const cx = W / 2 + (i ? 230 : -230), cy = 420;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(e, e);
+    ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    pilula(ctx, -200, -120, 400, 240, 40); ctx.fillStyle = INK; ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 8; ctx.strokeStyle = cor; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = cor; ctx.font = '900 120px Poppins'; ctx.fillText(n, 0, -18);
+    ctx.fillStyle = BRANCO; ctx.font = '800 44px Barlow'; ctx.fillText(r, 0, 78);
+    ctx.restore();
+  });
+  const ch = (d.chamada || 'COMPARTILHE').toUpperCase(), e = backOut(clamp((t - t0 - .5) / .45));
+  if (e > 0) {
+    ctx.save(); ctx.translate(W / 2, 640); ctx.scale(e, e); ctx.font = '900 64px Poppins';
+    const w = ctx.measureText(ch).width + 100;
+    pilula(ctx, -w / 2, -56, w, 112, 56); ctx.fillStyle = TEAL; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = BRANCO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, 0, 4);
+    if (d.sub) { ctx.font = '800 44px Barlow'; ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.strokeText(d.sub, 0, 112); ctx.fillText(d.sub, 0, 112); }
+    ctx.restore();
+  }
+}
+
+/** faixa de rodapé com as informações que correm (ticker) */
+export function ticker(ctx, itens, t, cor, y = 1180) {
+  if (!itens || !itens.length) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(18,46,67,.9)'; ctx.fillRect(0, y, W, 64);
+  ctx.fillStyle = cor; ctx.fillRect(0, y, 14, 64); ctx.fillRect(W - 14, y, 14, 64);
+  ctx.font = '800 40px Barlow'; ctx.textBaseline = 'middle'; ctx.fillStyle = BRANCO; ctx.textAlign = 'left';
+  const txt = itens.map(s => s.toUpperCase()).join('   ▲   ') + '   ▲   ';
+  const lw = ctx.measureText(txt).width;
+  let x = -((t * 140) % lw);
+  ctx.beginPath(); ctx.rect(14, y, W - 28, 64); ctx.clip();
+  while (x < W) { ctx.fillText(txt, x + 20, y + 34); x += lw; }
+  ctx.restore();
+}
+
+export function marcaSimulacao(ctx) {
+  ctx.save(); ctx.translate(W / 2, H * .52); ctx.rotate(-.42);
+  ctx.font = '900 92px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.globalAlpha = .22; ctx.fillStyle = '#ffffff'; ctx.fillText('SIMULAÇÃO', 0, -60);
+  ctx.font = '800 54px Barlow'; ctx.fillText('NÃO É AVISO REAL', 0, 30);
+  ctx.restore();
 }

@@ -77,3 +77,23 @@ quadros com contato em `video_mudo_qa.json`.
 | OpenToonz, Synfig, Pencil2D, Friction, Natron | BSD / GPL | sim | não usados: programas de animação 2D/composição com interface gráfica, sem ganho para um 3D automatizado |
 | SVG.js | MIT | sim | não usado: o 2D (legendas, rótulos) é desenhado direto no canvas |
 | HyperFrames (já no pipeline) | — | — | reaproveitados as fontes, a trilha e os efeitos; o vídeo 3D não precisa da composição HTML dele |
+
+## Alertas em 3D (todos os canais)
+
+O tema `alerta` lê **o mesmo roteiro do "Comunicado em dupla"** (`comunicados/*.yaml`,
+plantão de avisos, radar de ocorrências). A validação, a validade, a
+alternância Bia/Bira, o `{arroba}` e a legenda são os do próprio
+`hyperframes/comunicado_dupla.py` do canal — o 3D diz exatamente o que o 2D diria.
+
+```bash
+python meteorologia-3d-engine/tools/produzir.py --comunicado comunicados/piloto_alerta_3d.yaml \
+    --cenario cidade-rio --saida output/edu3d [--consulta output/plantao/consulta.json]
+```
+
+- Bia e Bira juntos na cena; quem fala olha para a câmera, quem escuta olha para quem fala.
+- O clima da cidade sai do texto oficial: chuva/tempestade, granizo (pedras que quicam),
+  vento (folhas e chuva inclinada), calor, frio, nevoeiro. Nunca inventa fenômeno.
+- Moldura pulsando na cor do grau (amarelo/laranja/vermelho), faixa do alerta,
+  placa QUANDO/ONDE, cidades sob aviso, números grandes, faixa de rodapé (ticker),
+  cartões 199/193 e marca d'água "SIMULAÇÃO" quando o roteiro é de teste.
+- Workflow manual **"Alerta em 3D (piloto, sem publicar)"** em qualquer repositório com o motor.

@@ -37,6 +37,8 @@ def main():
     a = ap.parse_args()
 
     snap = json.load(open(a.snapshot, encoding="utf-8"))
+    if not bu.aplica(a.formato):
+        raise SystemExit(f"formato {a.formato!r} não usa o boletim útil: fica o vídeo normal")
     batidas = bu.gerar(snap, a.formato)
     amanha = snap["forecast"]["tomorrow"]
     locs = amanha["locations"]
@@ -51,7 +53,7 @@ def main():
         "tema": "previsao-amanha", "personagem": a.personagem, "cenario": a.cenario, "handle": a.handle,
         "titulo": f"Previsão para amanhã, {DIAS[d.weekday()]} {d:%d/%m}",
         "titulo_capa": [a.titulo, f"{DIAS[d.weekday()]} {d:%d/%m}"],
-        "selo_capa": "PREVISÃO DAS 18H", "tempo_capa": 26.5,
+        "selo_capa": "PREVISÃO DAS 18H",
         "camera_capa": {"p": [-3.5, 1.35, 12.6], "a": [-5.0, 1.75, 8.8], "fov": 46},
         **({"camera_abertura": {"de": {"p": [-13, 22, 26], "a": [8, 5, -36], "fov": 46},
                                 "ate": {"p": [-12, 18, 20], "a": [8, 5, -36], "fov": 46}}} if a.cenario == "floripa" else {}),

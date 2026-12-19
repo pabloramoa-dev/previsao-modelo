@@ -1,0 +1,70 @@
+name: Alerta em 3D (piloto, sem publicar)
+
+# Transforma QUALQUER roteiro do "Comunicado em dupla" (alerta, radar,
+# plantão, evento) em vídeo 3D com Bia e Bira (meteorologia-3d-engine).
+# Mesmo YAML, mesma validação e mesma legenda do vídeo 2D.
+# NÃO publica, não usa tokens. Resultado: artifact com MP4, capa e legenda.
+
+on:
+  workflow_dispatch:
+    inputs:
+      roteiro:
+        description: "Roteiro do comunicado (ex.: comunicados/piloto_alerta_3d.yaml)"
+        type: string
+        default: comunicados/piloto_alerta_3d.yaml
+      cenario:
+        description: "Cenário 3D"
+        type: choice
+        options: [cidade-rio, rio-orla, floripa]
+        default: cidade-rio
+      ignorar_validade:
+        description: "Só para teste de roteiro vencido"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/cache@v4
+        with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
+      - name: Dependências
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng libpango1.0-dev libcairo2-dev pkg-config
+          pip install -r requirements/test.txt -r requirements/characters.txt -r requirements/edu3d.txt
+          python -m playwright install --with-deps chromium
+          cd meteorologia-3d-engine && npm ci --no-audit --no-fund
+      - name: Produzir o alerta em 3D
+        env:
+          ROTEIRO: ${{ inputs.roteiro }}
+          CENARIO: ${{ inputs.cenario }}
+        run: |
+          EXTRA=""; [ "${{ inputs.ignorar_validade }}" = "true" ] && EXTRA="--ignorar-validade"
+          python meteorologia-3d-engine/tools/produzir.py --comunicado "$ROTEIRO" --cenario "$CENARIO" \
+            --saida output/edu3d --workers 4 --escala 0.67 $EXTRA
+      - name: Resumo
+        if: always()
+        run: |
+          { echo '```json'; cat output/edu3d/RELATORIO.json 2>/dev/null; echo '```'
+            echo '```'; cat output/edu3d/LEGENDA.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alerta-3d-${{ github.run_id }}
+          path: |
+            output/edu3d/VIDEO.mp4
+            output/edu3d/CAPA.jpg
+            output/edu3d/LEGENDA.txt
+            output/edu3d/FOLHA_CONTATO.jpg
+            output/edu3d/RELATORIO.json
+          retention-days: 14

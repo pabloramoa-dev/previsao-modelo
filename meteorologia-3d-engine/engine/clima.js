@@ -142,3 +142,38 @@ export function atualizarSetas(S, t, alpha, cameraPos, vel = .35) {
   }
   S.mesh.instanceMatrix.needsUpdate = true;
 }
+
+// ------------------------------------------------- granizo e detritos
+// Pedras de gelo que caem e quicam; folhas/papéis levados pelo vento.
+export function criarParticulas(scene, { n = 700, tipo = 'granizo' } = {}) {
+  const geo = tipo === 'granizo' ? new THREE.IcosahedronGeometry(.045, 0) : new THREE.PlaneGeometry(.16, .1);
+  const mat = tipo === 'granizo'
+    ? new THREE.MeshStandardMaterial({ color: '#eef6ff', roughness: .2, transparent: true, opacity: .95, envMapIntensity: 1.2 })
+    : new THREE.MeshStandardMaterial({ color: '#6fae52', side: THREE.DoubleSide, roughness: .8 });
+  const mesh = new THREE.InstancedMesh(geo, mat, n);
+  mesh.frustumCulled = false; mesh.count = 0;
+  const r = rng(tipo === 'granizo' ? 71 : 72), sem = [];
+  for (let i = 0; i < n; i++) sem.push([r(), r(), r(), r()]);
+  scene.add(mesh);
+  return { mesh, sem, n, tipo };
+}
+export function atualizarParticulas(P, t, intensidade, centro, chao, vento = 0) {
+  const k = clamp(intensidade), n = Math.floor(P.n * k);
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, d] = P.sem[i];
+    let x = centro.x + (a - .5) * 22, z = centro.z + (b - .5) * 22, y;
+    if (P.tipo === 'granizo') {
+      const per = 1.6, ph = ((t + c * per) % per) / per;     // cai em 70% do ciclo, quica no resto
+      const y0 = chao(x, z);
+      if (ph < .7) y = y0 + (1 - ph / .7) * 14;
+      else { const q = (ph - .7) / .3; y = y0 + .05 + Math.sin(q * Math.PI) * .35 * (1 - q); }
+      _p.set(x + vento * (1 - ph) * 3, y, z); _q.setFromEuler(_e.set(t * 3 + d * 6, t * 2 + c, 0)); _s.set(1, 1, 1);
+    } else {
+      const per = 3.5, ph = ((t * (.8 + d * .4) + c * per) % per) / per;
+      x += (ph - .5) * 26 * Math.max(.3, vento); y = chao(x, z) + .3 + Math.abs(Math.sin(ph * 9 + d * 6)) * 2.5;
+      _p.set(x, y, z); _q.setFromEuler(_e.set(t * 4 + d * 9, t * 5 + c * 7, t * 3)); _s.set(1, 1, 1);
+    }
+    _m.compose(_p, _q, _s); P.mesh.setMatrixAt(i, _m);
+  }
+  P.mesh.count = n; P.mesh.instanceMatrix.needsUpdate = true;
+}
