@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>meteorologia-3d-engine</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}#gl{position:absolute;left:-99999px}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/meteorologia-3d-engine/node_modules/three/build/three.module.js",
+  "three/addons/": "/meteorologia-3d-engine/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<canvas id="saida"></canvas>
+<script type="module" src="./pagina.js"></script>
+</body>
+</html>

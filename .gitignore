@@ -14,3 +14,5 @@ output/work_*/
 output/media/
 # manim cria isto ao ser rodado da raiz do repositorio
 media/
+meteorologia-3d-engine/node_modules/
+output/edu3d/

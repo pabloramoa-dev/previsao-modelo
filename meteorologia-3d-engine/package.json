@@ -1,0 +1,10 @@
+{
+  "name": "meteorologia-3d-engine",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Motor 3D (Three.js) de vídeos educativos de meteorologia da rede de previsão",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

@@ -1,0 +1,89 @@
+// pagina.js — monta o mundo, carrega o tema e expõe a API de render:
+//   await M3D.preparar({tempos, roteiro, tema, handle, uf})
+//   M3D.quadro(t) -> dataURL JPEG 1080x1920
+//   M3D.qa()      -> relatório de anticolisão e desempenho
+import * as THREE from 'three';
+import { criarMundo, aplicarClima, camera as cam, W, H } from './nucleo.js';
+import { criarCidade } from './cidade.js';
+import { criarNuvens, atualizarNuvens, criarChuva, atualizarChuva, criarRaio } from './clima.js';
+import { criarPersonagem, posar } from './bira.js';
+import { carregarFontes } from './overlay.js';
+
+const gl = document.getElementById('gl');
+const saida = document.getElementById('saida');
+saida.width = W; saida.height = H;
+const ctx = saida.getContext('2d');
+
+window.M3D = {
+  async preparar({ tempos, roteiro, tema, handle = 'previsaorj', uf = 'RJ', fontes = '/hyperframes/assets/fonts' }) {
+    await carregarFontes(fontes);
+    const mundo = criarMundo(gl);
+    const cidade = criarCidade(mundo.scene);
+    const nuvens = criarNuvens(mundo.scene);
+    const chuva = criarChuva(mundo.scene);
+    const raio = criarRaio(mundo.scene);
+    const bira = criarPersonagem(roteiro.personagem || 'bira', uf);
+    mundo.scene.add(bira.raiz);
+    const E = {
+      mundo, cidade, tempos, roteiro, handle, raio, estado: { urbano: -1, rio: -1.6 },
+      camera: (planos, t) => cam(mundo, planos, t),
+      clima: (s, f) => aplicarClima(mundo, s, f),
+      nuvens: (t, s) => atualizarNuvens(nuvens, t, s),
+      chuva: (t, k, c, chao) => atualizarChuva(chuva, t, k, c, chao, .18, mundo.camera.position),
+      posarBira: (t, o) => posar(bira, t, o),
+    };
+    const mod = await import(`../temas/${tema}/cenas.js`);
+    this.tema = mod.criarTema(E);
+    this.mundo = mundo; this.bira = bira; this.E = E;
+    this.ms = [];
+    mundo.renderer.compile(mundo.scene, mundo.camera);
+    return { duracao: tempos.duracao, sons: this.tema.sons };
+  },
+  quadro(t, qualidade = .9) {
+    const t0 = performance.now();
+    this.tema.atualizar(t);
+    this.mundo.renderer.render(this.mundo.scene, this.mundo.camera);
+    ctx.drawImage(gl, 0, 0, W, H);
+    this.tema.desenhar(ctx, t);
+    const url = saida.toDataURL('image/jpeg', qualidade);
+    this.ms.push(performance.now() - t0);
+    return url;
+  },
+  /** capa 1080x1920: quadro 3D do tema + título grande, sem legendas */
+  capa(t, linhas, cam = null, selo = 'METEOROLOGIA EM 3D') {
+    this.tema.atualizar(t);
+    if (cam) { const c = this.mundo.camera; c.position.set(...cam.p); c.fov = cam.fov || 50; c.updateProjectionMatrix(); c.lookAt(...cam.a); }
+    this.mundo.renderer.render(this.mundo.scene, this.mundo.camera);
+    ctx.drawImage(gl, 0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(10,25,40,.82)'); g.addColorStop(.38, 'rgba(10,25,40,.15)'); g.addColorStop(.75, 'rgba(10,25,40,0)'); g.addColorStop(1, 'rgba(10,25,40,.55)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = '800 54px Barlow';
+    const sw = ctx.measureText(selo).width + 80;
+    ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.roundRect(W / 2 - sw / 2, 190, sw, 84, 42); ctx.fill();
+    ctx.fillStyle = '#122E43'; ctx.fillText(selo, W / 2, 234);
+    linhas.forEach((ln, i) => {
+      ctx.font = '900 100px Poppins';
+      ctx.lineWidth = 26; ctx.strokeStyle = '#122E43'; ctx.strokeText(ln, W / 2, 400 + i * 122);
+      ctx.fillStyle = i === linhas.length - 1 ? '#FFD166' : '#ffffff'; ctx.fillText(ln, W / 2, 400 + i * 122);
+    });
+    ctx.font = '800 50px Barlow'; ctx.fillStyle = '#ffffff'; ctx.fillText('@' + this.E.handle, W / 2, H - 130);
+    return saida.toDataURL('image/jpeg', .93);
+  },
+  trilhos(fps = 10) {
+    const out = {};
+    for (const [k, fn] of Object.entries(this.tema.trilhos)) {
+      out[k] = []; for (let t = 0; t <= this.tema.fim; t += 1 / fps) out[k].push(+fn(t).toFixed(3));
+    }
+    return out;
+  },
+  qa() {
+    const q = this.bira.qa, ms = this.ms.slice().sort((a, b) => a - b);
+    return { quadros: q.quadros, folga_min_m: +(q.folgaMin * .8).toFixed(4), correcoes_anticolisao: q.correcoes,
+      quadros_com_contato: q.piores.length, piores: q.piores.slice(0, 20),
+      ms_mediana: ms.length ? +ms[Math.floor(ms.length / 2)].toFixed(1) : null,
+      triangulos: this.mundo.renderer.info.render.triangles, chamadas: this.mundo.renderer.info.render.calls };
+  },
+};
+window.M3D_PRONTO = true;

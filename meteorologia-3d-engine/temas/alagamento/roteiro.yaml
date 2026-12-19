@@ -1,0 +1,46 @@
+# Piloto 1 — "Por que as cidades alagam tão rápido?"
+# Cada fala vira um trecho de voz Kokoro; o tempo de cada trecho comanda a
+# animação (cenas.js), as legendas e os efeitos sonoros.
+# `texto` é o que o Bira fala; `legenda` (opcional) é o que aparece na tela.
+tema: alagamento
+titulo: "Por que as cidades alagam tão rápido?"
+titulo_capa: ["POR QUE A CIDADE", "ALAGA TÃO RÁPIDO?"]
+tempo_capa: 47.0
+camera_capa: {p: [-3.7, 1.15, 9.9], a: [-4.95, 1.5, 6.0], fov: 52}
+personagem: bira
+cenario: cidade-rio
+pausa_falas: 0.28
+pausa_cenas: 0.55
+cenas:
+  - id: gancho
+    falas:
+      - texto: "Já reparou que algumas cidades alagam poucos minutos depois que começa uma chuva forte?"
+      - texto: "Vem comigo, que eu te mostro por quê."
+  - id: chuva
+    falas:
+      - texto: "Tudo começa aqui em cima: nuvens carregadas despejam muita água em pouco tempo."
+      - texto: "Cinquenta milímetros de chuva são cinquenta litros de água em cada metro quadrado."
+        legenda: "50 milímetros de chuva são 50 litros de água em cada metro quadrado."
+        destaque: ["50 mm", "= 50 litros por m²"]
+      - texto: "Quando isso cai em menos de uma hora, o solo e a drenagem não dão conta."
+  - id: impermeabilizacao
+    falas:
+      - texto: "Repara na diferença. No solo natural, boa parte da água infiltra na terra."
+      - texto: "Já no asfalto e no concreto, ela não tem para onde ir e escorre rápido pelas ruas."
+  - id: bueiros
+    falas:
+      - texto: "Toda essa enxurrada corre para os bueiros e para as galerias debaixo da rua."
+      - texto: "Se eles estão entupidos de lixo, ou se a chuva passa da capacidade dos canos, a água volta para a rua."
+  - id: alagamento
+    falas:
+      - texto: "Em poucos minutos, a rua vira um rio. Isso é alagamento."
+      - texto: "E se o rio de verdade transborda e invade os bairros, aí é inundação, e atinge uma área muito maior."
+  - id: encerramento
+    falas:
+      - texto: "Por isso, nunca atravesse uma rua alagada, nem a pé, nem de carro: trinta centímetros de correnteza já podem arrastar um carro."
+        legenda: "Nunca atravesse uma rua alagada, nem a pé, nem de carro: 30 cm de correnteza já podem arrastar um carro."
+        destaque: ["30 cm", "de correnteza arrastam um carro"]
+      - texto: "Em situação de risco, ligue para a Defesa Civil, no um nove nove."
+        legenda: "Em situação de risco, ligue para a Defesa Civil: 199."
+        destaque: ["199", "Defesa Civil"]
+      - texto: "Compartilhe este vídeo e siga o perfil para entender o tempo de verdade."

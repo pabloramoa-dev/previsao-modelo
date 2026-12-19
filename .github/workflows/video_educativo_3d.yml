@@ -1,0 +1,109 @@
+name: Vídeo educativo 3D
+
+# Vídeo educativo de meteorologia em 3D (meteorologia-3d-engine), SOB PEDIDO.
+# Não tem horário e NÃO publica em lugar nenhum: o MP4, a capa e a legenda
+# ficam como artifact da execução, para revisão humana.
+# Não usa segredos nem credenciais do canal.
+
+on:
+  # Enquanto o motor está só na branch do piloto, cada push nela renderiza o
+  # vídeo padrão (o disparo manual só aparece no GitHub depois do merge).
+  push:
+    branches: [piloto-meteorologia-3d]
+    paths:
+      - "meteorologia-3d-engine/**"
+      - ".github/workflows/video_educativo_3d.yml"
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: "Tema (pasta em meteorologia-3d-engine/temas)"
+        type: choice
+        options: [alagamento]
+        default: alagamento
+      personagem:
+        description: "Apresentador"
+        type: choice
+        options: [bira, bia]
+        default: bira
+      roteiro:
+        description: "Roteiro YAML (vazio = roteiro padrão do tema)"
+        type: string
+        required: false
+        default: ""
+      cenario:
+        description: "Cenário"
+        type: choice
+        options: [cidade-rio]
+        default: cidade-rio
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-educativo-3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TEMA: ${{ inputs.tema || 'alagamento' }}
+      PERSONAGEM: ${{ inputs.personagem || 'bira' }}
+      ROTEIRO: ${{ inputs.roteiro || '' }}
+      CENARIO: ${{ inputs.cenario || 'cidade-rio' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+
+      - name: Cache do modelo Kokoro
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/previsao_kokoro
+          key: kokoro-v1.0
+
+      - name: Dependências
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg espeak-ng fonts-noto-color-emoji
+          pip install -r requirements/edu3d.txt
+          python -m playwright install --with-deps chromium
+          cd meteorologia-3d-engine && npm ci --no-audit --no-fund
+
+      - name: Conferir entradas
+        run: |
+          test -d "meteorologia-3d-engine/temas/$TEMA" || { echo "Tema inexistente: $TEMA"; exit 1; }
+          if [ -n "$ROTEIRO" ]; then test -f "$ROTEIRO" || { echo "Roteiro não encontrado: $ROTEIRO"; exit 1; }; fi
+
+      - name: Produzir vídeo (narração, render 3D, mixagem, capa, QA)
+        run: |
+          ARGS="--tema $TEMA --personagem $PERSONAGEM --cenario $CENARIO --saida output/edu3d --workers 3"
+          if [ -n "$ROTEIRO" ]; then ARGS="$ARGS --roteiro $ROTEIRO"; fi
+          python meteorologia-3d-engine/tools/produzir.py $ARGS
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "## Vídeo educativo 3D — $TEMA ($PERSONAGEM)"
+            echo '```json'; cat output/edu3d/RELATORIO.json 2>/dev/null; echo; cat output/edu3d/conferencia.json 2>/dev/null; echo '```'
+            echo "## Legenda da publicação"; echo '```'; cat output/edu3d/LEGENDA.txt 2>/dev/null; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-educativo-3d-${{ inputs.tema || 'alagamento' }}-${{ github.run_id }}
+          path: |
+            output/edu3d/VIDEO.mp4
+            output/edu3d/CAPA.jpg
+            output/edu3d/LEGENDA.txt
+            output/edu3d/FOLHA_CONTATO.jpg
+            output/edu3d/RELATORIO.json
+            output/edu3d/conferencia.json
+            output/edu3d/video_mudo_qa.json
+            output/edu3d/roteiro_usado.yaml
+          retention-days: 14
