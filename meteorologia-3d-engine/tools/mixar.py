@@ -82,7 +82,7 @@ def main():
     ap.add_argument("--narracao", required=True)
     ap.add_argument("--eventos", required=True)
     ap.add_argument("--saida", required=True)
-    ap.add_argument("--trilha-db", type=float, default=-17)
+    ap.add_argument("--trilha-db", type=float, default=-11)
     a = ap.parse_args()
 
     rng = np.random.default_rng(42)
@@ -94,7 +94,7 @@ def main():
     # ambiências contínuas guiadas pela animação (amostradas a 10 Hz)
     ch = curva(ev["trilhos"]["chuva"], 10, n)
     ag = curva(ev["trilhos"]["agua"], 10, n)
-    mix += chuva(n, rng) * (ch ** 1.3) * .045
+    mix += chuva(n, rng) * (ch ** 1.3) * .03
     mix += correnteza(n, rng) * ag * .03
 
     # efeitos pontuais
@@ -102,7 +102,7 @@ def main():
     for e in ev["sons"]:
         nome = e["som"]
         if nome == "trovao":
-            s = trovao(rng) * .45
+            s = trovao(rng) * .3
         else:
             if nome not in cache:
                 arq = SFX / f"{nome}.flac"
