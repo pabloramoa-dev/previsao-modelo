@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   radar:
-    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[cemaden-29-11-2026]')
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[cemaden-29-11-2026]') || contains(github.event.head_commit.message, '[sc-3d-reparar-2026-12-19]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -42,7 +42,13 @@ jobs:
         with: {python-version: '3.12'}
       - name: Data do disparo extraordinário
         if: github.event_name == 'push'
-        run: test "$(TZ=America/Sao_Paulo date +%F)" = "2026-11-29"
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          case "$COMMIT_MSG" in
+            *'[sc-3d-reparar-2026-12-19]'*) test "$(TZ=America/Sao_Paulo date +%F)" = "2026-12-19" ;;
+            *) test "$(TZ=America/Sao_Paulo date +%F)" = "2026-11-29" ;;
+          esac
       - run: pip install -q -r requirements/test.txt
       - name: Consultar boletim oficial e gerar avisos preventivos
         run: |
@@ -50,12 +56,17 @@ jobs:
           (PYTHONPATH=scripts/rede python -m radar.cemaden || (sleep 25 && PYTHONPATH=scripts/rede python -m radar.cemaden)) | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fila de avisos
         id: fila
+        env:
+          SOMENTE_SC: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[sc-3d-reparar-2026-12-19]') }}
         run: |
           python - <<'EOF' >> "$GITHUB_OUTPUT"
-          import json,yaml
+          import json,yaml,os
           d=json.load(open('output/radar_regional.json'))
           canais=yaml.safe_load(open('scripts/rede/radar.yml'))['canais']
           fila=[dict(e,repo=canais[e['canal']]['repo'],handle=canais[e['canal']]['handle'],historico=False) for e in d['edicoes'] if canais[e['canal']]['repo']]
+          if os.environ.get('SOMENTE_SC') == 'true':
+              fila=[e for e in fila if e['canal']=='previsao-sc' and e['id']=='cemaden-previsao-sc-2026-12-19-4259a0bcf7']
+              assert fila, 'Aviso original não está mais no boletim vigente; não republicar.'
           print('edicoes='+json.dumps(fila))
           print('total='+str(len(fila)))
           EOF
@@ -109,6 +120,7 @@ jobs:
           echo "PREVISAO_CONFIG_DIR=/tmp/canal/config" >> "$GITHUB_ENV"
 
       - name: Renderizar aviso preventivo (Bira e Bia)
+        if: matrix.item.canal != 'previsao-sc'
         env:
           ROTEIRO: ${{ matrix.item.arquivo }}
           HISTORICO: ${{ matrix.item.historico }}
@@ -119,6 +131,33 @@ jobs:
           QA_DUR_MIN=25 QA_DUR_MAX=100 python scripts/qa_video.py output/REEL.mp4   # alvo 45-75 s
           { echo "## Roteiro"; echo '```'; cat output/work_comunicado/roteiro.txt; echo '```';
             echo "## Legenda"; echo '```'; cat output/LEGENDA.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        if: matrix.item.canal == 'previsao-sc'
+        with: {node-version: "22"}
+      - name: Renderizar aviso preventivo SC exclusivamente em 3D
+        if: matrix.item.canal == 'previsao-sc'
+        env:
+          ROTEIRO: ${{ matrix.item.arquivo }}
+          QA_DUR_MIN: "10"
+          QA_DUR_MAX: "120"
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 https://github.com/pabloramoa-dev/previsao-sc.git /tmp/sc-3d
+          ROOT="$PWD"
+          cd /tmp/sc-3d
+          export PREVISAO_CONFIG_DIR="$PWD/config"
+          pip install -q -r requirements/test.txt -r requirements/comunicado.txt -r requirements/edu3d.txt
+          python -m playwright install --with-deps chromium
+          (cd meteorologia-3d-engine && npm ci --no-audit --no-fund)
+          timeout 1500 python meteorologia-3d-engine/tools/produzir.py --comunicado "$ROOT/$ROTEIRO" --cenario floripa --saida "$ROOT/output/edu3d" --workers 4 --escala 0.67
+          cd "$ROOT"
+          python -c "import json; assert json.load(open('output/edu3d/conferencia.json'))['ok']"
+          cp output/edu3d/VIDEO.mp4 output/REEL.mp4
+          cp output/edu3d/CAPA.jpg output/CAPA.jpg
+          cp output/edu3d/LEGENDA.txt output/LEGENDA.txt
+          test -s output/REEL.mp4 && test -s output/CAPA.jpg && test -s output/LEGENDA.txt
+          echo 'Render 3D SC verificado — sem fallback 2D' >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -146,6 +185,7 @@ jobs:
         run: |
           test -n "$REDE_TOKEN" || { echo "::error::Sem RADAR_REDE_TOKEN: edição não entregue ao canal."; exit 1; }
           TAG="radar-$ID-$GITHUB_RUN_ID"
+          if [[ "$HANDLE" == "previsaosc" ]]; then TAG="radar-3d-$ID-$GITHUB_RUN_ID"; fi
           ARQS="output/REEL.mp4"; [ -f output/CAPA.jpg ] && ARQS="$ARQS output/CAPA.jpg"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $ARQS --clobber
