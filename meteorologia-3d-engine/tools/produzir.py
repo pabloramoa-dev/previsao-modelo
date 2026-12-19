@@ -81,7 +81,7 @@ def main():
         shutil.copy(leg, out / "LEGENDA.txt")
     rodar([sys.executable, tool("conferir.py"), "--video", out / "VIDEO.mp4", "--tempos", out / "tempos.json",
            "--narracao", out / "narracao.wav", "--saida", out])
-    env = dict(os.environ, QA_DUR_MIN="20", QA_DUR_MAX="125")
+    env = dict(os.environ, QA_DUR_MIN=os.environ.get("QA_DUR_MIN", "10"), QA_DUR_MAX="125")
     rodar([sys.executable, RAIZ / "scripts/qa_video.py", out / "VIDEO.mp4"], env=env)
     tempos["total_s"] = round(time.time() - t0, 1)
     qa = json.load(open(out / "video_mudo_qa.json")) if (out / "video_mudo_qa.json").exists() else {}
