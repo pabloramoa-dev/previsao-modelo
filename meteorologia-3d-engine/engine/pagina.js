@@ -47,10 +47,16 @@ window.M3D = {
     mundo.renderer.compile(mundo.scene, mundo.camera);
     return { duracao: tempos.duracao, sons: this.tema.sons };
   },
-  quadro(t, qualidade = .9) {
+  /** refazer3d=false: reaproveita a cena 3D do quadro anterior e só redesenha a
+   *  camada 2D (legendas, placas, letreiro). É a animação "em dois" (12-15
+   *  quadros 3D/s com texto a 30 fps): quase metade do tempo de render. */
+  quadro(t, qualidade = .9, refazer3d = true) {
     const t0 = performance.now();
-    this.tema.atualizar(t);
-    this.mundo.renderer.render(this.mundo.scene, this.mundo.camera);
+    if (refazer3d || !this._ja) {
+      this.tema.atualizar(t);
+      this.mundo.renderer.render(this.mundo.scene, this.mundo.camera);
+      this._ja = true;
+    }
     ctx.drawImage(gl, 0, 0, W, H);
     this.tema.desenhar(ctx, t);
     const url = saida.toDataURL('image/jpeg', qualidade);

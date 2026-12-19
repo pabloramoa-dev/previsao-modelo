@@ -38,7 +38,10 @@ export function criarPersonagem(nome = 'bira', uf = 'RJ') {
   const meshes = [];
   const peca = (geo, m, pai, pos = [0, 0, 0], comContorno = true) => {
     const me = new THREE.Mesh(geo, m);
-    me.position.set(...pos); me.castShadow = true; me.receiveShadow = true;
+    // só peças grandes projetam sombra: dedos, olhos e boca não mudam a sombra
+    // e cada uma custaria mais um desenho no passe de sombras (CPU, sem GPU)
+    if (!geo.boundingSphere) geo.computeBoundingSphere();
+    me.position.set(...pos); me.castShadow = geo.boundingSphere.radius > .085; me.receiveShadow = true;
     if (comContorno) { const h = new THREE.Mesh(geo, hull); me.add(h); }
     pai.add(me); meshes.push(me); return me;
   };

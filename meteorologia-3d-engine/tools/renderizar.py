@@ -7,7 +7,7 @@ do tempo t; os JPEGs vão direto para o FFmpeg por pipe (sem PNG em disco).
       --roteiro temas/alagamento/roteiro.yaml --saida out/video_mudo.mp4
   python tools/renderizar.py ... --amostras 3,12.5,40 --pasta out/quadros   # só stills
 """
-import argparse, base64, functools, http.server, json, socketserver, subprocess, sys, threading, time
+import os, argparse, base64, functools, http.server, json, socketserver, subprocess, sys, threading, time
 from pathlib import Path
 
 import yaml
@@ -42,7 +42,7 @@ def abrir(pw, porta, args):
     pg = nav.new_page(viewport={"width": 540, "height": 960})
     pg.on("console", lambda m: m.type in ("error", "warning") and print("[js]", m.text, file=sys.stderr))
     pg.on("pageerror", lambda e: print("[js-erro]", e, file=sys.stderr))
-    pg.goto(f"http://127.0.0.1:{porta}/meteorologia-3d-engine/engine/index.html")
+    pg.goto(f"http://127.0.0.1:{porta}/meteorologia-3d-engine/engine/index.html" + ("?semaa" if os.environ.get("EDU3D_SEM_AA") else ""))
     pg.wait_for_function("window.M3D_PRONTO === true", timeout=60000)
     ep = RAIZ / "config/estado.yaml"
     est = yaml.safe_load(open(ep, encoding="utf-8")) if ep.exists() else {}
@@ -68,6 +68,7 @@ def main():
     ap.add_argument("--ini", type=float, default=0)
     ap.add_argument("--fim", type=float)
     ap.add_argument("--crf", type=int, default=19)
+    ap.add_argument("--passo", type=int, default=1, help="2 = 3D \"em dois\" (texto continua a 30 fps), ~2x mais rápido")
     ap.add_argument("--escala", type=float, default=1.0, help="resolução interna do 3D (0.67 = 720x1280, ~2x mais rápido)")
     ap.add_argument("--workers", type=int, default=1, help="navegadores em paralelo (1 por núcleo livre)")
     ap.add_argument("--capa", type=float, help="tempo (s) do quadro usado na capa")
@@ -104,7 +105,7 @@ def main():
                                    "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(a.crf),
                                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.saida], stdin=subprocess.PIPE)
             for i in range(n0, n1):
-                url = pg.evaluate("t => M3D.quadro(t, .9)", i / a.fps)
+                url = pg.evaluate("([t, r]) => M3D.quadro(t, .9, r)", [i / a.fps, (i % a.passo) == 0])
                 ff.stdin.write(base64.b64decode(url.split(",", 1)[1]))
                 if i % 60 == 0:
                     el = time.time() - t_ini
@@ -134,7 +135,7 @@ def paralelo(a):
     for i in range(a.workers):
         parte = saida.with_name(f"{saida.stem}_parte{i}.mp4"); partes.append(parte)
         cmd = [sys.executable, __file__, "--tema", a.tema, "--tempos", a.tempos, "--roteiro", a.roteiro,
-               "--saida", str(parte), "--fps", str(a.fps), "--ini", str(cortes[i]), "--fim", str(cortes[i + 1]), "--crf", str(a.crf), "--escala", str(a.escala)]
+               "--saida", str(parte), "--fps", str(a.fps), "--ini", str(cortes[i]), "--fim", str(cortes[i + 1]), "--crf", str(a.crf), "--escala", str(a.escala), "--passo", str(a.passo)]
         if a.handle:
             cmd += ["--handle", a.handle]
         procs.append(subprocess.Popen(cmd))

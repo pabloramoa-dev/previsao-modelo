@@ -34,9 +34,16 @@ def main():
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--escala", type=float, default=1.0)
+    ap.add_argument("--passo", type=int, default=None, help="2 = 3D em dois; padrão: 2 quando --escala < 1")
     a = ap.parse_args()
 
     out = Path(a.saida); out.mkdir(parents=True, exist_ok=True)
+    # Modo rápido (Actions, sem GPU): com escala < 1 o 3D anda "em dois" e sem
+    # antisserrilhado — ~3x mais rápido; legendas e placas seguem a 30 fps e nítidas.
+    if a.passo is None:
+        a.passo = 2 if a.escala < 1 else 1
+    if a.escala < 1:
+        os.environ.setdefault("EDU3D_SEM_AA", "1")
     if a.comunicado:     # alerta/comunicado em dupla da rede -> roteiro 3D
         cmd = [sys.executable, MOTOR / "tools/de_comunicado.py", a.comunicado, "--saida", out / "roteiro_3d.yaml",
                "--cenario", a.cenario or "cidade-rio"]
@@ -60,7 +67,7 @@ def main():
     rodar([sys.executable, tool("narrar.py"), rot_path, "--saida", out, "--fps", a.fps]); tempos["narracao_s"] = round(time.time() - t0, 1)
     t1 = time.time()
     rodar([sys.executable, tool("renderizar.py"), "--tema", a.tema, "--tempos", out / "tempos.json", "--roteiro", rot_path,
-           "--saida", out / "video_mudo.mp4", "--fps", a.fps, "--workers", a.workers, "--escala", a.escala]); tempos["render_s"] = round(time.time() - t1, 1)
+           "--saida", out / "video_mudo.mp4", "--fps", a.fps, "--workers", a.workers, "--escala", a.escala, "--passo", a.passo]); tempos["render_s"] = round(time.time() - t1, 1)
     sem_trilha = a.tema == "alerta" and not rot.get("trilha")     # alerta sem música, como no 2D
     rodar([sys.executable, tool("mixar.py"), "--narracao", out / "narracao.wav", "--eventos", out / "eventos_som.json", "--saida", out / "mix.wav"]
           + (["--trilha-db", "-120"] if sem_trilha else []))

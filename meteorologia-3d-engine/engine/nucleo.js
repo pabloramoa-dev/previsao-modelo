@@ -76,7 +76,7 @@ export const matriz = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) 
 
 // --------------------------------------------------------------- mundo
 export function criarMundo(canvas, escala = 1) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !(globalThis.SEM_AA), preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   renderer.setSize(Math.round(W * escala), Math.round(H * escala), false);
   renderer.shadowMap.enabled = true;
