@@ -33,6 +33,7 @@ def main():
     ap.add_argument("--personagem", default="bia")
     ap.add_argument("--cenario", default="rio-orla")
     ap.add_argument("--handle", default="previsaorj")
+    ap.add_argument("--titulo", default="AMANHÃ NO RIO", help="1ª linha do título/capa")
     a = ap.parse_args()
 
     snap = json.load(open(a.snapshot, encoding="utf-8"))
@@ -49,7 +50,7 @@ def main():
     rot = {
         "tema": "previsao-amanha", "personagem": a.personagem, "cenario": a.cenario, "handle": a.handle,
         "titulo": f"Previsão para amanhã, {DIAS[d.weekday()]} {d:%d/%m}",
-        "titulo_capa": ["AMANHÃ NO RIO", f"{DIAS[d.weekday()]} {d:%d/%m}"],
+        "titulo_capa": [a.titulo, f"{DIAS[d.weekday()]} {d:%d/%m}"],
         "selo_capa": "PREVISÃO DAS 18H", "tempo_capa": 26.5,
         "camera_capa": {"p": [-3.5, 1.35, 12.6], "a": [-5.0, 1.75, 8.8], "fov": 46},
         "pausa_falas": .3, "pausa_cenas": .3,

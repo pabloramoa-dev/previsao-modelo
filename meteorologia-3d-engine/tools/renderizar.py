@@ -50,7 +50,7 @@ def abrir(pw, porta, args):
     est.setdefault("handle", rot0.get("handle", "previsaorj")); est.setdefault("uf", rot0.get("uf", "RJ"))
     cfg = {"tempos": json.load(open(args.tempos, encoding="utf-8")),
            "roteiro": yaml.safe_load(open(args.roteiro, encoding="utf-8")),
-           "tema": args.tema, "handle": args.handle or est.get("handle", "previsaorj"), "uf": est.get("uf", "RJ")}
+           "tema": args.tema, "escala": args.escala, "handle": args.handle or est.get("handle", "previsaorj"), "uf": est.get("uf", "RJ")}
     info = pg.evaluate("cfg => M3D.preparar(cfg)", cfg)
     return nav, pg, info
 
@@ -68,6 +68,7 @@ def main():
     ap.add_argument("--ini", type=float, default=0)
     ap.add_argument("--fim", type=float)
     ap.add_argument("--crf", type=int, default=19)
+    ap.add_argument("--escala", type=float, default=1.0, help="resolução interna do 3D (0.67 = 720x1280, ~2x mais rápido)")
     ap.add_argument("--workers", type=int, default=1, help="navegadores em paralelo (1 por núcleo livre)")
     ap.add_argument("--capa", type=float, help="tempo (s) do quadro usado na capa")
     ap.add_argument("--capa-saida", default="CAPA.jpg")
@@ -133,7 +134,7 @@ def paralelo(a):
     for i in range(a.workers):
         parte = saida.with_name(f"{saida.stem}_parte{i}.mp4"); partes.append(parte)
         cmd = [sys.executable, __file__, "--tema", a.tema, "--tempos", a.tempos, "--roteiro", a.roteiro,
-               "--saida", str(parte), "--fps", str(a.fps), "--ini", str(cortes[i]), "--fim", str(cortes[i + 1]), "--crf", str(a.crf)]
+               "--saida", str(parte), "--fps", str(a.fps), "--ini", str(cortes[i]), "--fim", str(cortes[i + 1]), "--crf", str(a.crf), "--escala", str(a.escala)]
         if a.handle:
             cmd += ["--handle", a.handle]
         procs.append(subprocess.Popen(cmd))

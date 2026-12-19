@@ -245,8 +245,49 @@ function coqueiro(lote, x, z, r, y = 0) {
   for (let i = 0; i < 6; i++) lote.add(new THREE.BoxGeometry(.35, .06, 2.0), i % 2 ? '#3f8743' : '#5fae52', matriz(tx + Math.sin(i) * .6, ty - .2, z + Math.cos(i) * .6, -.35, i * 1.05, 0));
 }
 
+// Ponte Hercílio Luz (Florianópolis) em low poly: duas torres, as correntes
+// em curva entre elas, os pendurais e o tabuleiro ligando a ilha ao continente.
+function ponteHercilioLuz(lote, r) {
+  const x = 8, z0 = -22.5, z1 = -50, zA = -30, zB = -42, yD = 3.2, hT = 17;
+  const cinza = '#c9ced4', escuro = '#7d858e';
+  lote.caixa(3.4, .45, z0 - z1, x, yD, (z0 + z1) / 2, escuro);
+  lote.caixa(3.0, .47, z0 - z1, x, yD + .02, (z0 + z1) / 2, '#4a4f55');
+  for (const zt of [zA, zB]) {
+    for (const dx of [-1.5, 1.5]) lote.add(new THREE.BoxGeometry(.5, hT, .7), cinza, matriz(x + dx, hT / 2 - 1.5, zt, 0, 0, -dx * .02));
+    for (const h of [yD + 1.2, hT * .55, hT - 2.2]) lote.caixa(3.4, .35, .5, x, h, zt, cinza);
+    lote.caixa(2.2, 1.6, 2.2, x, -1.0, zt, '#9a958b');
+  }
+  // correntes (catenária) e pendurais
+  const yCabo = zz => {
+    if (zz > zA) return lerp(yD + 1, hT - 1.6, (z0 - zz) / (z0 - zA));
+    if (zz < zB) return lerp(hT - 1.6, yD + 1, (zB - zz) / (zB - z1));
+    const u = (zz - zA) / (zB - zA);
+    return yD + 1.1 + (hT - 1.6 - yD - 1.1) * Math.pow(2 * u - 1, 2);
+  };
+  for (const dx of [-1.55, 1.55]) {
+    let prev = null;
+    for (let zz = z0; zz >= z1 - .01; zz -= .9) {
+      const p = new THREE.Vector3(x + dx, yCabo(zz), zz);
+      if (prev) {
+        const len = p.distanceTo(prev), c = p.clone().add(prev).multiplyScalar(.5);
+        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().sub(prev).normalize());
+        lote.add(new THREE.CylinderGeometry(.13, .13, len, 5), cinza, new THREE.Matrix4().compose(c, q, new THREE.Vector3(1, 1, 1)));
+      }
+      const hp = yCabo(zz) - yD;
+      if (hp > .8) lote.add(new THREE.CylinderGeometry(.03, .03, hp, 4), cinza, matriz(x + dx, yD + hp / 2, zz));
+      prev = p;
+    }
+  }
+  // casario na ilha, atrás da ponte
+  for (let xx = -30; xx < 31; xx += 4.5) if (Math.abs(xx - x) > 4) {
+    const h = 2.5 + r() * 6;
+    lote.caixa(3.2, h, 3.2, xx + r(), h / 2 - .3, -52.5 - r() * 2, COR.predio[Math.floor(r() * COR.predio.length)]);
+  }
+}
+
 export function criarCidade(scene, opts = {}) {
-  const orla = opts.cenario === 'rio-orla';
+  const floripa = opts.cenario === 'floripa';
+  const orla = opts.cenario === 'rio-orla' || floripa;
   JAN = { acesas: new Lote(), apagadas: new Lote() };
   const grupo = new THREE.Group();
   scene.add(grupo);
@@ -321,8 +362,9 @@ export function criarCidade(scene, opts = {}) {
   // árvores
   for (let i = 0; i < 16; i++) arvore(obj, X0 + 2 + r() * (-9 - X0), 1 + r() * 11, .9 + r() * .5, r);
   for (let z = F - 3; z > L.margem[1] + 2; z -= 7) { if (z > L.cruz[0] - 1 && z < L.cruz[1] + 1) continue; if (z < -1) arvore(obj, -5.4, z, .75, r, .15); arvore(obj, 5.4, z - 2, .75, r, .15); }
-  for (let x = X0 + 2; x < X1; x += 5) if (Math.abs(x) > 6) { if (orla) coqueiro(obj, x + r(), -23.2 - r() * 1.5, r, B); else arvore(obj, x + r(), (L.margem[0] + L.margem[1]) / 2, .8, r, B); }
-  if (orla) {   // Pão de Açúcar e Morro da Urca saindo da baía, com o bondinho
+  for (let x = X0 + 2; x < X1; x += 5) if (Math.abs(x) > 6) { if (orla && !floripa) coqueiro(obj, x + r(), -23.2 - r() * 1.5, r, B); else if (floripa) arvore(obj, x + r(), -24 - r(), .8, r, B); else arvore(obj, x + r(), (L.margem[0] + L.margem[1]) / 2, .8, r, B); }
+  if (floripa) ponteHercilioLuz(obj, r);
+  if (orla && !floripa) {   // Pão de Açúcar e Morro da Urca saindo da baía, com o bondinho
     const pao = new THREE.SphereGeometry(1, 9, 7); const pp = pao.attributes.position;
     for (let i = 0; i < pp.count; i++) { const k = 1 + (r() - .5) * .08; pp.setXYZ(i, pp.getX(i) * k, pp.getY(i), pp.getZ(i) * k); }
     obj.add(pao, '#6f8f6a', matriz(7, -1, -52, 0, .4, -.12, 5.2, 15, 5.6));

@@ -68,7 +68,7 @@ jobs:
       - name: Dependências
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q ffmpeg espeak-ng fonts-noto-color-emoji
+          sudo apt-get install -y -q ffmpeg espeak-ng fonts-noto-color-emoji libpango1.0-dev libcairo2-dev pkg-config
           pip install -r requirements/edu3d.txt
           python -m playwright install --with-deps chromium
           cd meteorologia-3d-engine && npm ci --no-audit --no-fund
@@ -80,7 +80,7 @@ jobs:
 
       - name: Produzir vídeo (narração, render 3D, mixagem, capa, QA)
         run: |
-          ARGS="--tema $TEMA --personagem $PERSONAGEM --cenario $CENARIO --saida output/edu3d --workers 4"
+          ARGS="--tema $TEMA --personagem $PERSONAGEM --cenario $CENARIO --saida output/edu3d --workers 4 --escala 0.67"
           if [ -n "$ROTEIRO" ]; then ARGS="$ARGS --roteiro $ROTEIRO"; fi
           python meteorologia-3d-engine/tools/produzir.py $ARGS
 

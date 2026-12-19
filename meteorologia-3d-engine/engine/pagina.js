@@ -13,11 +13,13 @@ const gl = document.getElementById('gl');
 const saida = document.getElementById('saida');
 saida.width = W; saida.height = H;
 const ctx = saida.getContext('2d');
+ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
 
 window.M3D = {
-  async preparar({ tempos, roteiro, tema, handle = roteiro?.handle || 'previsaorj', uf = 'RJ', fontes = '/hyperframes/assets/fonts' }) {
+  async preparar({ tempos, roteiro, tema, handle = roteiro?.handle || 'previsaorj', uf = 'RJ', fontes = '/hyperframes/assets/fonts', escala = 1 }) {
     await carregarFontes(fontes);
-    const mundo = criarMundo(gl);
+    gl.width = Math.round(W * escala); gl.height = Math.round(H * escala);
+    const mundo = criarMundo(gl, escala);
     const cidade = criarCidade(mundo.scene, { cenario: roteiro.cenario });
     const nuvens = criarNuvens(mundo.scene);
     const chuva = criarChuva(mundo.scene);

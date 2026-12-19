@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--saida", default=str(RAIZ / "output/edu3d"))
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--escala", type=float, default=1.0)
     a = ap.parse_args()
 
     out = Path(a.saida); out.mkdir(parents=True, exist_ok=True)
@@ -49,7 +50,7 @@ def main():
     rodar([sys.executable, tool("narrar.py"), rot_path, "--saida", out, "--fps", a.fps]); tempos["narracao_s"] = round(time.time() - t0, 1)
     t1 = time.time()
     rodar([sys.executable, tool("renderizar.py"), "--tema", a.tema, "--tempos", out / "tempos.json", "--roteiro", rot_path,
-           "--saida", out / "video_mudo.mp4", "--fps", a.fps, "--workers", a.workers]); tempos["render_s"] = round(time.time() - t1, 1)
+           "--saida", out / "video_mudo.mp4", "--fps", a.fps, "--workers", a.workers, "--escala", a.escala]); tempos["render_s"] = round(time.time() - t1, 1)
     rodar([sys.executable, tool("mixar.py"), "--narracao", out / "narracao.wav", "--eventos", out / "eventos_som.json", "--saida", out / "mix.wav"])
     rodar(["ffmpeg", "-y", "-loglevel", "error", "-i", out / "video_mudo.mp4", "-i", out / "mix.wav",
            "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",

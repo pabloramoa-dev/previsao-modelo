@@ -75,10 +75,10 @@ export const matriz = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) 
     new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 
 // --------------------------------------------------------------- mundo
-export function criarMundo(canvas) {
+export function criarMundo(canvas, escala = 1) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
-  renderer.setSize(W, H, false);
+  renderer.setSize(Math.round(W * escala), Math.round(H * escala), false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -111,7 +111,7 @@ export function criarMundo(canvas) {
   const sol = new THREE.DirectionalLight('#fff1d6', 2.6);
   sol.position.set(-30, 55, 35);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.mapSize.set(escala < 1 ? 1024 : 2048, escala < 1 ? 1024 : 2048);
   const sc = sol.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 55; sc.bottom = -45; sc.near = 10; sc.far = 160;
   sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03; sol.shadow.radius = 3;
   scene.add(sol, sol.target);
