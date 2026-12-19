@@ -27,7 +27,7 @@ window.M3D = {
     const bira = criarPersonagem(roteiro.personagem || 'bira', uf);
     mundo.scene.add(bira.raiz);
     const E = {
-      mundo, cidade, tempos, roteiro, handle, raio, estado: { urbano: -1, rio: -1.6 },
+      mundo, cidade, tempos, roteiro, handle, raio, nuvensObj: nuvens, estado: { urbano: -1, rio: -1.6 },
       camera: (planos, t) => cam(mundo, planos, t),
       clima: (s, f) => aplicarClima(mundo, s, f),
       ceuHora: (h, n, f) => aplicarCeuHora(mundo, h, n, f),

@@ -294,13 +294,18 @@ export function quadro(ctx, dados, t0, t1, t) {
     const yy = y + 130 + i * lh + lh / 2 - 6;
     ctx.save(); ctx.globalAlpha = clamp(a * 1.3) * k; ctx.translate((1 - k) * 60, 0);
     if (i % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(x + 20, yy - lh / 2 + 8, w - 40, lh - 8); }
-    iconeTempo(ctx, x + 70, yy - 6, .8, { nuvens: c.prob_chuva > 30 ? 1 : .5, chuva: c.prob_chuva >= 45 ? 1 : 0 });
-    ctx.textAlign = 'left'; ctx.fillStyle = BRANCO; ctx.font = '700 46px Poppins';
+    const temProb = c.prob_chuva != null, mm = c.chuva_mm ?? 0;
+    const chove = temProb ? c.prob_chuva >= 45 : mm >= 5;
+    iconeTempo(ctx, x + 70, yy - 6, .8, { nuvens: (temProb ? c.prob_chuva > 30 : mm >= 1) ? 1 : .5, chuva: chove ? 1 : 0 });
+    ctx.textAlign = 'left'; ctx.fillStyle = BRANCO;
+    let fs = 46; ctx.font = `700 ${fs}px Poppins`;
+    while (ctx.measureText(c.nome).width > w - 560 && fs > 30) { fs -= 2; ctx.font = `700 ${fs}px Poppins`; }
     ctx.fillText(c.nome, x + 130, yy);
     ctx.textAlign = 'right';
-    ctx.font = '700 44px Poppins'; ctx.fillStyle = '#8fd3ff'; ctx.fillText(`${c.min}°`, x + w - 330, yy);
-    ctx.font = '900 54px Poppins'; ctx.fillStyle = '#ff8a5b'; ctx.fillText(`${c.max}°`, x + w - 200, yy);
-    ctx.font = '800 44px Barlow'; ctx.fillStyle = c.prob_chuva >= 45 ? '#58c4ff' : 'rgba(255,255,255,.75)'; ctx.fillText(`${c.prob_chuva}%`, x + w - 48, yy + 2);
+    ctx.font = '700 44px Poppins'; ctx.fillStyle = '#8fd3ff'; ctx.fillText(`${c.min}°`, x + w - 360, yy);
+    ctx.font = '900 54px Poppins'; ctx.fillStyle = '#ff8a5b'; ctx.fillText(`${c.max}°`, x + w - 225, yy);
+    const txtChuva = temProb ? `${c.prob_chuva}%` : `${String(Math.round(mm * 10) / 10).replace('.', ',')} mm`;
+    ctx.font = '800 44px Barlow'; ctx.fillStyle = chove ? '#58c4ff' : 'rgba(255,255,255,.75)'; ctx.fillText(txtChuva, x + w - 48, yy + 2);
     ctx.restore();
   });
   ctx.restore();

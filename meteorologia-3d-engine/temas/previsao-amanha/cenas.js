@@ -38,7 +38,12 @@ export function criarTema(E) {
     if (f.tipo === 'gancho') return 'destaque';
     return 'dica';
   });
-  const horaChuva = (() => { const c = falas.find(f => f.dados?.tema === 'chuva'); const n = parseInt(c?.dados?.numero); return isNaN(n) ? 15 : n; })();
+  const horaChuva = (() => {
+    const c = falas.find(f => f.dados?.tema === 'chuva'); const mh = String(c?.dados?.numero || '').match(/^(\d{1,2})h$/);
+    if (mh && +mh[1] < 24) return +mh[1];   // só quando o destaque é um horário ("15h"), não "26 mm"
+    const pico = H.reduce((m, x) => (x.mm > m.mm && x.h >= 9 ? x : m), { mm: 0, h: 15 });   // sem hora no texto: pico de chuva do dia
+    return pico.mm > 0 ? pico.h : 15;
+  })();
   // hora mais quente do dia (para o momento do calor)
   const hQuente = H.reduce((m, x) => ((x.sens ?? x.temp) > (m.sens ?? m.temp) ? x : m), H[0]).h;
   const FAIXA = {
@@ -64,6 +69,11 @@ export function criarTema(E) {
     dica: (a, b) => [{ t0: a, t1: b, de: { p: [-3.4, 1.7, 13.2], a: [-5.0, 1.78, 8.8], fov: 42 }, ate: { p: [-3.7, 1.7, 12.0], a: [-5.0, 1.8, 8.8], fov: 40 } }],
     cta: (a, b) => [{ t0: a, t1: b, de: { p: [-3.6, 1.75, 12.4], a: [-5.0, 1.8, 8.8], fov: 40 }, ate: { p: [-1.6, 4.2, 17.5], a: [-4.2, 1.7, 5.5], fov: 46 } }],
   };
+  const ab = R.camera_abertura;   // cenário pode trazer o seu enquadramento de abertura
+  if (ab) SHOTS.abertura = (a, b) => [{ t0: a, t1: 3.4, de: ab.de, ate: ab.ate, tremor: .02 },
+    { t0: 3.4, t1: falas[0].t1 - .8, de: ab.ate, ate: { p: [-2.6, 1.85, 15.0], a: [-5.0, 1.45, 7.5], fov: 40 }, curva: x => easeOut(x) * .9 + easeIO(x) * .1, tremor: .02 },
+    { t0: falas[0].t1 - .8, t1: b, de: { p: [-2.6, 1.85, 15.0], a: [-5.0, 1.45, 7.5], fov: 40 }, ate: { p: [-3.3, 1.7, 13.0], a: [-5.0, 1.5, 8.8], fov: 36 } }];
+  if (E.nuvensObj) E.nuvensObj.grupo.position.y = R.nuvens_acima ?? 8;   // nuvens acima das tomadas aéreas
   const planos = cenas.flatMap((_, i) => SHOTS[tipo[i]](tIni(i), tFim(i)));
 
   // ------------------------------------------- gestos e humor
@@ -87,11 +97,12 @@ export function criarTema(E) {
   let comparacao = null;
   falas.forEach((f, i) => {
     if (f.dados?.numero) destaques.push({ t0: f.t0 + .25, t1: f.t1 + .1, linhas: [f.dados.numero, f.dados.sub || ''] });
-    const m = f.legenda.match(/(sobem|caem|descem) cerca de (\d+) graus/);
+    const m = f.legenda.match(/(sobem|sobe|caem|cai|descem|desce) cerca de (\d+) graus/);
     if (m) {
-      const p = f.palavras.find(w => /^(sobem|caem|descem)/.test(w.w));
-      const sobe = m[1] === 'sobem';
-      comparacao = { txt: `${sobe ? '▲ +' : '▼ −'}${m[2]}° EM RELAÇÃO A HOJE`, t0: p ? p.t0 : f.t0 + 2, t1: f.t1 + .2, cor: sobe ? '#e94f37' : '#3a86c8' };
+      const p = f.palavras.find(w => /^(sobem|sobe|caem|cai|descem|desce)$/.test(w.w));
+      const sobe = /^sobe/.test(m[1]);
+      const sens = /sensação[^.]*$/i.test(f.legenda.slice(0, m.index));
+      comparacao = { txt: `${sobe ? '▲ +' : '▼ −'}${m[2]}° ${sens ? 'DE SENSAÇÃO VS HOJE' : 'EM RELAÇÃO A HOJE'}`, t0: p ? p.t0 : f.t0 + 2, t1: f.t1 + .2, cor: sobe ? '#e94f37' : '#3a86c8' };
     }
     if (tipo[i] === 'dica') {
       const acha = re => f.palavras.find(w => re.test(w.w.toLowerCase()));
