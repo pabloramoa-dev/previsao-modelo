@@ -120,7 +120,7 @@ export function rotulo(ctx, camera, ponto, texto, alpha, { cor = TEAL, dy = -150
   ctx.translate(bx + w / 2, by + h / 2); ctx.scale(e, e);
   ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
   pilula(ctx, -w / 2, -h / 2, w, h, 28); ctx.fillStyle = cor; ctx.fill();
-  ctx.shadowColor = 'transparent';
+  ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0;
   ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
   ctx.fillStyle = corTexto; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(texto, 0, sub ? -tam * .38 : 2);
@@ -143,15 +143,17 @@ export function destaque(ctx, linhas, t0, t1, t, { y = 410, cor = AMARELO, icone
   const w = Math.max(w1, w2) + 120 + (icone ? 150 : 0), h = linhas[1] ? 300 : 230;
   ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
   pilula(ctx, -w / 2, -h / 2, w, h, 48); ctx.fillStyle = INK; ctx.fill();
-  ctx.shadowColor = 'transparent'; ctx.lineWidth = 9; ctx.strokeStyle = cor; ctx.stroke();
+  ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 9; ctx.strokeStyle = cor; ctx.stroke();
   const ox = icone ? 70 : 0;
   if (icone) icone(ctx, -w / 2 + 110, 0, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = cor; ctx.font = '900 176px Poppins';
   // brilho "respirando"
+  // brilho só no número, centrado (sem deslocamento) e desligado logo depois
+  ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
   ctx.shadowColor = cor; ctx.shadowBlur = 18 + 10 * Math.sin(t * 6);
   ctx.fillText(linhas[0], ox, linhas[1] ? -40 : 6);
-  ctx.shadowBlur = 0;
+  ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.shadowBlur = 0;
   if (linhas[1]) { ctx.fillStyle = BRANCO; ctx.font = '700 54px Poppins'; ctx.fillText(linhas[1], ox, 92); }
   ctx.restore();
 }
@@ -225,7 +227,7 @@ export function cta(ctx, handle, t0, t) {
     const w = ctx.measureText(txt).width + 110;
     ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
     pilula(ctx, -w / 2, -58, w, 116, 58); ctx.fillStyle = cor; ctx.fill();
-    ctx.shadowColor = 'transparent'; ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
     ctx.fillStyle = BRANCO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 4);
     ctx.restore();
   });
@@ -283,7 +285,7 @@ export function quadro(ctx, dados, t0, t1, t) {
   ctx.translate(W / 2, y + h / 2); ctx.scale(e, e); ctx.translate(-W / 2, -(y + h / 2));
   ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
   pilula(ctx, x, y, w, h, 44); ctx.fillStyle = 'rgba(18,46,67,.94)'; ctx.fill();
-  ctx.shadowColor = 'transparent'; ctx.lineWidth = 7; ctx.strokeStyle = AMARELO; ctx.stroke();
+  ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 7; ctx.strokeStyle = AMARELO; ctx.stroke();
   ctx.fillStyle = AMARELO; ctx.font = '800 58px Barlow'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText(dados.titulo || 'AMANHÃ NA REGIÃO', x + 48, y + 70);
   ctx.font = '800 34px Barlow'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'right';
@@ -321,7 +323,7 @@ export function dicas(ctx, itens, t) {
     ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(e, e);
     ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
     ctx.fillStyle = 'rgba(18,46,67,.92)'; ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowColor = 'transparent'; ctx.lineWidth = 7; ctx.strokeStyle = AMARELO; ctx.stroke();
+    ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 7; ctx.strokeStyle = AMARELO; ctx.stroke();
     if (it.tipo === 'agua') {
       ctx.fillStyle = '#58c4ff'; pilula(ctx, -34, -50, 68, 110, 18); ctx.fill();
       ctx.fillStyle = '#d9f2ff'; ctx.fillRect(-14, -74, 28, 26); ctx.fillStyle = BRANCO; ctx.fillRect(-26, -12, 52, 26);
