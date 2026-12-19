@@ -53,10 +53,10 @@ def main() -> None:
     ap.add_argument('--publicar', action='store_true')
     a = ap.parse_args()
 
-    # RJ: apenas o resumo diário local das 14h pode publicar alertas.
+    # RJ e SulFlu: apenas o resumo diário local das 14h pode publicar alertas.
     # Também protege reexecuções de workflows antigos que clonam este script.
-    if a.handle.lstrip('@').casefold() == 'previsaorj':
-        print('BLOQUEADO: @previsaorj usa somente o resumo diário de alertas das 14h BRT')
+    if a.handle.lstrip('@').casefold() in {'previsaorj', 'previsaosulflu'}:
+        print(f'BLOQUEADO: @{a.handle.lstrip("@")} usa somente o resumo diário de alertas das 14h BRT')
         return
 
     if not url_permitida(a.video_url) or (a.capa_url and not url_permitida(a.capa_url)):
