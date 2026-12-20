@@ -136,7 +136,8 @@ export function destaque(ctx, linhas, t0, t1, t, { y = 410, cor = AMARELO, icone
   const e = backOut(clamp((t - t0) / .45));
   ctx.save();
   ctx.translate(W / 2, y); ctx.scale(e, e); ctx.globalAlpha = clamp(a * 1.4);
-  ctx.font = '900 176px Poppins';
+  let fs1 = 176; ctx.font = `900 ${fs1}px Poppins`;
+  while (ctx.measureText(linhas[0]).width > W - 260 && fs1 > 90) { fs1 -= 6; ctx.font = `900 ${fs1}px Poppins`; }
   const w1 = ctx.measureText(linhas[0]).width;
   let fs2 = 54; ctx.font = `700 ${fs2}px Poppins`;
   const maxW = W - 100 - 120 - (icone ? 150 : 0);
@@ -149,7 +150,7 @@ export function destaque(ctx, linhas, t0, t1, t, { y = 410, cor = AMARELO, icone
   const ox = icone ? 70 : 0;
   if (icone) icone(ctx, -w / 2 + 110, 0, t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = cor; ctx.font = '900 176px Poppins';
+  ctx.fillStyle = cor; ctx.font = `900 ${fs1}px Poppins`;
   // brilho "respirando"
   // brilho só no número, centrado (sem deslocamento) e desligado logo depois
   ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
@@ -189,9 +190,11 @@ export function marca(ctx, handle, t, dur) {
   ctx.save();
   ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(60, 150, W - 120, 8);
   ctx.fillStyle = AMARELO; ctx.fillRect(60, 150, (W - 120) * clamp(t / dur), 8);
-  ctx.font = '800 40px Barlow'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(18,46,67,.7)'; ctx.strokeText('@' + handle, W - 60, 200);
-  ctx.fillStyle = BRANCO; ctx.fillText('@' + handle, W - 60, 200);
+  if (handle) {
+    ctx.font = '800 40px Barlow'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(18,46,67,.7)'; ctx.strokeText('@' + handle, W - 60, 200);
+    ctx.fillStyle = BRANCO; ctx.fillText('@' + handle, W - 60, 200);
+  }
   ctx.restore();
 }
 

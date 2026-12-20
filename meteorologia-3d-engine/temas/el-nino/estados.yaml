@@ -1,0 +1,23 @@
+# Fala do estado (parte personalizada do vídeo do El Niño).
+# Base: notas técnicas do Cemaden/INMET e Painel El Niño 2026-2027 —
+# Sul com mais chuva, Norte/Nordeste com menos, calor acima da média.
+# {estado} vira o nome do estado; "no"/"em" vem de `prep`.
+padrao:
+  sul: "{prep} {estado}, isso significa mais risco de chuva volumosa, cheia de rios e temporais com raios, granizo e vento forte."
+  norte_nordeste: "{prep} {estado}, o El Niño tende a deixar a chuva abaixo da média e o calor mais forte, com mais risco de estiagem."
+  centro_sudeste: "{prep} {estado}, a tendência é de calor acima da média, e a chuva pode vir irregular: temporais fortes alternando com dias secos."
+estados:
+  sc: {nome: "Santa Catarina", prep: "Aqui em"}
+  pr: {nome: "Paraná", prep: "Aqui no"}
+  rs:
+    nome: "Rio Grande do Sul"
+    prep: "Aqui no"
+    fala: "No Rio Grande do Sul, o norte do estado recebeu muita chuva, enquanto a metade sul ficou abaixo da média. O El Niño aumenta as chances, mas não decide onde cada chuva cai."
+  sp: {nome: "São Paulo", prep: "Aqui em"}
+  rj: {nome: "Rio de Janeiro", prep: "Aqui no"}
+  mg: {nome: "Minas Gerais", prep: "Aqui em"}
+  es: {nome: "Espírito Santo", prep: "Aqui no"}
+  df: {nome: "Distrito Federal", prep: "Aqui no"}
+  ba: {nome: "Bahia", prep: "Aqui na"}
+  pe: {nome: "Pernambuco", prep: "Aqui em"}
+  se: {nome: "Sergipe", prep: "Aqui em"}

@@ -48,6 +48,9 @@ def abrir(pw, porta, args):
     est = yaml.safe_load(open(ep, encoding="utf-8")) if ep.exists() else {}
     rot0 = yaml.safe_load(open(args.roteiro, encoding="utf-8"))
     est.setdefault("handle", rot0.get("handle", "previsaorj")); est.setdefault("uf", rot0.get("uf", "RJ"))
+    for k in ("uf", "handle"):      # o roteiro manda (vídeo feito para outro canal)
+        if rot0.get(k):
+            est[k] = rot0[k]
     cfg = {"tempos": json.load(open(args.tempos, encoding="utf-8")),
            "roteiro": yaml.safe_load(open(args.roteiro, encoding="utf-8")),
            "tema": args.tema, "escala": args.escala, "handle": args.handle or est.get("handle", "previsaorj"), "uf": est.get("uf", "RJ")}

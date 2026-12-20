@@ -41,7 +41,8 @@ window.M3D = {
       particulas: (o) => criarParticulas(mundo.scene, o), atualizarParticulas,
     };
     const mod = await import(`../temas/${tema}/cenas.js`);
-    this.tema = mod.criarTema(E);
+    if (mod.precisa?.includes('mundo')) E.mundoTopo = await (await fetch('/meteorologia-3d-engine/node_modules/world-atlas/countries-110m.json')).json();
+    this.tema = await mod.criarTema(E);
     this.mundo = mundo; this.bira = bira; this.E = E;
     this.ms = [];
     mundo.renderer.compile(mundo.scene, mundo.camera);
@@ -53,8 +54,10 @@ window.M3D = {
   quadro(t, qualidade = .9, refazer3d = true) {
     const t0 = performance.now();
     if (refazer3d || !this._ja) {
-      this.tema.atualizar(t);
-      this.mundo.renderer.render(this.mundo.scene, this.mundo.camera);
+      // o tema pode trocar de cenário (ex.: estúdio com globo/mapa): {cena, cam}
+      const r = this.tema.atualizar(t);
+      if (r && r.cena && r.cam) this.mundo.renderer.render(r.cena, r.cam);
+      else this.mundo.renderer.render(this.mundo.scene, this.mundo.camera);
       this._ja = true;
     }
     ctx.drawImage(gl, 0, 0, W, H);
@@ -65,7 +68,7 @@ window.M3D = {
   },
   /** capa 1080x1920: quadro 3D do tema + título grande, sem legendas */
   capa(t, linhas, cam = null, selo = 'METEOROLOGIA EM 3D') {
-    this.tema.atualizar(t);
+    const rc = this.tema.atualizar(t);
     if (cam) { const c = this.mundo.camera; c.position.set(...cam.p); c.fov = cam.fov || 50; c.updateProjectionMatrix(); c.lookAt(...cam.a); }
     this.mundo.renderer.render(this.mundo.scene, this.mundo.camera);
     ctx.drawImage(gl, 0, 0, W, H);

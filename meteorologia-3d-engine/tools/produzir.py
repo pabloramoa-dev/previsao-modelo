@@ -78,7 +78,7 @@ def main():
         t_capa = rot["tempo_capa"]
     else:   # meio da penúltima fala (a apresentadora de frente, explicando)
         fl = [f for c in json.load(open(out / "tempos.json"))["cenas"] for f in c["falas"]]
-        alvo = fl[-2] if len(fl) > 1 else fl[0]
+        alvo = next((f for f in fl if rot.get("capa_cena") and f.get("cena") == rot["capa_cena"]), None) or (fl[-2] if len(fl) > 1 else fl[0])
         t_capa = round((alvo["t0"] + alvo["t1"]) / 2, 2)
     (out / "capa_ms.txt").write_text(str(int(t_capa * 1000)))
     rodar([sys.executable, tool("renderizar.py"), "--tema", a.tema, "--tempos", out / "tempos.json", "--roteiro", rot_path,

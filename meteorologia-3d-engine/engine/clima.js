@@ -56,10 +56,10 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vect
  * intensidade 0..1; centro = ponto à frente da câmera; chao(x,z) = altura do
  * chão/água naquele ponto (a gota some ao tocar).
  */
-export function atualizarChuva(C, t, intensidade, centro, chao, vento = .18, cam = null) {
+export function atualizarChuva(C, t, intensidade, centro, chao, vento = .18, cam = null, raio = 16, topo = 22) {
   const k = clamp(intensidade);
   const n = Math.floor(C.N * Math.pow(k, .8));
-  const raio = 16, topo = 22, vel = 15;
+  const vel = 15;
   _q.setFromEuler(_e.set(0, 0, vento));
   let j = 0;
   for (let i = 0; i < n; i++) {
@@ -86,7 +86,7 @@ export function atualizarChuva(C, t, intensidade, centro, chao, vento = .18, cam
     const [a, b, c] = C.sem[i * 5 % C.N];
     const per = .45;
     const ph = ((t + c * per) % per) / per;
-    const x = centro.x + (a - .5) * 18, z = centro.z + (b - .5) * 18;
+    const x = centro.x + (a - .5) * raio * 1.1, z = centro.z + (b - .5) * raio * 1.1;
     const s = .3 + ph * 2.2;
     _p.set(x, chao(x, z) + .02, z); _s.set(s, 1, s);
     _m.compose(_p, new THREE.Quaternion(), ph > .92 ? _s.set(0, 0, 0) : _s);
