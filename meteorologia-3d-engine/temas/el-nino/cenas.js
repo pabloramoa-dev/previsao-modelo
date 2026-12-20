@@ -28,9 +28,13 @@ export function criarTema(E) {
   mapa.grupo.position.y = -40;               // o mapa fica "embaixo" do globo no estúdio
   const chuvaMapa = criarChuva(S.scene, 1400);
   chuvaMapa.resp.visible = false;   // sem respingos na escala do mapa
-  const solNE = new THREE.Mesh(new THREE.SphereGeometry(.9, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffcc4d' }));
+  const solNE = new THREE.Mesh(new THREE.SphereGeometry(.9, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffcc4d', fog: false }));
   S.scene.add(solNE);
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(1.6, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffb347', transparent: true, opacity: .35, depthWrite: false }));
+  const cvH = document.createElement('canvas'); cvH.width = cvH.height = 128;
+  { const g = cvH.getContext('2d'), gr = g.createRadialGradient(64, 64, 20, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,200,90,.55)'); gr.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cvH), transparent: true, depthWrite: false, fog: false }));
+  halo.scale.set(4, 4, 1);
   solNE.add(halo);
 
   const [A, B] = R.personagens || ['bia', 'bira'];
@@ -146,12 +150,16 @@ export function criarTema(E) {
     mapa.atualizar(t, { cores, destaque: tp === 'estado' ? smooth(clamp((t - falas[i].t0 - .8) / 1)) : 0 });
     // chuva sobre o Sul e sol no Norte/Nordeste
     const cSul = pM(mapa.centroGrupo('sul')), cNE = pM(mapa.centroGrupo('norte_nordeste'));
-    const intSul = mapa.grupo.visible ? (tp === 'brasil' ? .9 : R.grupo === 'sul' ? .45 : .35) : 0;
+    // no plano do estado: Sul com chuva; Sudeste/Centro chuva fraca + sol; Norte/Nordeste só sol
+    const intEstado = R.grupo === 'sul' ? .45 : R.grupo === 'centro_sudeste' ? .12 : 0;
+    const intSul = mapa.grupo.visible ? (tp === 'brasil' ? .9 : tp === 'estado' ? intEstado : .35) : 0;
     const centroChuva = tp === 'estado' && R.grupo === 'sul' ? alvoEstado : cSul;
     atualizarChuva(chuvaMapa, t, intSul, centroChuva, () => off + .3, .1, null, 5.5, off + 9);
-    solNE.visible = mapa.grupo.visible && (tp === 'brasil' || R.grupo === 'norte_nordeste');
-    solNE.position.copy(cNE).add(new THREE.Vector3(0, 5 + Math.sin(t * 2) * .2, 0));
-    halo.scale.setScalar(1 + .15 * Math.sin(t * 4));
+    const solNoEstado = tp === 'estado' && R.grupo !== 'sul';
+    solNE.visible = mapa.grupo.visible && (tp === 'brasil' || solNoEstado || R.grupo === 'norte_nordeste');
+    if (solNoEstado) solNE.position.copy(alvoEstado).add(new THREE.Vector3(1.8, 4 + Math.sin(t * 2) * .2, -1));
+    else solNE.position.copy(cNE).add(new THREE.Vector3(0, 5 + Math.sin(t * 2) * .2, 0));
+    halo.scale.setScalar(4 * (1 + .1 * Math.sin(t * 4)));
     return { cena: S.scene, cam };
   }
 

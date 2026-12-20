@@ -49,6 +49,17 @@ def peso_palavra(p):
     return base
 
 
+# Correções de pronúncia (só na voz; a legenda fica com a grafia normal).
+import re as _re
+_PRONUNCIA = [(r"\bseca\b", "sêca"), (r"\bSeca\b", "Sêca")]
+
+
+def pronuncia(txt):
+    for a, b in _PRONUNCIA:
+        txt = _re.sub(a, b, txt)
+    return txt
+
+
 def palavras_da_fala(legenda, t0, t1):
     ps = legenda.split()
     pesos = np.array([peso_palavra(p) for p in ps], float)
@@ -115,7 +126,7 @@ def main():
         for fi, fala in enumerate(cena["falas"]):
             quem = fala.get("quem") or padrao
             estilo, vel = voz_de(quem)
-            s, sr = k.create(kk.normalizar_horario_para_voz(fala["texto"]), voice=estilo,
+            s, sr = k.create(pronuncia(kk.normalizar_horario_para_voz(fala["texto"])), voice=estilo,
                              speed=vel, lang="pt-br")
             s = aparar(kk.resample_44100(np.asarray(s, np.float32), sr))
             t0, t1 = t, t + len(s) / SR

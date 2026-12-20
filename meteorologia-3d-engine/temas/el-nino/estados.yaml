@@ -12,7 +12,7 @@ estados:
   rs:
     nome: "Rio Grande do Sul"
     prep: "Aqui no"
-    fala: "No Rio Grande do Sul, o norte do estado recebeu muita chuva, enquanto a metade sul ficou abaixo da média. O El Niño aumenta as chances, mas não decide onde cada chuva cai."
+    fala: "No Rio Grande do Sul, o norte do estado recebeu muita chuva, enquanto a metade sul ficou abaixo da média. Por isso, a atenção a cheias e temporais continua no norte do estado."
   sp: {nome: "São Paulo", prep: "Aqui em"}
   rj: {nome: "Rio de Janeiro", prep: "Aqui no"}
   mg: {nome: "Minas Gerais", prep: "Aqui em"}
