@@ -21,6 +21,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q -r requirements/test.txt
+      - name: Validar parser regional e proteção da data
+        run: PYTHONPATH=scripts/rede python -m pytest -q scripts/rede/test_cemaden_regional.py
       - name: Consultar boletim diário oficial sem renderizar nem publicar
         run: |
           PYTHONPATH=scripts/rede python - <<'PY'
