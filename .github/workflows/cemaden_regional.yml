@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   radar:
-    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[cemaden-29-11-2026]') || contains(github.event.head_commit.message, '[sc-3d-reparar-2026-12-19]')
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[cemaden-29-11-2026]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -42,13 +42,7 @@ jobs:
         with: {python-version: '3.12'}
       - name: Data do disparo extraordinário
         if: github.event_name == 'push'
-        env:
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-        run: |
-          case "$COMMIT_MSG" in
-            *'[sc-3d-reparar-2026-12-19]'*) test "$(TZ=America/Sao_Paulo date +%F)" = "2026-12-19" ;;
-            *) test "$(TZ=America/Sao_Paulo date +%F)" = "2026-11-29" ;;
-          esac
+        run: test "$(TZ=America/Sao_Paulo date +%F)" = "2026-11-29"
       - run: pip install -q -r requirements/test.txt
       - name: Consultar boletim oficial e gerar avisos preventivos
         run: |
@@ -56,17 +50,12 @@ jobs:
           (PYTHONPATH=scripts/rede python -m radar.cemaden || (sleep 25 && PYTHONPATH=scripts/rede python -m radar.cemaden)) | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fila de avisos
         id: fila
-        env:
-          SOMENTE_SC: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[sc-3d-reparar-2026-12-19]') }}
         run: |
           python - <<'EOF' >> "$GITHUB_OUTPUT"
-          import json,yaml,os
+          import json,yaml
           d=json.load(open('output/radar_regional.json'))
           canais=yaml.safe_load(open('scripts/rede/radar.yml'))['canais']
           fila=[dict(e,repo=canais[e['canal']]['repo'],handle=canais[e['canal']]['handle'],historico=False) for e in d['edicoes'] if canais[e['canal']]['repo']]
-          if os.environ.get('SOMENTE_SC') == 'true':
-              fila=[e for e in fila if e['canal']=='previsao-sc' and e['id']=='cemaden-previsao-sc-2026-12-19-4259a0bcf7']
-              assert fila, 'Aviso original não está mais no boletim vigente; não republicar.'
           print('edicoes='+json.dumps(fila))
           print('total='+str(len(fila)))
           EOF
@@ -85,7 +74,7 @@ jobs:
       actions: read
     if: needs.radar.outputs.total != '' && needs.radar.outputs.total != '0'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.item.canal == 'previsao-sc' && 75 || 45 }}
     strategy:
       fail-fast: false
       max-parallel: 2  # não saturar runners dos Reels regulares
@@ -150,7 +139,8 @@ jobs:
           pip install -q -r requirements/test.txt -r requirements/comunicado.txt -r requirements/edu3d.txt
           python -m playwright install --with-deps chromium
           (cd meteorologia-3d-engine && npm ci --no-audit --no-fund)
-          timeout 1500 python meteorologia-3d-engine/tools/produzir.py --comunicado "$ROOT/$ROTEIRO" --cenario floripa --saida "$ROOT/output/edu3d" --workers 4 --escala 0.67
+          timeout 3900 python meteorologia-3d-engine/tools/produzir.py --comunicado "$ROOT/$ROTEIRO" --cenario floripa --saida "$ROOT/output/edu3d" --workers 4 --escala 0.67 --passo 2
+          python scripts/qa_video.py "$ROOT/output/edu3d/VIDEO.mp4"
           cd "$ROOT"
           python -c "import json; assert json.load(open('output/edu3d/conferencia.json'))['ok']"
           cp output/edu3d/VIDEO.mp4 output/REEL.mp4
@@ -181,8 +171,13 @@ jobs:
           REPO: ${{ matrix.item.repo }}
           HANDLE: ${{ matrix.item.handle }}
           ID: ${{ matrix.item.id }}
+          ROTEIRO: ${{ matrix.item.arquivo }}
           PUBLICAR: ${{ matrix.item.publicar && 'sim' || 'nao' }}
         run: |
+          # Não publicar um aviso que venceu enquanto o vídeo estava renderizando.
+          if [[ "$HANDLE" == "previsaosc" ]]; then
+            python -c 'import sys,yaml; from datetime import datetime; d=yaml.safe_load(open(sys.argv[1])); v=datetime.fromisoformat(str(d["validade"])); assert v.tzinfo is not None and datetime.now(v.tzinfo) <= v, "Aviso vencido; publicação bloqueada"' "$ROTEIRO"
+          fi
           test -n "$REDE_TOKEN" || { echo "::error::Sem RADAR_REDE_TOKEN: edição não entregue ao canal."; exit 1; }
           TAG="radar-$ID-$GITHUB_RUN_ID"
           if [[ "$HANDLE" == "previsaosc" ]]; then TAG="radar-3d-$ID-$GITHUB_RUN_ID"; fi
