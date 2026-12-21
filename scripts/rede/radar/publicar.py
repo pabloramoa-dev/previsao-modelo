@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from urllib.error import HTTPError
@@ -44,6 +45,17 @@ def titulo(legenda: str) -> str:
     return next((l.strip() for l in legenda.splitlines() if l.strip()), '')[:120]
 
 
+def aviso_oficial_avulso(legenda: str, video_url: str) -> bool:
+    """Identifica avisos preventivos do radar, não notícias de fatos confirmados."""
+    primeiro = titulo(legenda).casefold()
+    caminho = urlparse(video_url).path.casefold()
+    return ("aviso oficial da defesa civil" in primeiro
+            or ("cemaden" in primeiro and ("aviso preventivo" in primeiro or "aviso de risco" in primeiro))
+            or "/releases/download/radar-dc-" in caminho
+            or "/releases/download/radar-cemaden-" in caminho
+            or "/releases/download/radar-3d-cemaden-" in caminho)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--video-url', required=True)
@@ -62,6 +74,13 @@ def main() -> None:
     if not url_permitida(a.video_url) or (a.capa_url and not url_permitida(a.capa_url)):
         sys.exit('BLOQUEADO: vídeo/capa só de Release público do previsao-modelo')
     legenda = open(a.legenda, encoding='utf-8').read().strip()[:2200]
+    if aviso_oficial_avulso(legenda, a.video_url):
+        msg = 'AVISO AVULSO BLOQUEADO: somente o resumo consolidado diário às 14h pode publicar avisos oficiais.'
+        if a.publicar:
+            sys.exit(msg)  # não permite que um workflow antigo grave recibo falso
+        print(msg + ' Prévia mantida; nenhuma chamada à Meta.')
+        return
+    legenda = re.sub(r'(?<!\\w)#[\\w]+', '', legenda).strip()
     handle = a.handle.lstrip('@').casefold()
     if f'@{handle}' not in legenda.casefold():
         sys.exit(f'BLOQUEADO: a legenda não marca @{handle}')

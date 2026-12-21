@@ -247,7 +247,7 @@ def edicoes_defesa_civil(alertas, monitorados, ocorrencias, agora, saida, cfg):
             dur = round(sum(len(x['fala'].split()) for x in falas) / roteiro.PALAVRAS_POR_SEG, 1)
             fila.append({'id': oid, 'gerar': True, 'motivo': 'aviso oficial independente da Defesa Civil',
                          'arquivo': str(arq), 'canal': nome, 'duracao_estimada_s': dur,
-                         'publicar': config.modo() == 'publicacao' and bool(canal.get('repo'))})
+                         'publicar': False})  # avisos CAP entram apenas no resumo diário local
     return fila
 
 

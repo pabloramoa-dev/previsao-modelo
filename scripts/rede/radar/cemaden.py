@@ -115,7 +115,7 @@ def gerar(url, dados, agora, pasta):
                'ticker':['RISCO PREVENTIVO','DEFESA CIVIL 199','BOMBEIROS 193'],
                'falas':falas,'legenda':f'⚠️ CEMADEN — AVISO PREVENTIVO | {agora:%d/%m/%Y}\n'+'\n'.join(detalhes)+'\nRisco regional, não ocorrência confirmada em cada município. Siga a Defesa Civil. 199 / 193.\nFonte: '+url+'\n@'+cfg['handle']}
         roteiro.gravar(rot, arq)
-        edicoes.append({'id':id,'arquivo':str(arq),'canal':canal,'publicar':config.modo()=='publicacao'})
+        edicoes.append({'id':id,'arquivo':str(arq),'canal':canal,'publicar':False})  # aviso preventivo: somente prévia para o resumo diário
     return edicoes
 
 

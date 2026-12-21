@@ -152,3 +152,12 @@ def test_aviso_defesa_civil_sozinho_gera_plantao_sem_inventar_ocorrencia(estado_
     assert 'DEFESA CIVIL' in rot['etiquetas']
     assert 'não ocorrência confirmada' in rot['legenda']
     assert motor.edicoes_defesa_civil([aviso], municipios, oc, agora, estado_tmp, cfg) == []
+
+
+def test_radar_bloqueia_aviso_oficial_avulso_em_todos_os_perfis():
+    from radar.publicar import aviso_oficial_avulso
+    base = 'https://github.com/pabloramoa-dev/previsao-modelo/releases/download/'
+    assert aviso_oficial_avulso('AVISO OFICIAL DA DEFESA CIVIL — temporal', base + 'radar-dc-123/REEL.mp4')
+    assert aviso_oficial_avulso('⚠️ CEMADEN — AVISO PREVENTIVO', base + 'radar-cemaden-previsao-sc-x/REEL.mp4')
+    assert aviso_oficial_avulso('Risco regional', base + 'radar-3d-cemaden-previsao-sc-x/REEL.mp4')
+    assert not aviso_oficial_avulso('Enchente confirmada em Barra Mansa', base + 'radar-noticia/REEL.mp4')
