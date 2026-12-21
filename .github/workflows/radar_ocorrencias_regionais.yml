@@ -126,14 +126,11 @@ jobs:
           print(f'total={len(fila)}')
           EOF
 
-      - name: Limpar Releases do radar com mais de 3 dias
+      - name: Retenção de Releases pela limpeza confirmada
         if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release list --limit 100 --json tagName,createdAt \
-            --jq '.[] | select(.tagName|startswith("radar-")) | select((now - (.createdAt|fromdateiso8601)) > 259200) | .tagName' \
-            | while read -r t; do gh release delete "$t" --cleanup-tag --yes || true; done
+        run: echo "A limpeza de MP4s roda separadamente e exige recibo. Releases, tags e pendências preservadas."
 
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name != 'push'
