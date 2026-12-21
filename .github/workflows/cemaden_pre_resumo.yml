@@ -24,23 +24,35 @@ jobs:
       - name: Consultar boletim diário oficial sem renderizar nem publicar
         run: |
           PYTHONPATH=scripts/rede python - <<'PY'
-          import json, re
+          import json, re, time
           from datetime import datetime
           from pathlib import Path
           from radar import cemaden, config
           agora = datetime.now(cemaden.FUSO)
-          url, paragrafos = cemaden.boletim(agora)
+          Path('output').mkdir(exist_ok=True)
+          for tentativa in range(2):
+              try:
+                  url, paragrafos = cemaden.boletim(agora)
+                  break
+              except Exception as exc:
+                  if tentativa == 0:
+                      time.sleep(15)
+                      continue
+                  rel = {"data": agora.date().isoformat(), "emitido_em": agora.isoformat(), "fonte": cemaden.BASE, "status": "indisponivel", "erro": type(exc).__name__, "publicacao": False, "observacao": "Não foi verificado o boletim; não interpretar como ausência de risco."}
+                  Path('output/cemaden-pre-resumo.json').write_text(json.dumps(rel, ensure_ascii=False, indent=2), encoding='utf-8')
+                  print("CEMADEN indisponível: conferência manual necessária.")
+                  raise SystemExit(1)
           candidatos = [p for p in paragrafos if re.search(r'possibilidade de ocorrencia|probabilidade de ocorrencia', config.norm(p)) and re.search(r'\b(moderada|moderado|alta|alto|muito alta|muito alto)\b', config.norm(p))]
           dados = cemaden.extrair(paragrafos)
           canais = {canal: [{"tipo": tipo, "nivel": nivel, "referencias_regionais": sorted(nomes)} for (tipo, nivel), nomes in sorted(riscos.items())] for canal, riscos in sorted(dados.items())}
-          rel = {"fonte": url, "data": agora.date().isoformat(), "emitido_em": agora.isoformat(), "metodo": "boletim regional CEMADEN; não equivale a aviso CAP municipal", "publicacao": False, "canais_com_risco_reconhecido": canais, "paragrafos_para_conferencia": candidatos, "observacao": "Ausência de correspondência automática não significa ausência de risco. Conferir regiões não reconhecidas antes de usar no resumo estadual."}
+          rel = {"fonte": url, "data": agora.date().isoformat(), "emitido_em": agora.isoformat(), "metodo": "boletim regional CEMADEN; não equivale a aviso CAP municipal", "publicacao": False, "status": "consultado", "canais_com_risco_reconhecido": canais, "paragrafos_para_conferencia": candidatos, "observacao": "Ausência de correspondência automática não significa ausência de risco. Conferir regiões não reconhecidas antes de usar no resumo estadual."}
           Path('output').mkdir(exist_ok=True)
           Path('output/cemaden-pre-resumo.json').write_text(json.dumps(rel, ensure_ascii=False, indent=2), encoding='utf-8')
           print('Boletim:', url, '| canais reconhecidos:', len(canais), '| parágrafos de risco:', len(candidatos))
           print('Nenhuma publicação ou renderização executada.')
           PY
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
           name: cemaden-pre-resumo
           path: output/cemaden-pre-resumo.json
