@@ -218,7 +218,7 @@ jobs:
               child = api('POST', uid + '/media', {'image_url':url,'is_carousel_item':'true'})['id']
               wait_ready(child)
               children.append(child)
-          parent = api('POST', uid + '/media', {'media_type':'CAROUSEL','children':','.join(children),'caption':caption})['id']
+          parent = api('POST', uid + '/media', {'media_type':'CAROUSEL','is_ai_generated':'true','children':','.join(children),'caption':caption})['id']
           wait_ready(parent)
           _, sha = state_get()
           state['container_id'] = parent

@@ -110,7 +110,7 @@ def main() -> None:
         return
 
     dados = {'media_type': 'REELS', 'video_url': a.video_url, 'caption': legenda,
-             'share_to_feed': 'true', 'access_token': token}
+             'share_to_feed': 'true', 'is_ai_generated': 'true', 'access_token': token}
     if a.capa_url:
         dados['cover_url'] = a.capa_url
     cid = _req(f'{base}/{user}/media', dados)['id']
