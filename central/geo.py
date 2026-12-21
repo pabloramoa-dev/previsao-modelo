@@ -182,6 +182,20 @@ class Catalogo:
         if not tokens:
             return Resultado("nenhum")
         uf_citada = self._uf_citada(texto, limpo)
+        # "Serra es" no canal do ES: a sigla do próprio estado no fim vale como UF.
+        if not uf_citada and uf_perfil and len(tokens) > 1 and tokens[-1] == uf_perfil.lower():
+            uf_citada = uf_perfil
+        # "Santa Teresa espírito santo": no canal do ES é o estado, não Espírito Santo (RN).
+        estado = self._estado_do_perfil(uf_perfil, uf_citada)
+        # Cidades que terminam no nome do estado ("Alto Paraná", "Itaguaçu da Bahia") ficam inteiras.
+        if estado and uf_citada in {None, uf_perfil} and re.search(r"\S " + estado + r"$", limpo) \
+                and not any(" ".join(tokens[i:]) in self.por_nome
+                            for i in range(len(tokens) - len(estado.split()))):
+            uf_citada = uf_perfil
+            tokens = tokens[:-len(estado.split())]
+            limpo = " ".join(tokens)
+        if estado and limpo == estado:
+            return Resultado("nenhum")  # citou só o estado, sem cidade
         so_nome = len(tokens) <= 4
 
         candidatos: list[tuple[int, int, list[Municipio]]] = []
@@ -197,6 +211,8 @@ class Catalogo:
             for ini in range(0, len(tokens) - tam + 1):
                 frase = " ".join(tokens[ini:ini + tam])
                 if frase in UF_NOMES.values() and frase not in self.por_nome:
+                    continue
+                if frase == estado:
                     continue
                 lista = self.por_nome.get(frase)
                 if not lista:
@@ -218,7 +234,7 @@ class Catalogo:
                         achados_bairro.append((ini, ini + tam, frase, idx[frase]))
         # 4) tolerância a erro de digitação (só se nada exato apareceu)
         if not candidatos and not achados_bairro:
-            candidatos.extend(self._aproximado(tokens, uf_perfil))
+            candidatos.extend(self._aproximado(tokens, estado))
 
         candidatos = _maiores(candidatos)
         achados_bairro = _maiores_b(achados_bairro)
@@ -320,6 +336,16 @@ class Catalogo:
                          pergunta=f"Existe {lista[0].nome} em mais de um estado. "
                          f"Qual estado? {', '.join(ufs)}.")
 
+    def _estado_do_perfil(self, uf_perfil: str | None, uf_citada: str | None) -> str | None:
+        """Nome do estado do perfil, salvo se houver cidade com esse nome no próprio estado."""
+        nome = UF_NOMES.get(uf_perfil or "")
+        lista = self.por_nome.get(nome or "", [])
+        if not nome or any(m.uf == uf_perfil for m in lista):
+            return None
+        if uf_citada and any(m.uf == uf_citada for m in lista):
+            return None  # "Espírito Santo RN": a pessoa quer mesmo a outra cidade
+        return nome
+
     def _uf_citada(self, bruto: str, limpo: str) -> str | None:
         m = re.search(r"(?:[/\-,(]\s*|\b)([A-Z]{2})\)?\s*$|[/\-]\s*([A-Za-z]{2})\b", bruto.strip())
         for grupo in (m.groups() if m else ()):
@@ -333,12 +359,14 @@ class Catalogo:
             return toks[-1].upper()
         return None
 
-    def _aproximado(self, tokens, uf_perfil):
+    def _aproximado(self, tokens, estado):
         achados = []
+        if estado:  # sem isto, "santo" de "Espírito Santo" viraria "Santos"
+            tokens = re.sub(r"(?<!\S)" + estado + r"(?!\S)", "|", " ".join(tokens)).split()
         for tam in range(min(4, len(tokens)), 0, -1):
             for ini in range(0, len(tokens) - tam + 1):
                 frase = " ".join(tokens[ini:ini + tam])
-                if len(frase) < 5 or frase in PALAVRAS_COMUNS:
+                if len(frase) < 5 or frase in PALAVRAS_COMUNS or frase == estado:
                     continue
                 melhor = process.extractOne(frase, self.nomes, scorer=fuzz.ratio,
                                             score_cutoff=88)
