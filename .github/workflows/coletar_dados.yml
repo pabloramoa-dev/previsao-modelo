@@ -83,4 +83,4 @@ jobs:
           path: |
             output/snapshot.json
             output/stories/*.png
-          retention-days: 14
+          retention-days: 3

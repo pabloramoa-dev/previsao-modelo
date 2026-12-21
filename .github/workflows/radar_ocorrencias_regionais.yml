@@ -144,7 +144,7 @@ jobs:
             output/radar_resumo.md
             output/radar/**
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 3
 
   edicao:
     needs: radar
@@ -212,7 +212,7 @@ jobs:
             output/CAPA.jpg
             output/LEGENDA.txt
             ${{ matrix.item.arquivo }}
-          retention-days: 14
+          retention-days: 3
 
       # Entrega ao repositório do canal (workflow publicar_radar.yml de lá).
       # Sempre entrega quando há token: em simulação o canal só confere conta e

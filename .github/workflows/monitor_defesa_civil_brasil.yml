@@ -36,4 +36,4 @@ jobs:
           name: defesa-civil-brasil
           path: output/alertas_defesa_civil_brasil.json
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 3
