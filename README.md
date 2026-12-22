@@ -51,3 +51,11 @@ código, desligado em `config/fontes.yaml`.
 | `python -m scripts.validar_estado` | coerência de `estado.yaml`, `locais.yaml` e workflows |
 | `python scripts/isolation_guard.py` | nenhum identificador de outro canal no código |
 | `python -m scripts.sincronizar_marca --check` | card "Seguir", avatar e `brand.yml` com a marca do canal |
+
+## Fontes de reserva dos alertas
+
+- `.github/workflows/guardar_avisos.yml` guarda INMET, Defesa Civil (IDAP) e cadastro do IBGE no ramo `avisos-cache` a cada 30 min (cron-job.org, evento `avisos`; o agendamento do GitHub é só reserva).
+- `fontes_reserva.py` é o canônico; cada canal tem uma cópia igual na raiz e consulta por ela: `python fontes_reserva.py --ate 15:00 -- <módulo>`. Mudou aqui, copie para os 13 canais.
+- Ordem: fonte ao vivo → cópia com menos de 3 h → nova tentativa a cada 10 min até 15h (só no disparo das 13h40). Open-Meteo → MET Norway, nas cidades que faltarem.
+- O INMET carimba a emissão em UTC como se fosse -03:00; `corrigir_emissao` acerta, senão o aviso fica invisível por 3 h.
+- Testes: `tests/test_fontes_reserva.py`.
