@@ -1,0 +1,72 @@
+name: Guardar avisos oficiais (reserva da rede)
+
+# A cada 30 min guarda a última resposta do INMET, da Defesa Civil (IDAP) e do
+# IBGE no ramo avisos-cache. Se uma fonte cair na hora do alerta, os canais usam
+# esta cópia por até 3 h (fontes_reserva.py). Não publica nada em rede social.
+# O INMET às vezes recusa uma máquina do GitHub e aceita outra: por isso, duas.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  # Gatilho principal: cron-job.org a cada 30 min, {"event_type":"avisos"}.
+  repository_dispatch:
+    types: [avisos]
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/guardar_avisos.yml'
+      - 'scripts/rede/guardar_avisos.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardar-avisos
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q 'requests>=2.31,<3'
+      - run: python scripts/rede/guardar_avisos.py coletar coleta-${{ matrix.maquina }}.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coleta-${{ matrix.maquina }}
+          path: coleta-${{ matrix.maquina }}.json.gz
+          retention-days: 1
+  guardar:
+    needs: coletar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q 'requests>=2.31,<3'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coleta-*
+          merge-multiple: true
+          path: novas
+      - name: Juntar com a cópia anterior e gravar
+        run: |
+          set -euo pipefail
+          mkdir -p ramo
+          curl -fsSL --retry 3 -o ramo/anterior.json.gz \
+            "https://raw.githubusercontent.com/${{ github.repository }}/avisos-cache/avisos.json.gz" || true
+          python scripts/rede/guardar_avisos.py juntar ramo/avisos.json.gz ramo/anterior.json.gz novas/*.json.gz | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f ramo/anterior.json.gz
+          echo 'Cópia automática dos avisos oficiais. Gerada por guardar_avisos.yml; não editar.' > ramo/LEIA.txt
+          # Ramo de um commit só, trocado a cada rodada: não engorda o histórico.
+          cd ramo && git init -q -b avisos-cache
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "avisos: cópia de $(date -u +%FT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" avisos-cache
