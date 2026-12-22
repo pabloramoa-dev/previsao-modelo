@@ -10,14 +10,6 @@ ROTEIRO="$(abs "$ROTEIRO")"; VIDEO="$(abs "$VIDEO")"; CAPA="$(abs "$CAPA")"; CON
 [ "${LIGADO:-sim}" = "nao" ] && normal "desligado"
 [ -s "$ROTEIRO" ] || normal "sem roteiro"
 
-# identidade: a do radar, a do próprio canal ou a guardada em scripts/rede/identidades
-if [ -z "${PREVISAO_CONFIG_DIR:-}" ]; then
-  if [ -f "$BASE/config/estado.yaml" ]; then export PREVISAO_CONFIG_DIR="$BASE/config"
-  elif [ -f "$REDE/scripts/rede/identidades/$CANAL/estado.yaml" ]; then
-    ID="$(mktemp -d)"; cp "$REDE"/config/*.y*ml "$ID/"; cp "$REDE/scripts/rede/identidades/$CANAL/estado.yaml" "$ID/estado.yaml"; export PREVISAO_CONFIG_DIR="$ID"
-  else normal "canal $CANAL sem identidade"; fi
-fi
-
 preparar() {
   set -e
   command -v ffmpeg >/dev/null && command -v espeak-ng >/dev/null || { sudo apt-get update -q; sudo apt-get install -y -q ffmpeg espeak-ng; }
@@ -30,6 +22,29 @@ AMB="${ALERTA_3D_AMB:-$(mktemp -d)/venv}"
 [ -x "$AMB/bin/python" ] && [ -d "$MOTOR/node_modules" ] || (preparar) || normal "falha ao preparar o motor"
 PY="$AMB/bin/python"; OUT="$(mktemp -d)"
 unset PYTHONPATH
+
+# identidade do canal: a do radar, a do próprio repositório ou a de scripts/rede/identidades.
+# Campos que o vídeo não usa e o canal não tem (ex.: hashtags) recebem o padrão da rede.
+if [ -n "${PREVISAO_CONFIG_DIR:-}" ]; then EST="$PREVISAO_CONFIG_DIR/estado.yaml"
+elif [ -f "$BASE/config/estado.yaml" ]; then EST="$BASE/config/estado.yaml"
+else EST="$REDE/scripts/rede/identidades/$CANAL/estado.yaml"; fi
+[ -f "$EST" ] || normal "canal $CANAL sem identidade"
+ID="$(mktemp -d)"; cp "$REDE"/config/*.y*ml "$ID/"
+"$PY" - "$EST" "$REDE/config/estado.yaml" "$ID/estado.yaml" <<'PYID' || normal "identidade do canal incompleta"
+import sys, yaml
+canal, base = (yaml.safe_load(open(p, encoding="utf-8")) for p in sys.argv[1:3])
+faltam = [k for k in ("uf", "nome", "curto", "handle", "marca", "marca_falada") if not canal.get(k)]
+if faltam: sys.exit(f"faltam na identidade: {faltam}")      # nunca herdar o nome ou o @ de outro canal
+for k, v in base.items():
+    if not canal.get(k): canal[k] = v
+    elif isinstance(v, dict) and isinstance(canal[k], dict):
+        for kk, vv in v.items(): canal[k].setdefault(kk, vv)
+for k in ("titulos", "hashtags", "legenda"):
+    for kk, vv in base.get(k, {}).items():
+        if not canal[k].get(kk): canal[k][kk] = vv
+yaml.safe_dump(canal, open(sys.argv[3], "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
+PYID
+export PREVISAO_CONFIG_DIR="$ID"
 cd "$REDE"
 case "$ROTEIRO" in *.json) "$PY" "$MOTOR/tools/de_beats.py" "$ROTEIRO" --saida "$OUT/roteiro.yaml" || normal "roteiro não convertido"; ROTEIRO="$OUT/roteiro.yaml";; esac
 EXTRA=(); [ -n "$CONSULTA" ] && [ -f "$CONSULTA" ] && EXTRA+=(--consulta "$CONSULTA")
