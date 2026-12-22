@@ -3,8 +3,8 @@
   python scripts/rede/guardar_avisos.py coletar saida.json.gz
   python scripts/rede/guardar_avisos.py juntar final.json.gz anterior.json.gz coleta1.json.gz ...
 
-Só entra lista COMPLETA de cada fonte: lista de avisos sem os detalhes daria
-"nenhum aviso" por engano. Quem usa é fontes_reserva.py, que descarta o que tem mais de 3 h.
+Cada fonte entra inteira, sem misturar duas coletas. Quem usa é
+fontes_reserva.py, que descarta o que tem mais de 3 h.
 """
 import base64
 import datetime as dt
@@ -63,12 +63,19 @@ def inmet():
     itens = {INMET: item(r, em)}
 
     def um(i):
-        c = baixar(CAP + i)
-        if not ET.fromstring(c.content).tag.endswith("}alert"):
-            raise ValueError("CAP não reconhecido")
-        return CAP + i, item(c, em)
+        # O INMET às vezes lista um aviso cujo detalhe dá erro 500 para todos. A
+        # lista tem os mesmos dados: fontes_reserva.py monta o detalhe a partir dela.
+        try:
+            c = baixar(CAP + i, 2)
+            if not ET.fromstring(c.content).tag.endswith("}alert"):
+                raise ValueError("CAP não reconhecido")
+            return {CAP + i: item(c, em)}
+        except (requests.RequestException, ValueError, ET.ParseError) as exc:
+            print(f"::warning::INMET: detalhe do aviso {i} com erro ({str(exc)[:60]})")
+            return {}
     with ThreadPoolExecutor(max_workers=4) as pool:
-        itens.update(pool.map(um, ids))
+        for parte in pool.map(um, ids):
+            itens.update(parte)
     return itens
 
 
