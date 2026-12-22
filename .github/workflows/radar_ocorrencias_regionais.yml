@@ -150,7 +150,7 @@ jobs:
       actions: read
     if: needs.radar.outputs.total != '' && needs.radar.outputs.total != '0' && (github.event_name != 'workflow_dispatch' || inputs.renderizar)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       max-parallel: 2  # não saturar runners dos Reels regulares
@@ -200,7 +200,7 @@ jobs:
           capa: output/CAPA.jpg
           canal: ${{ matrix.item.canal }}
           cenario: ${{ contains('previsao-pe previsao-se previsao-es previsao-ce previsaobahia previsao-al', matrix.item.canal) && 'litoral' || matrix.item.canal == 'previsao-rj' && 'rio-orla' || matrix.item.canal == 'previsao-sc' && 'floripa' || 'cidade-rio' }}
-          limite_s: "1200"
+          limite_s: "1800"
           ignorar_validade: ${{ matrix.item.historico && 'true' || 'false' }}
           ligado: ${{ vars.ALERTA_3D || 'sim' }}
       - name: Vídeo normal (reserva)

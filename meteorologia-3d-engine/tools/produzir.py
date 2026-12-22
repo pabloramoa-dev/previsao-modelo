@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--escala", type=float, default=1.0)
     ap.add_argument("--passo", type=int, default=None, help="2 = 3D em dois; padrão: 2 quando --escala < 1")
+    ap.add_argument("--auto", action="store_true", help="roteiro longo: cenário mais leve para caber no tempo do Actions (textos seguem nítidos)")
     a = ap.parse_args()
 
     out = Path(a.saida); out.mkdir(parents=True, exist_ok=True)
@@ -66,6 +67,10 @@ def main():
 
     rodar([sys.executable, tool("narrar.py"), rot_path, "--saida", out, "--fps", a.fps]
           + (["--inicio", "1.0"] if a.tema == "alerta" else [])); tempos["narracao_s"] = round(time.time() - t0, 1)
+    dur = json.load(open(out / "tempos.json"))["duracao"]
+    if a.auto and a.escala < 1 and dur > 30:      # ~24 s de render por segundo de vídeo no Actions
+        a.escala, a.passo = .5, (3 if dur > 45 else 2)
+        print(f"[auto] {dur:.0f}s de vídeo: escala {a.escala}, passo {a.passo}", file=sys.stderr)
     t1 = time.time()
     if "tempo_capa" in rot:
         t_capa = rot["tempo_capa"]

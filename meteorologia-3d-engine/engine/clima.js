@@ -173,6 +173,7 @@ export function atualizarParticulas(P, t, intensidade, centro, chao, vento = 0) 
       x += (ph - .5) * 26 * Math.max(.3, vento); y = chao(x, z) + .3 + Math.abs(Math.sin(ph * 9 + d * 6)) * 2.5;
       _p.set(x, y, z); _q.setFromEuler(_e.set(t * 4 + d * 9, t * 5 + c * 7, t * 3)); _s.set(1, 1, 1);
     }
+    if (P.cam && _p.distanceToSquared(P.cam) < 12) _s.set(0, 0, 0);     // colada na lente taparia o rosto
     _m.compose(_p, _q, _s); P.mesh.setMatrixAt(i, _m);
   }
   P.mesh.count = n; P.mesh.instanceMatrix.needsUpdate = true;

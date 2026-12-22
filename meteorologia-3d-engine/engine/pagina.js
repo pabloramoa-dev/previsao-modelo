@@ -39,7 +39,7 @@ window.M3D = {
       chuva: (t, k, c, chao, vento = .18) => atualizarChuva(chuva, t, k, c, chao, vento, mundo.camera.position),
       posarBira: (t, o) => posar(bira, t, o),
       posarP: (n, t, o) => posar(elenco[n], t, o), elenco,
-      particulas: (o) => criarParticulas(mundo.scene, o), atualizarParticulas,
+      particulas: (o) => Object.assign(criarParticulas(mundo.scene, o), { cam: mundo.camera.position }), atualizarParticulas,
     };
     const mod = await import(`../temas/${tema}/cenas.js`);
     this.tema = mod.criarTema(E);

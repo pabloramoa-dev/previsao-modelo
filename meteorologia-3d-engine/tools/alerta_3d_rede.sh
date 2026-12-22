@@ -35,7 +35,7 @@ case "$ROTEIRO" in *.json) "$PY" "$MOTOR/tools/de_beats.py" "$ROTEIRO" --saida "
 EXTRA=(); [ -n "$CONSULTA" ] && [ -f "$CONSULTA" ] && EXTRA+=(--consulta "$CONSULTA")
 [ "${IGNORAR_VALIDADE:-false}" = "true" ] && EXTRA+=(--ignorar-validade)
 QA_DUR_MIN=10 QA_DUR_MAX=125 timeout "${LIMITE_S:-1500}" "$PY" "$MOTOR/tools/produzir.py" --comunicado "$ROTEIRO" --cenario "${CENARIO:-cidade-rio}" \
-  --saida "$OUT/v" --workers "${ALERTA_3D_WORKERS:-4}" --escala 0.67 "${EXTRA[@]}" || normal "render falhou ou passou de ${LIMITE_S:-1500}s"
+  --saida "$OUT/v" --workers "${ALERTA_3D_WORKERS:-4}" --escala 0.67 --auto "${EXTRA[@]}" || normal "render falhou ou passou de ${LIMITE_S:-1500}s"
 "$PY" -c "import json,sys; sys.exit(0 if json.load(open('$OUT/v/conferencia.json')).get('ok') else 1)" || normal "reprovado na conferência"
 [ -s "$OUT/v/VIDEO.mp4" ] && [ -s "$OUT/v/CAPA.jpg" ] && [ -s "$OUT/v/capa_ms.txt" ] || normal "arquivos incompletos"
 mkdir -p "$(dirname "$VIDEO")" "$(dirname "$CAPA")"
