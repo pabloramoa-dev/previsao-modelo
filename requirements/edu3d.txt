@@ -1,0 +1,7 @@
+# meteorologia-3d-engine (vídeos educativos 3D) — tudo gratuito e de código aberto
+numpy>=2,<3
+scipy>=1.14,<2
+kokoro-onnx>=0.4,<1
+soundfile>=0.12,<1
+PyYAML>=6,<7
+playwright>=1.48,<2

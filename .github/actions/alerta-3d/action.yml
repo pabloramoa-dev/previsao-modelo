@@ -1,0 +1,42 @@
+name: Alerta em 3D (rede)
+description: >
+  Reel de ALERTA em 3D com Bia e Bira e a capa própria dos alertas, para qualquer
+  canal da rede. Um motor só (meteorologia-3d-engine, neste repositório): mudou
+  aqui, mudou em todos. Não publica nada e não usa token. Se o 3D falhar ou passar
+  do limite, a saída `usado` é "normal" e o canal segue com o vídeo que já tinha.
+inputs:
+  roteiro: {description: "YAML do Comunicado em dupla ou JSON de falas (tools/de_beats.py)", required: true}
+  video: {description: "Onde gravar o MP4", required: true}
+  capa: {description: "Onde gravar a capa JPG", required: true}
+  consulta: {description: "consulta.json do plantão (cidades e texto oficial)", default: ""}
+  canal: {description: "Nome do repositório do canal (identidade)", default: ""}
+  cenario: {description: "cidade-rio | litoral | rio-orla | floripa", default: cidade-rio}
+  limite_s: {description: "Tempo máximo do render", default: "1500"}
+  ligado: {description: "nao = usa o vídeo normal", default: "sim"}
+  ignorar_validade: {description: "só para teste", default: "false"}
+outputs:
+  usado: {description: "3d ou normal", value: "${{ steps.render.outputs.usado }}"}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      if: inputs.ligado != 'nao'
+      continue-on-error: true
+      with: {node-version: "22"}
+    - uses: actions/cache@v4
+      if: inputs.ligado != 'nao'
+      continue-on-error: true
+      with: {path: ~/.cache/previsao_kokoro, key: kokoro-v1.0}
+    - id: render
+      shell: bash
+      env:
+        ROTEIRO: ${{ inputs.roteiro }}
+        VIDEO: ${{ inputs.video }}
+        CAPA: ${{ inputs.capa }}
+        CONSULTA: ${{ inputs.consulta }}
+        CANAL: ${{ inputs.canal || github.event.repository.name }}
+        CENARIO: ${{ inputs.cenario }}
+        LIMITE_S: ${{ inputs.limite_s }}
+        LIGADO: ${{ inputs.ligado }}
+        IGNORAR_VALIDADE: ${{ inputs.ignorar_validade }}
+      run: bash "${{ github.action_path }}/../../../meteorologia-3d-engine/tools/alerta_3d_rede.sh"

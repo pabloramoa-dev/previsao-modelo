@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Alerta 3D para qualquer canal (chamado por .github/actions/alerta-3d).
+# Nunca derruba o workflow do canal: qualquer problema vira usado=normal.
+set -u
+MOTOR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; REDE="$(dirname "$MOTOR")"
+BASE="${GITHUB_WORKSPACE:-$PWD}"; SAIDA="${GITHUB_OUTPUT:-/dev/stdout}"; RESUMO="${GITHUB_STEP_SUMMARY:-/dev/null}"
+abs() { case "$1" in /*|"") echo "$1";; *) echo "$BASE/$1";; esac; }
+normal() { echo "::warning::Alerta 3D não usado ($1): sai o vídeo normal"; echo "usado=normal" >> "$SAIDA"; echo "### Versão do alerta: normal ($1)" >> "$RESUMO"; exit 0; }
+ROTEIRO="$(abs "$ROTEIRO")"; VIDEO="$(abs "$VIDEO")"; CAPA="$(abs "$CAPA")"; CONSULTA="$(abs "${CONSULTA:-}")"
+[ "${LIGADO:-sim}" = "nao" ] && normal "desligado"
+[ -s "$ROTEIRO" ] || normal "sem roteiro"
+
+# identidade: a do radar, a do próprio canal ou a guardada em scripts/rede/identidades
+if [ -z "${PREVISAO_CONFIG_DIR:-}" ]; then
+  if [ -f "$BASE/config/estado.yaml" ]; then export PREVISAO_CONFIG_DIR="$BASE/config"
+  elif [ -f "$REDE/scripts/rede/identidades/$CANAL/estado.yaml" ]; then
+    ID="$(mktemp -d)"; cp "$REDE"/config/*.y*ml "$ID/"; cp "$REDE/scripts/rede/identidades/$CANAL/estado.yaml" "$ID/estado.yaml"; export PREVISAO_CONFIG_DIR="$ID"
+  else normal "canal $CANAL sem identidade"; fi
+fi
+
+preparar() {
+  set -e
+  command -v ffmpeg >/dev/null && command -v espeak-ng >/dev/null || { sudo apt-get update -q; sudo apt-get install -y -q ffmpeg espeak-ng; }
+  # ambiente isolado: não mexe nas bibliotecas do canal
+  python3 -m venv "$AMB"; "$AMB/bin/pip" install -q -r "$REDE/requirements/edu3d.txt" -r "$REDE/requirements/test.txt" -r "$REDE/requirements/comunicado.txt"
+  [ -x /usr/bin/google-chrome ] || "$AMB/bin/python" -m playwright install --with-deps chromium
+  (cd "$MOTOR" && npm ci --no-audit --no-fund)
+}
+AMB="${ALERTA_3D_AMB:-$(mktemp -d)/venv}"
+[ -x "$AMB/bin/python" ] && [ -d "$MOTOR/node_modules" ] || (preparar) || normal "falha ao preparar o motor"
+PY="$AMB/bin/python"; OUT="$(mktemp -d)"
+unset PYTHONPATH
+cd "$REDE"
+case "$ROTEIRO" in *.json) "$PY" "$MOTOR/tools/de_beats.py" "$ROTEIRO" --saida "$OUT/roteiro.yaml" || normal "roteiro não convertido"; ROTEIRO="$OUT/roteiro.yaml";; esac
+EXTRA=(); [ -n "$CONSULTA" ] && [ -f "$CONSULTA" ] && EXTRA+=(--consulta "$CONSULTA")
+[ "${IGNORAR_VALIDADE:-false}" = "true" ] && EXTRA+=(--ignorar-validade)
+QA_DUR_MIN=10 QA_DUR_MAX=125 timeout "${LIMITE_S:-1500}" "$PY" "$MOTOR/tools/produzir.py" --comunicado "$ROTEIRO" --cenario "${CENARIO:-cidade-rio}" \
+  --saida "$OUT/v" --workers "${ALERTA_3D_WORKERS:-4}" --escala 0.67 "${EXTRA[@]}" || normal "render falhou ou passou de ${LIMITE_S:-1500}s"
+"$PY" -c "import json,sys; sys.exit(0 if json.load(open('$OUT/v/conferencia.json')).get('ok') else 1)" || normal "reprovado na conferência"
+[ -s "$OUT/v/VIDEO.mp4" ] && [ -s "$OUT/v/CAPA.jpg" ] && [ -s "$OUT/v/capa_ms.txt" ] || normal "arquivos incompletos"
+mkdir -p "$(dirname "$VIDEO")" "$(dirname "$CAPA")"
+cp "$OUT/v/VIDEO.mp4" "$VIDEO"; cp "$OUT/v/CAPA.jpg" "$CAPA"; cp "$OUT/v/capa_ms.txt" "$(dirname "$CAPA")/capa_ms.txt"
+# a legenda do canal manda; esta só entra se ele ainda não gravou a dele
+[ -s "$(dirname "$VIDEO")/LEGENDA.txt" ] || cp "$OUT/v/LEGENDA.txt" "$(dirname "$VIDEO")/LEGENDA.txt"
+echo "usado=3d" >> "$SAIDA"; echo "### Versão do alerta: 3D com capa de alerta" >> "$RESUMO"

@@ -1,0 +1,42 @@
+# PILOTO do alerta em 3D — SIMULAÇÃO (não é aviso real, não publicar).
+tipo: alerta
+apresenta: bia
+simulacao: true
+validade: "2026-12-31T23:59"
+titulo: "ALERTA DE TEMPESTADE"
+etiquetas: ["SIMULAÇÃO · TESTE", "ATÉ DOM 20/12 · 14H"]
+fonte: "SIMULAÇÃO — não é aviso real"
+ticker: ["CHUVA ATÉ 30 MM/H", "RAJADAS ATÉ 60 KM/H", "POSSIBILIDADE DE GRANIZO", "DEFESA CIVIL 199", "BOMBEIROS 193"]
+falas:
+  - cena: abertura
+    fala: "Atenção! Simulação de alerta de tempestade, com possibilidade de granizo."
+  - cena: alerta
+    titulo: "TEMPESTADE COM GRANIZO"
+    quando: "Até domingo, 20/12, às 14h"
+    onde: "Florianópolis, São José e Palhoça"
+    detalhe: "Florianópolis · São José · Palhoça"
+    gravidade: laranja
+    fala: "O aviso laranja vale até domingo para Florianópolis, São José e Palhoça."
+  - cena: numero
+    numero: "30 mm/h"
+    sub: "CHUVA FORTE"
+    local: "ATÉ 50 MM NO DIA"
+    fala: "A chuva pode chegar a 30 milímetros por hora, e até 50 no dia."
+  - cena: numero
+    icone: vento
+    numero: "60 km/h"
+    sub: "RAJADAS DE VENTO"
+    local: "ENTRE 40 E 60 KM/H"
+    fala: "E as rajadas de vento podem ficar entre 40 e 60 quilômetros por hora."
+  - cena: frase
+    fala: "Durante o temporal, não fique embaixo de árvores nem estacione perto de placas e torres."
+  - cena: cta
+    chamada: "MANDE ESTE ALERTA"
+    sub: "{arroba} · simulação"
+    fala: "Em emergência, ligue 199 para a Defesa Civil ou 193 para os Bombeiros. Manda esse alerta pra quem mora na região."
+legenda: |
+  ⚠️ SIMULAÇÃO — ALERTA DE TEMPESTADE (teste, não é aviso real)
+  🌧️ Chuva de até 30 mm/h (até 50 mm no dia)
+  🌬️ Rajadas de 40 a 60 km/h
+  Defesa Civil: 199 · Bombeiros: 193
+  {arroba}
