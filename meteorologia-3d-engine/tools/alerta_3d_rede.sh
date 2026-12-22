@@ -12,14 +12,15 @@ ROTEIRO="$(abs "$ROTEIRO")"; VIDEO="$(abs "$VIDEO")"; CAPA="$(abs "$CAPA")"; CON
 
 preparar() {
   set -e
-  command -v ffmpeg >/dev/null && command -v espeak-ng >/dev/null || { sudo apt-get update -q; sudo apt-get install -y -q ffmpeg espeak-ng; }
+  command -v ffmpeg >/dev/null && command -v espeak-ng >/dev/null || for i in 1 2 3; do   # o apt do GitHub às vezes trava
+    sudo timeout -k 10 240 bash -c "apt-get update -q && apt-get install -y -q ffmpeg espeak-ng" && break; done
   # ambiente isolado: não mexe nas bibliotecas do canal
   python3 -m venv "$AMB"; "$AMB/bin/pip" install -q -r "$REDE/requirements/edu3d.txt" -r "$REDE/requirements/test.txt" -r "$REDE/requirements/comunicado.txt"
   [ -x /usr/bin/google-chrome ] || "$AMB/bin/python" -m playwright install --with-deps chromium
   (cd "$MOTOR" && npm ci --no-audit --no-fund)
 }
 AMB="${ALERTA_3D_AMB:-$(mktemp -d)/venv}"
-[ -x "$AMB/bin/python" ] && [ -d "$MOTOR/node_modules" ] || (preparar) || normal "falha ao preparar o motor"
+[ -x "$AMB/bin/python" ] && [ -d "$MOTOR/node_modules" ] || (export -f preparar 2>/dev/null; export AMB REDE MOTOR; timeout -k 10 1000 bash -c preparar) || normal "falha ao preparar o motor"
 PY="$AMB/bin/python"; OUT="$(mktemp -d)"
 unset PYTHONPATH
 
