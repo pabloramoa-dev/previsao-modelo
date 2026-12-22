@@ -77,7 +77,7 @@ def test_inmet_caido_usa_copia_recente(rede):
 @pytest.mark.parametrize("mudanca", [{"idade": 3.1}, {"tem_copia": False}])
 def test_copia_velha_ou_ausente_nao_vale(rede, mudanca):
     rede.update(mudanca)
-    with pytest.raises(requests.ConnectTimeout):
+    with pytest.raises(fr.ErroSemReserva):
         requests.get(INMET, timeout=5)
     assert "INMET" in registro()["sem_resposta"]
 
@@ -113,7 +113,7 @@ def test_met_cobre_um_modelo(rede):
 def test_met_nao_vale_pelos_dois_modelos(rede):
     rede["chuva"] = 25.0
     modelo("icon_seamless")
-    with pytest.raises(requests.ConnectTimeout):
+    with pytest.raises(fr.ErroSemReserva):
         modelo("gfs_seamless")
     assert "Open-Meteo" in registro()["sem_resposta"]
 
@@ -126,7 +126,7 @@ def test_met_descarta_risco_com_os_dois_fora(rede):
 
 def test_met_nao_define_minima_do_dia(rede):
     rede["chuva"] = 25.0
-    with pytest.raises(requests.ConnectTimeout):
+    with pytest.raises(fr.ErroSemReserva):
         modelo("icon_seamless", "precipitation,wind_gusts_10m,weather_code,temperature_2m")
 
 
@@ -174,3 +174,32 @@ def test_juntar_nao_mistura_listas(tmp_path):
     g.gravar(tmp_path / "b", {g.INMET: it(0.1), g.CAP + "2": it(0.1)})
     itens = g.juntar(tmp_path / "c", tmp_path / "a", tmp_path / "b", tmp_path / "nao_existe")
     assert set(itens) == {g.INMET, g.CAP + "2"}   # a lista nova inteira; IDAP de 4 h descartado
+
+
+def test_detalhe_com_erro_usa_a_lista_oficial(rede):
+    import xml.etree.ElementTree as ET
+    aviso = {"id": 56801, "codigo": "urn:oid:2.49.0.0.76.0.2026.1.1", "descricao": "Chuvas Intensas",
+             "severidade": "Grande Perigo", "data_inicio": "2026-12-22T00:00:00.000Z", "hora_inicio": "09:00",
+             "data_fim": "2026-12-23T00:00:00.000Z", "hora_fim": "23:59", "encerrado": False,
+             "created_at": "2026-12-22T00:00:00.000Z", "municipios": "Ita & Cia - SC (4200051),Bom Jardim - SC (4200101)",
+             "riscos": "['Chuva <100 mm/dia>.', 'Risco.']", "instrucoes": "['Ligue 199.']"}
+    rede["reserva"].lista_inmet = json.dumps({"hoje": [aviso], "futuro": []}).encode()
+    raiz = ET.fromstring(requests.get(fr.LISTA_INMET.replace("ativos", "rss/56801"), timeout=5).content)
+    c = {x.tag.split("}")[1]: x.text for x in raiz.iter()}
+    assert c["severity"] == "Extreme" and c["onset"] == "2026-12-22T09:00:00-03:00"
+    assert c["description"] == "Chuva <100 mm/dia>. Risco."
+    assert c["value"] == "Ita & Cia - SC (4200051), Bom Jardim - SC (4200101)"
+    assert registro()["montados"] == ["56801"]
+    aviso["severidade"] = "Outro"
+    with pytest.raises(KeyError):
+        fr.montar_cap(aviso)
+
+
+@pytest.mark.parametrize("sent,esperado", [
+    ("2026-12-22T13:28:26-03:00", "2026-12-22T10:28:26-03:00"),   # UTC com rótulo errado
+    ("2026-12-22T10:00:00-03:00", "2026-12-22T10:00:00-03:00"),   # passado: não mexe
+    ("2026-12-22T19:00:00-03:00", "2026-12-22T19:00:00-03:00"),   # futuro de verdade: não mexe
+    ("2026-12-22T14:28:26+00:00", "2026-12-22T14:28:26+00:00")])
+def test_hora_de_emissao_do_inmet(sent, esperado):
+    agora = dt.datetime(2026, 12, 22, 11, 28, tzinfo=fr.TZ)
+    assert fr.corrigir_emissao(f"<a><sent>{sent}</sent></a>".encode(), agora) == f"<a><sent>{esperado}</sent></a>".encode()

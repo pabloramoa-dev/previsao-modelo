@@ -8,6 +8,8 @@ O que acrescenta, nesta ordem, só quando a fonte ao vivo falha:
 1. INMET, Defesa Civil (IDAP) e cadastro do IBGE: última cópia guardada pelo
    robô central (previsao-modelo, ramo avisos-cache), se tiver menos de 3 h.
    A validade de cada aviso continua sendo conferida pelo canal.
+   Se só o detalhe de um aviso do INMET der erro (22/12/2026: o 56801 dava 500
+   para todos e parava o PR), ele é montado com os dados da lista oficial.
 2. Open-Meteo: MET Norway, só nas cidades do lote que falhou, no lugar de UM
    dos dois modelos. Ela não informa rajada no Brasil: usamos o vento médio,
    que nunca passa da rajada, então não cria alerta de vento que não existe.
@@ -16,10 +18,12 @@ O que acrescenta, nesta ordem, só quando a fonte ao vivo falha:
 3. Tudo fora do ar: tenta de novo a cada 10 min até as 15h (--ate), só no
    disparo das 13h40 (repository_dispatch).
 
+Também corrige a hora de emissão dos avisos do INMET (ver corrigir_emissao).
 O que foi usado fica em output/fontes_reserva.json e no resumo da execução.
 """
 from __future__ import annotations
 
+import ast
 import base64
 import datetime as dt
 import gzip
@@ -43,6 +47,7 @@ COPIA = os.environ.get("AVISOS_CACHE_URL") or \
 IDADE_MAX = dt.timedelta(hours=3)
 IDADE_MAX_CADASTRO = dt.timedelta(days=120)
 REGISTRO = Path("output/fontes_reserva.json")
+LISTA_INMET = "https://apiprevmet3.inmet.gov.br/avisos/ativos"
 UA = {"User-Agent": "PrevisaoRede/1.0 github.com/pabloramoa-dev/previsao-modelo"}
 MET = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
 
@@ -68,6 +73,16 @@ def fonte_de(url: str) -> str | None:
     return None
 
 
+try:
+    from requests import RequestException as _Base
+except ImportError:
+    _Base = OSError
+
+
+class ErroSemReserva(_Base):
+    """Fonte fora do ar e sem reserva válida."""
+
+
 class Reserva:
     def __init__(self, espera=(2, 5)):
         self.espera = espera
@@ -76,7 +91,8 @@ class Reserva:
         self.quedas = {}           # fonte -> pedidos seguidos sem resposta
         self.met_cidades = {}      # (lat, lon) -> já usou MET no lugar de um modelo
         self.met_dados = {}
-        self.uso = {"copia": {}, "met_norway": [], "sem_resposta": {}}
+        self.lista_inmet = None    # última lista de avisos recebida nesta consulta
+        self.uso = {"copia": {}, "met_norway": [], "montados": [], "sem_resposta": {}}
 
     # ---------------------------------------------------------- registro ---
     def gravar(self):
@@ -119,6 +135,28 @@ class Reserva:
             self.uso["copia"][fonte] = min(antigo, item["em"]) if antigo else item["em"]
             self.gravar()
         return base64.b64decode(item["b64"]), item.get("tipo") or "application/octet-stream"
+
+    def detalhe_inmet(self, url, get):
+        """Detalhe (CAP) de um aviso, montado com a lista oficial do próprio INMET."""
+        ident = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+        if "/avisos/rss/" not in url or not ident.isdigit():
+            return None
+        lista = self.lista_inmet
+        if lista is None:
+            achado = self.da_copia(LISTA_INMET, "INMET", get)
+            lista = achado and achado[0]
+        if not lista:
+            return None
+        j = json.loads(lista)
+        aviso = next((a for a in j["hoje"] + j["futuro"] if str(a["id"]) == ident), None)
+        if aviso is None:
+            return None
+        cap = montar_cap(aviso)
+        with self.trava:
+            if ident not in self.uso["montados"]:
+                self.uso["montados"].append(ident)
+            self.gravar()
+        return cap, "text/xml"
 
     # -------------------------------------------------------- MET Norway ---
     def _met_cidade(self, lat, lon, campos, get):
@@ -170,14 +208,17 @@ class Reserva:
         Devolve ("vivo", resposta) ou ("reserva", bytes, tipo). Sem saída, repete o erro."""
         fonte = fonte_de(url)
         erro = resposta = None
-        # Fonte que já caiu 2x seguidas nesta consulta: não esperar de novo em cada pedido.
-        tentativas = 1 if self.quedas.get(fonte, 0) >= 2 else 1 + len(self.espera)
+        # Fonte que já caiu seguidas vezes nesta consulta: não esperar de novo em cada pedido.
+        quedas, erro_txt = self.quedas.get(fonte, 0), "fora do ar em 4 pedidos seguidos"
+        tentativas = 0 if quedas >= 4 else 1 if quedas >= 2 else 1 + len(self.espera)
         for i in range(tentativas):
             try:
                 resposta = ao_vivo()
                 erro = None
                 if resposta.status_code < 400:
                     self.quedas[fonte] = 0
+                    if url == LISTA_INMET:
+                        self.lista_inmet = resposta.content
                     return "vivo", resposta
                 if resposta.status_code < 500 and resposta.status_code not in (403, 408, 429):
                     return "vivo", resposta
@@ -195,6 +236,8 @@ class Reserva:
                 achado = None
             else:
                 achado = self.da_copia(url, fonte, get)
+                if fonte == "INMET":
+                    achado = achado or self.detalhe_inmet(url, get)
         except Exception as exc:  # noqa: BLE001
             erro_txt += f" | reserva: {exc}"
             achado = None
@@ -203,9 +246,67 @@ class Reserva:
                   + ("MET Norway" if fonte == "Open-Meteo" else "a cópia central"))
             return ("reserva", *achado)
         self.falhou(fonte, erro_txt)
-        if erro is not None:
-            raise erro
-        return "vivo", resposta
+        if resposta is not None and erro is None:
+            return "vivo", resposta
+        # Aqui já houve novas tentativas: este erro não pede outra rodada de espera ao canal.
+        raise ErroSemReserva(f"{fonte} sem resposta: {erro_txt[:200]}") from erro
+
+
+# --------------------------------------------------------- aviso do INMET ---
+def corrigir_emissao(cap: bytes, agora=None) -> bytes:
+    """O INMET carimba a emissão em UTC como se fosse -03:00 (visto em 22/12/2026:
+    aviso das 10h28 com <sent>13:28:26-03:00). Os canais descartam emissão "no
+    futuro", então o aviso ficava invisível por 3 h. Só corrige esse caso exato."""
+    agora = agora or dt.datetime.now(TZ)
+    m = re.search(rb"<sent>([^<]+)</sent>", cap)
+    try:
+        sent = dt.datetime.fromisoformat(m[1].decode())
+    except (TypeError, ValueError):
+        return cap
+    if sent.utcoffset() != dt.timedelta(hours=-3) or sent <= agora:
+        return cap
+    certo = sent - dt.timedelta(hours=3)
+    if certo > agora + dt.timedelta(minutes=5):
+        return cap
+    return cap.replace(m[0], f"<sent>{certo.isoformat()}</sent>".encode(), 1)
+
+
+GRAU_INMET = {"perigo potencial": "Moderate", "perigo": "Severe", "grande perigo": "Extreme"}
+
+
+def montar_cap(a) -> bytes:
+    """Lista oficial -> mesmo formato CAP do detalhe. Falta algo essencial: erro, nunca suposição."""
+    from xml.sax.saxutils import escape
+
+    def texto(v):
+        try:
+            v = ast.literal_eval(v) if isinstance(v, str) and v.lstrip().startswith("[") else v
+        except (ValueError, SyntaxError):
+            pass
+        return " ".join(map(str, v)) if isinstance(v, (list, tuple)) else str(v or "")
+
+    def hora(dia, h):
+        return dt.datetime.fromisoformat(f"{a[dia][:10]}T{a[h][:5]}").replace(tzinfo=TZ).isoformat()
+    ident = str(int(a["id"]))
+    if not a["codigo"] or not a["descricao"] or not a["municipios"]:
+        raise ValueError("aviso sem dados essenciais na lista")
+    campos = {"language": "pt-BR", "category": "Met", "event": a["descricao"],
+              "severity": GRAU_INMET[a["severidade"].strip().lower()],
+              "onset": hora("data_inicio", "hora_inicio"), "expires": hora("data_fim", "hora_fim"),
+              "senderName": "Instituto Nacional de Meteorologia",
+              "description": texto(a.get("riscos")), "instruction": texto(a.get("instrucoes")),
+              "web": "https://avisos.inmet.gov.br/" + ident}
+    municipios = re.sub(r"\),\s*", "), ", a["municipios"])
+    emitido = dt.datetime.fromisoformat(a["created_at"][:10]).replace(tzinfo=TZ).isoformat()
+    topo = {"identifier": a["codigo"], "sender": "info.aviso@inmet.gov.br", "sent": emitido,
+            "status": "Actual", "msgType": "Cancel" if a.get("encerrado") else "Alert", "scope": "Public"}
+
+    def tags(d):
+        return "".join(f"<{k}>{escape(v)}</{k}>" for k, v in d.items())
+    return ('<?xml version="1.0" encoding="UTF-8"?><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">'
+            + tags(topo) + "<info>" + tags(campos)
+            + "<parameter><valueName>Municipios</valueName><value>" + escape(municipios)
+            + "</value></parameter></info></alert>").encode()
 
 
 # ------------------------------------------------------------ conversão MET ---
@@ -291,9 +392,12 @@ def instalar(reserva=None):
                 kw["timeout"] = (20, 60)   # o aperto de mão lento é o que derrubava a Bahia
             r = reserva.buscar(url, lambda: get_original(url, params=params, **kw), get_original, params)
             if r[0] == "vivo":
+                if fonte == "INMET" and "/avisos/rss/" in url and r[1].status_code == 200:
+                    r[1]._content = corrigir_emissao(r[1].content)
                 return r[1]
             resp = requests.Response()
-            resp.status_code, resp._content, resp.url = 200, r[1], url
+            corpo = corrigir_emissao(r[1]) if fonte == "INMET" and "/avisos/rss/" in url else r[1]
+            resp.status_code, resp._content, resp.url = 200, corpo, url
             resp.headers["Content-Type"] = r[2]
             resp.encoding = "utf-8"
             return resp
@@ -399,6 +503,8 @@ def _resumo(uso, n):
         if f != "Cadastro IBGE":
             hora = dt.datetime.fromisoformat(em).astimezone(TZ)
             linhas.append(f"- {f}: fora do ar; usada a cópia central das {hora:%Hh%M}")
+    if uso.get("montados"):
+        linhas.append("- INMET: detalhe com erro em " + ", ".join(uso["montados"]) + "; usados os dados da lista oficial")
     if uso.get("met_norway"):
         linhas.append("- Open-Meteo: incompleto; MET Norway cobriu as cidades que faltaram")
     linhas += [f"- {f}: sem resposta e sem reserva" for f in (uso.get("sem_resposta") or {})]
