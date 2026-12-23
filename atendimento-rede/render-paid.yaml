@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: previsao-rede-atendimento
+    runtime: python
+    repo: https://github.com/pabloramoa-dev/previsao-modelo
+    branch: atendimento-compartilhado
+    region: ohio
+    plan: free
+    buildCommand: pip install -r atendimento-rede/requirements.txt
+    startCommand: gunicorn --chdir atendimento-rede --bind 0.0.0.0:$PORT --workers 1 --threads 4 app:app
+    healthCheckPath: /ping
+    autoDeployTrigger: commit
