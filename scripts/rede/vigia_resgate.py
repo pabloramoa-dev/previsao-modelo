@@ -68,12 +68,12 @@ def chamadas_no_turno(repo: str, workflow: str, agora: datetime, turno: str) -> 
     return n
 
 
-def acionar(repo: str) -> None:
+def acionar(repo: str, evento: str = "resgate") -> None:
     """Usa o token da rede (o mesmo da entrega do radar) só neste disparo."""
     token = os.environ.get("REDE_TOKEN", "")
     if not token:
         raise RuntimeError("RADAR_REDE_TOKEN ausente")
-    subprocess.run(["gh", "api", f"repos/{repo}/dispatches", "-f", "event_type=resgate"],
+    subprocess.run(["gh", "api", f"repos/{repo}/dispatches", "-f", f"event_type={evento}"],
                    check=True, capture_output=True, text=True, env=dict(os.environ, GH_TOKEN=token))
 
 
@@ -101,7 +101,19 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--simular", action="store_true")
     ap.add_argument("--turno", choices=("manha", "noite"), help="só com --simular")
+    ap.add_argument("--testar-token", action="store_true",
+                    help="envia a cada canal um evento que nenhum workflow escuta")
     a = ap.parse_args(argv)
+    if a.testar_token:
+        falhas = 0
+        for canal in CANAIS:
+            try:
+                acionar(f"{DONO}/{canal}", "vigia_teste")
+                print(f"{canal}: acesso ok")
+            except (subprocess.CalledProcessError, RuntimeError) as exc:
+                falhas += 1
+                print(f"::error title={canal}::sem acesso para acionar: {(getattr(exc, 'stderr', '') or str(exc)).strip()[:160]}")
+        return 1 if falhas else 0
     agora = datetime.now(tz=R.FUSO)
     turno = (a.turno if a.simular else None) or turno_vigiado(agora)
     if turno is None:
