@@ -5,6 +5,11 @@ name: Resgate de publicação
 # se a Meta não confirmar. Mesma chave geral dos Reels: sem
 # AUTOMATION_ENABLED=true (como no próprio modelo), não faz nada.
 on:
+  # Turno que quebrou: o resgate acorda na hora, sem depender de cron.
+  workflow_run:
+    workflows: ["Reel da manhã", "Reel da noite"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   # Disparo externo (cron-job.org): POST /dispatches {"event_type":"resgate"}.
   repository_dispatch:
@@ -21,9 +26,9 @@ permissions:
 
 jobs:
   resgatar:
-    if: vars.AUTOMATION_ENABLED == 'true'
+    if: ${{ vars.AUTOMATION_ENABLED == 'true' && (github.event_name != 'workflow_run' || (contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion) && (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'repository_dispatch'))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 85
+    timeout-minutes: 150  # até 1 h de espera da janela + render + publicação
     concurrency:
       group: resgate-publicacao
       cancel-in-progress: false

@@ -11,6 +11,6 @@ assert int(v['width'])==1080 and int(v['height'])==1920, f"resolução inválida
 assert v.get('codec_name')=='h264', f"codec inválido {v.get('codec_name')}"
 assert as_, 'sem áudio'
 d=float(j['format']['duration'])
-lo, hi = float(os.environ.get('QA_DUR_MIN', 12)), float(os.environ.get('QA_DUR_MAX', 40))   # edição extraordinária: 40-80 s
+lo, hi = float(os.environ.get('QA_DUR_MIN', 12)), float(os.environ.get('QA_DUR_MAX', 120))   # regra da rede: até 120 s (24/12/2026)
 assert lo <= d <= hi, f'duração fora do gate: {d}'
 print(json.dumps({'ok':True,'width':v['width'],'height':v['height'],'video_codec':v['codec_name'],'audio_codec':as_[0].get('codec_name'),'duration':round(d,2)},ensure_ascii=False))

@@ -1,0 +1,36 @@
+name: Vigia da rede — Reel do turno saiu?
+
+# Pega carona no disparo externo de 30 em 30 min do cron-job.org ("avisos"),
+# que não atrasa como o agendamento do GitHub. Se um canal está sem media_id
+# do turno, chama o resgate dele. Não publica nada por conta própria.
+on:
+  repository_dispatch:
+    types: [avisos]
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Só conferir, sem acionar resgate"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vigia-resgate
+  cancel-in-progress: false
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir os canais e acionar só os pendentes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REDE_TOKEN: ${{ secrets.RADAR_REDE_TOKEN }}
+          SIMULAR: ${{ github.event_name == 'workflow_dispatch' && inputs.simular && 'sim' || 'nao' }}
+        run: |
+          EXTRA=""; [ "$SIMULAR" = "sim" ] && EXTRA="--simular"
+          python3 scripts/rede/vigia_resgate.py $EXTRA
