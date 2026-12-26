@@ -199,7 +199,7 @@ jobs:
           video: output/REEL.mp4
           capa: output/CAPA.jpg
           canal: ${{ matrix.item.canal }}
-          cenario: ${{ contains('previsao-pe previsao-se previsao-es previsao-ce previsaobahia previsao-al', matrix.item.canal) && 'litoral' || matrix.item.canal == 'previsao-rj' && 'rio-orla' || matrix.item.canal == 'previsao-sc' && 'floripa' || 'cidade-rio' }}
+          cenario: ${{ contains('previsao-pe previsao-se previsao-es previsao-ce previsao-pa previsaobahia previsao-al', matrix.item.canal) && 'litoral' || matrix.item.canal == 'previsao-rj' && 'rio-orla' || matrix.item.canal == 'previsao-sc' && 'floripa' || 'cidade-rio' }}
           limite_s: "1800"
           ignorar_validade: ${{ matrix.item.historico && 'true' || 'false' }}
           ligado: ${{ vars.ALERTA_3D || 'sim' }}

@@ -58,6 +58,8 @@ canais:
   previsao-sc: {uf: SC, handle: previsaosc, repo: pabloramoa-dev/previsao-sc, ativo: true}
   previsao-se: {uf: SE, handle: previsaosergipe, repo: pabloramoa-dev/previsao-se, ativo: true}
   previsao-es: {uf: ES, handle: previsaonoes, repo: pabloramoa-dev/previsao-es, ativo: true}
+  # pausa de 96 h após conectar o Instagram; entra sozinho no fim dela
+  previsao-pa: {uf: PA, handle: previsaopara, repo: pabloramoa-dev/previsao-pa, ativo: true, a_partir_de: "2026-12-30T10:33:00-03:00"}
   previsao-to: {uf: TO, handle: previsaoto, repo: pabloramoa-dev/previsao-to, ativo: true}
   previsao-ac: {uf: AC, handle: previsaoac, repo: pabloramoa-dev/previsao-ac, ativo: true}
   previsao-al: {uf: AL, handle: previsaoal, repo: pabloramoa-dev/previsao-al, ativo: true}

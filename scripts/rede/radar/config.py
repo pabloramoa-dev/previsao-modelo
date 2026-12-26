@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import os
 import unicodedata
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -37,7 +38,11 @@ def modo() -> str:
 
 
 def canais_ativos() -> dict[str, dict]:
-    return {k: v for k, v in carregar()['canais'].items() if v.get('ativo', True)}
+    """`ativo: false` desliga; `a_partir_de` (ISO com fuso) liga sozinho na data."""
+    agora = datetime.now(timezone.utc)
+    return {k: v for k, v in carregar()['canais'].items()
+            if v.get('ativo', True)
+            and (not v.get('a_partir_de') or agora >= datetime.fromisoformat(str(v['a_partir_de'])))}
 
 
 def recorte(nome: str) -> set[str]:

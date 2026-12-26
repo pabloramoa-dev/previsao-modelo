@@ -41,6 +41,8 @@ CANAIS = {
     "previsao-se": {},
     "previsao-es": {},
     "previsao-ce": {},
+    # Em pausa de 96 h após conectar o Instagram: antes da data, não há o que cobrar.
+    "previsao-pa": {"a_partir_de": "2026-12-30T18:00:00-03:00"},
     "previsao-bsb": {"adaptador": "turnos_por_data"},
     "o-tempo-sp": {"adaptador": "arquivo_por_edicao", "manha": "reels.yml", "noite": "reels.yml"},
     "previsao-sul-fluminense": {"adaptador": "registro_formatos",
@@ -79,6 +81,9 @@ def acionar(repo: str, evento: str = "resgate") -> None:
 
 def conferir(canal: str, cfg: dict, turno: str, agora: datetime, simular: bool) -> tuple[str, bool]:
     """(situação, precisa de atenção)"""
+    inicio = cfg.get("a_partir_de")
+    if inicio and agora < datetime.fromisoformat(inicio):
+        return f"em pausa até {datetime.fromisoformat(inicio):%d/%m %H:%M}", False
     repo = f"{DONO}/{canal}"
     os.environ["ADAPTADOR"] = cfg.get("adaptador", "fila")
     feito = R.publicado_no_canal(repo, turno, agora.date().isoformat())

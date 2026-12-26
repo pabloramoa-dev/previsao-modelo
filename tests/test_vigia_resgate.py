@@ -47,3 +47,12 @@ def test_simulacao_nao_aciona(monkeypatch):
     acionados = preparar(monkeypatch)
     V.conferir("previsao-rs", {}, "manha", em(7), True)
     assert not acionados
+
+
+def test_canal_em_pausa_nao_e_cobrado_nem_acionado(monkeypatch):
+    acionados = preparar(monkeypatch)
+    cfg = {"a_partir_de": "2026-12-25T18:00:00-03:00"}
+    texto, alerta = V.conferir("previsao-pa", cfg, "manha", em(7), False)
+    assert "em pausa" in texto and not alerta and not acionados
+    V.conferir("previsao-pa", {"a_partir_de": "2026-12-23T18:00:00-03:00"}, "manha", em(7), False)
+    assert acionados
