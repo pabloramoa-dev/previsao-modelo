@@ -434,3 +434,51 @@ def test_previsaope_variacoes_e_ambiguidade():
     # outros perfis seguem como antes
     assert c.resolver("Cabo Frio", perfil="previsaosulflu", uf_perfil="RJ").local.municipio.nome == "Cabo Frio"
     assert "previsaosulflu" not in c.ambiguos
+
+
+def test_previsaopara_cidades_nomes_curtos_e_distritos():
+    from central import geo
+    from central.config import AQUI
+    c = geo.Catalogo()
+    c.carregar_bairros("previsaopara", AQUI / "dados" / "bairros_pa.json")
+
+    def r(t):
+        return c.resolver(t, perfil="previsaopara", uf_perfil="PA", ibges_regiao={"1501402"})
+    pa = [m for m in c.por_ibge.values() if m.uf == "PA"]
+    assert len(pa) == 144
+    for m in pa:
+        for modelo in ("{}", "{} PA", "previsão para {}", "Previsão para {} Pará", "{} - PA"):
+            x = r(modelo.format(m.nome))
+            assert x.situacao == "ok" and x.local.municipio.ibge == m.ibge, (modelo, m.nome, x)
+    for t, esperado in {"Salinas": "Salinópolis", "Canaã": "Canaã dos Carajás", "Mosqueiro": "Belém",
+                        "Icoaraci": "Belém", "Alter do Chão": "Santarém", "Castelo dos Sonhos": "Altamira",
+                        "previsão para salinas": "Salinópolis", "santa isabel": "Santa Izabel do Pará"}.items():
+        x = r(t)
+        assert x.situacao == "ok" and x.local.municipio.nome == esperado, (t, x)
+    assert r("Castelo dos Sonhos").local.coord == (-8.32, -55.10)   # fica longe da sede
+    x = r("São Domingos")
+    assert x.situacao == "ambiguo" and "Capim" in x.pergunta and "Araguaia" in x.pergunta
+    assert r("Salinas MG").local.municipio.uf == "MG"
+    for t in ("Pará", "previsão para o Pará", "boa noite para todos", "manda para mim"):
+        assert r(t).situacao == "nenhum", t
+    # os outros perfis não herdam os nomes curtos do Pará
+    assert c.resolver("Salinas", perfil="previsaomg", uf_perfil="MG").local.municipio.uf == "MG"
+    assert c.resolver("Bom Jesus do Tocantins", perfil="previsaomg", uf_perfil="MG").local.municipio.uf == "TO"
+
+
+def test_app_compartilhado_herda_so_o_segredo(monkeypatch):
+    from central.config import carregar_contas
+    monkeypatch.delenv("INSTAGRAM_CONTAS", raising=False)
+    monkeypatch.setenv("PERFIS_ATIVOS", "previsaomg")
+    monkeypatch.setenv("PERFIS_ATIVOS_ADICIONAIS", "previsaopara")
+    monkeypatch.setenv("IG_PREVISAOMG_APP_SECRET", "segredo-mg")
+    monkeypatch.setenv("IG_PREVISAOMG_TOKEN", "token-mg")
+    monkeypatch.setenv("REDE_VERIFY_TOKEN", "v")
+    monkeypatch.delenv("IG_PREVISAOPARA_APP_SECRET", raising=False)
+    monkeypatch.delenv("IG_PREVISAOPARA_TOKEN", raising=False)
+    c = carregar_contas()["previsaopara"]
+    assert c.ativo and c.app_secret == "segredo-mg" and c.access_token == ""
+    assert not c.credenciais_completas
+    monkeypatch.setenv("IG_PREVISAOPARA_TOKEN", "token-pa")
+    c = carregar_contas()["previsaopara"]
+    assert c.credenciais_completas and c.access_token == "token-pa"

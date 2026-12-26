@@ -134,11 +134,19 @@ class Catalogo:
         self.bairros: dict[str, dict[str, list[str]]] = {}
         # Ambiguidades declaradas por perfil em perfis.json (hoje só @previsaope).
         self.ambiguos: dict[str, dict[str, list[str]]] = {}
+        self.apelidos: dict[str, dict[str, list[str]]] = {}
         try:
             perfis = json.loads(Path(__file__).with_name("perfis.json").read_text(encoding="utf-8"))
             for nome, dados in perfis.items():
                 if isinstance(dados, dict) and dados.get("ambiguos"):
                     self.ambiguos[nome] = {norm(k): list(v) for k, v in dados["ambiguos"].items()}
+                if isinstance(dados, dict) and dados.get("apelidos"):
+                    # nome curto -> cidade(s) do estado do perfil; mais de uma vira pergunta
+                    tabela = {norm(k): [v] if isinstance(v, str) else list(v)
+                              for k, v in dados["apelidos"].items()}
+                    self.apelidos[nome] = tabela
+                    self.ambiguos.setdefault(nome, {}).update(
+                        {k: v for k, v in tabela.items() if len(v) > 1})
         except (OSError, ValueError):
             pass
 
@@ -185,6 +193,13 @@ class Catalogo:
         # "Serra es" no canal do ES: a sigla do próprio estado no fim vale como UF.
         if not uf_citada and uf_perfil and len(tokens) > 1 and tokens[-1] == uf_perfil.lower():
             uf_citada = uf_perfil
+        # "Bom Jesus do Tocantins" no canal do PA: o nome do outro estado faz parte da cidade.
+        if uf_citada and uf_perfil and uf_citada != uf_perfil and any(
+                m.uf == uf_perfil and re.search(r"(?<!\S)" + UF_NOMES[uf_citada] + r"$", nome)
+                and re.search(r"(?<!\S)" + re.escape(nome) + r"(?!\S)", limpo)
+                for nome in self._terminam_em(UF_NOMES[uf_citada]) for m in self.por_nome[nome]) \
+                and not re.search(r"[/\-,(]\s*" + uf_citada + r"\)?\s*$", texto.strip()):
+            uf_citada = None
         # "Santa Teresa espírito santo": no canal do ES é o estado, não Espírito Santo (RN).
         estado = self._estado_do_perfil(uf_perfil, uf_citada)
         # Cidades que terminam no nome do estado ("Alto Paraná", "Itaguaçu da Bahia") ficam inteiras.
@@ -206,6 +221,8 @@ class Catalogo:
                 if mun:
                     ini = len(limpo[:m.start()].split())
                     candidatos.append((ini, ini + len(apelido.split()), [mun]))
+        # nomes curtos do próprio estado, salvo se a pessoa citou outro ("Salinas MG")
+        apelidos_perfil = self.apelidos.get(perfil or "", {}) if uf_citada in {None, uf_perfil} else {}
         # 2) n-gramas exatos
         for tam in range(min(self.max_tokens, len(tokens)), 0, -1):
             for ini in range(0, len(tokens) - tam + 1):
@@ -215,6 +232,9 @@ class Catalogo:
                 if frase == estado:
                     continue
                 lista = self.por_nome.get(frase)
+                curto = apelidos_perfil.get(frase)
+                if curto:
+                    lista = [self.por_ibge[i] for i in curto]
                 if not lista:
                     continue
                 if (frase in PALAVRAS_COMUNS or len(frase) <= 3) and not (
@@ -309,7 +329,7 @@ class Catalogo:
         if amb:
             ini, fim, _ = sorted(candidatos, key=lambda c: (c[0], c[1]))[0]
             chave = " ".join(tokens[ini:fim])
-            if chave in amb and not uf_citada:
+            if chave in amb and (not uf_citada or chave in apelidos_perfil):
                 nomes = [self.por_ibge[i].nome for i in amb[chave] if i in self.por_ibge]
                 return Resultado("ambiguo", opcoes=nomes,
                                  pergunta="Qual delas você quer consultar: " + _lista(nomes) + "?")
@@ -345,6 +365,9 @@ class Catalogo:
         if uf_citada and any(m.uf == uf_citada for m in lista):
             return None  # "Espírito Santo RN": a pessoa quer mesmo a outra cidade
         return nome
+
+    def _terminam_em(self, estado: str) -> list[str]:
+        return [n for n in self.nomes if n.endswith(" " + estado)]
 
     def _uf_citada(self, bruto: str, limpo: str) -> str | None:
         m = re.search(r"(?:[/\-,(]\s*|\b)([A-Z]{2})\)?\s*$|[/\-]\s*([A-Za-z]{2})\b", bruto.strip())

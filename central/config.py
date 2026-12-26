@@ -52,6 +52,7 @@ def carregar_contas() -> dict[str, Conta]:
         if handle.startswith("_"):
             continue
         e = extra.get(handle, {})
+        dono = p.get("app_compartilhado") or ""
         conta = Conta(
             handle=handle, nome=p["nome"], api=p.get("api", "instagram"), uf=p["uf"],
             regiao_ibge=set(p.get("regiao_ibge", [])), assinatura=p["assinatura"],
@@ -59,7 +60,9 @@ def carregar_contas() -> dict[str, Conta]:
             ativo=((handle in ativos_env) if ativos_env else bool(p.get("ativo"))) or handle in ativos_adicionais,
             bairros=p.get("bairros"),
             access_token=e.get("access_token") or _env(handle, "TOKEN"),
-            app_secret=e.get("app_secret") or _env(handle, "APP_SECRET"),
+            # Perfis do mesmo app da Meta usam o mesmo segredo: não precisa repetir no Render.
+            app_secret=(e.get("app_secret") or _env(handle, "APP_SECRET")
+                        or (extra.get(dono, {}).get("app_secret") or _env(dono, "APP_SECRET") if dono else "")),
             verify_token=(e.get("verify_token") or _env(handle, "VERIFY_TOKEN")
                           or (os.getenv("REDE_VERIFY_TOKEN") or "").strip()),
             instagram_id=str(e.get("instagram_id") or _env(handle, "ID") or p.get("instagram_id") or ""),

@@ -1,0 +1,179 @@
+{
+ "1501402": {
+  "cidade": "Belém",
+  "bairros": [
+   "Mosqueiro",
+   "Icoaraci",
+   "Outeiro",
+   "Cotijuba",
+   "Ilha do Combu",
+   "Entroncamento",
+   "Marambaia",
+   "Pedreira",
+   "Jurunas",
+   "Umarizal",
+   "Terra Firme",
+   "Sacramenta",
+   "Tapanã",
+   "Val-de-Cans",
+   "Cidade Velha"
+  ],
+  "coords": {
+   "Mosqueiro": [
+    -1.158,
+    -48.465
+   ],
+   "Icoaraci": [
+    -1.3,
+    -48.48
+   ],
+   "Outeiro": [
+    -1.27,
+    -48.46
+   ],
+   "Cotijuba": [
+    -1.25,
+    -48.55
+   ]
+  },
+  "aliases": {
+   "ilha de mosqueiro": "Mosqueiro",
+   "praia do outeiro": "Outeiro",
+   "caratateua": "Outeiro",
+   "ilha de cotijuba": "Cotijuba",
+   "combu": "Ilha do Combu"
+  }
+ },
+ "1506807": {
+  "cidade": "Santarém",
+  "bairros": [
+   "Alter do Chão"
+  ],
+  "coords": {
+   "Alter do Chão": [
+    -2.505,
+    -54.953
+   ]
+  },
+  "aliases": {
+   "alter": "Alter do Chão"
+  }
+ },
+ "1500602": {
+  "cidade": "Altamira",
+  "bairros": [
+   "Castelo dos Sonhos",
+   "Cachoeira da Serra"
+  ],
+  "coords": {
+   "Castelo dos Sonhos": [
+    -8.32,
+    -55.1
+   ]
+  },
+  "aliases": {
+   "castelo de sonhos": "Castelo dos Sonhos"
+  }
+ },
+ "1501303": {
+  "cidade": "Barcarena",
+  "bairros": [
+   "Vila dos Cabanos",
+   "Vila do Conde"
+  ],
+  "coords": {
+   "Vila dos Cabanos": [
+    -1.52,
+    -48.69
+   ],
+   "Vila do Conde": [
+    -1.55,
+    -48.76
+   ]
+  }
+ },
+ "1504307": {
+  "cidade": "Maracanã",
+  "bairros": [
+   "Algodoal"
+  ],
+  "coords": {
+   "Algodoal": [
+    -0.595,
+    -47.585
+   ]
+  },
+  "aliases": {
+   "ilha de algodoal": "Algodoal"
+  }
+ },
+ "1504406": {
+  "cidade": "Marapanim",
+  "bairros": [
+   "Marudá"
+  ],
+  "coords": {
+   "Marudá": [
+    -0.62,
+    -47.64
+   ]
+  }
+ },
+ "1501709": {
+  "cidade": "Bragança",
+  "bairros": [
+   "Ajuruteua"
+  ],
+  "coords": {
+   "Ajuruteua": [
+    -0.84,
+    -46.6
+   ]
+  },
+  "aliases": {
+   "praia de ajuruteua": "Ajuruteua"
+  }
+ },
+ "1506203": {
+  "cidade": "Salinópolis",
+  "bairros": [
+   "Atalaia"
+  ],
+  "coords": {
+   "Atalaia": [
+    -0.6,
+    -47.31
+   ]
+  },
+  "aliases": {
+   "praia do atalaia": "Atalaia"
+  }
+ },
+ "1500503": {
+  "cidade": "Almeirim",
+  "bairros": [
+   "Monte Dourado"
+  ],
+  "coords": {
+   "Monte Dourado": [
+    -0.89,
+    -52.6
+   ]
+  }
+ },
+ "1505536": {
+  "cidade": "Parauapebas",
+  "bairros": [
+   "Serra dos Carajás"
+  ],
+  "coords": {
+   "Serra dos Carajás": [
+    -6.07,
+    -50.07
+   ]
+  },
+  "aliases": {
+   "carajas": "Serra dos Carajás"
+  }
+ }
+}
