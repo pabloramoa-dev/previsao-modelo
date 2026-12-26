@@ -1,0 +1,21 @@
+{
+  "data": "2026-12-26",
+  "conferido_em": "2026-12-26T12:38:12-03:00",
+  "fonte": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/26-12-2026-previsao-de-riscos-geo-hidrologicos-2",
+  "status": "verificado",
+  "publicacao": false,
+  "regioes": [
+    {
+      "uf": "RS",
+      "regiao": "Uruguaiana",
+      "tipo": "hidrológico",
+      "nivel": "alto"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Pelotas",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    }
+  ]
+}
