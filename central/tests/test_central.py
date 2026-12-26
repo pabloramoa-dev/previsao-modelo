@@ -482,3 +482,30 @@ def test_app_compartilhado_herda_so_o_segredo(monkeypatch):
     monkeypatch.setenv("IG_PREVISAOPARA_TOKEN", "token-pa")
     c = carregar_contas()["previsaopara"]
     assert c.credenciais_completas and c.access_token == "token-pa"
+
+
+def test_previsaoma_cidades_nomes_curtos_e_distritos():
+    from central import geo
+    from central.config import AQUI
+    c = geo.Catalogo()
+    c.carregar_bairros("previsaoma", AQUI / "dados" / "bairros_ma.json")
+
+    def r(t):
+        return c.resolver(t, perfil="previsaoma", uf_perfil="MA", ibges_regiao={"2111300"})
+    ma = [m for m in c.por_ibge.values() if m.uf == "MA"]
+    assert len(ma) == 217
+    for m in ma:
+        for modelo in ("{}", "{} MA", "previsão para {}", "Previsão para {} Maranhão", "{} - MA"):
+            x = r(modelo.format(m.nome))
+            assert x.situacao == "ok" and x.local.municipio.ibge == m.ibge, (modelo, m.nome, x)
+    for t, esperado in {"São Luiz": "São Luís", "slz": "São Luís", "Atins": "Barreirinhas",
+                        "Ribamar": "São José de Ribamar", "Itapecuru": "Itapecuru Mirim",
+                        "Governador Edison Lobão": "Ribeirãozinho do Maranhão"}.items():
+        x = r(t)
+        assert x.situacao == "ok" and x.local.municipio.nome == esperado, (t, x)
+    x = r("São João")
+    assert x.situacao == "ambiguo" and "Patos" in x.pergunta and "Soter" in x.pergunta
+    for t in ("Maranhão", "previsão para o Maranhão", "boa noite para todos", "manda para mim", "Sarney"):
+        assert r(t).situacao == "nenhum", t
+    # os outros perfis não herdam os nomes curtos do Maranhão
+    assert c.resolver("São Luiz", perfil="previsaomg", uf_perfil="MG").local.municipio.uf == "RR"

@@ -1,0 +1,64 @@
+{
+ "2111300": {
+  "cidade": "São Luís",
+  "bairros": [
+   "Calhau",
+   "Ponta d'Areia",
+   "Cohab",
+   "Cohatrac",
+   "Turu",
+   "Cohama",
+   "Vinhais",
+   "Renascença",
+   "Cidade Operária",
+   "Itaqui-Bacanga",
+   "Anjo da Guarda",
+   "Coroadinho"
+  ],
+  "aliases": {
+   "ponta da areia": "Ponta d'Areia",
+   "itaqui bacanga": "Itaqui-Bacanga"
+  }
+ },
+ "2107506": {
+  "cidade": "Paço do Lumiar",
+  "bairros": [
+   "Maiobão"
+  ]
+ },
+ "2111201": {
+  "cidade": "São José de Ribamar",
+  "bairros": [
+   "Araçagy",
+   "Panaquatira"
+  ],
+  "aliases": {
+   "aracagi": "Araçagy",
+   "praia do aracagy": "Araçagy"
+  }
+ },
+ "2101707": {
+  "cidade": "Barreirinhas",
+  "bairros": [
+   "Atins",
+   "Caburé",
+   "Mandacaru"
+  ],
+  "coords": {
+   "Atins": [
+    -2.575,
+    -42.745
+   ],
+   "Caburé": [
+    -2.58,
+    -42.69
+   ]
+  }
+ },
+ "2100204": {
+  "cidade": "Alcântara",
+  "bairros": [
+   "Cujupe"
+  ]
+ }
+}
