@@ -43,6 +43,7 @@ CANAIS = {
     "previsao-ce": {},
     # Em pausa de 96 h após conectar o Instagram: antes da data, não há o que cobrar.
     "previsao-pa": {"a_partir_de": "2026-12-30T18:00:00-03:00"},
+    "previsao-ma": {"a_partir_de": "2026-12-30T18:00:00-03:00"},
     "previsao-bsb": {"adaptador": "turnos_por_data"},
     "o-tempo-sp": {"adaptador": "arquivo_por_edicao", "manha": "reels.yml", "noite": "reels.yml"},
     "previsao-sul-fluminense": {"adaptador": "registro_formatos",
