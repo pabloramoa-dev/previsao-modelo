@@ -56,3 +56,12 @@ def test_canal_em_pausa_nao_e_cobrado_nem_acionado(monkeypatch):
     assert "em pausa" in texto and not alerta and not acionados
     V.conferir("previsao-pa", {"a_partir_de": "2026-12-23T18:00:00-03:00"}, "manha", em(7), False)
     assert acionados
+
+
+def test_amazonas_so_e_cobrado_na_hora_de_manaus(monkeypatch):
+    acionados = preparar(monkeypatch)
+    cfg = dict(V.CANAIS["previsao-am"], a_partir_de="2026-12-23T00:00:00-03:00")
+    texto, alerta = V.conferir("previsao-am", cfg, "manha", em(6, 40), False)
+    assert "ainda não" in texto and not alerta and not acionados
+    V.conferir("previsao-am", cfg, "manha", em(7, 30), False)
+    assert acionados

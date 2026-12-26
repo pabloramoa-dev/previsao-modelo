@@ -44,6 +44,9 @@ CANAIS = {
     # Em pausa de 96 h após conectar o Instagram: antes da data, não há o que cobrar.
     "previsao-pa": {"a_partir_de": "2026-12-30T18:00:00-03:00"},
     "previsao-ma": {"a_partir_de": "2026-12-30T18:00:00-03:00"},
+    # Amazonas publica às 6h e 18h de Manaus (7h e 19h em Brasília).
+    "previsao-am": {"a_partir_de": "2026-12-31T07:00:00-03:00",
+                    "vigiar_desde": {"manha": time(7, 20), "noite": time(19, 20)}},
     "previsao-bsb": {"adaptador": "turnos_por_data"},
     "o-tempo-sp": {"adaptador": "arquivo_por_edicao", "manha": "reels.yml", "noite": "reels.yml"},
     "previsao-sul-fluminense": {"adaptador": "registro_formatos",
@@ -85,6 +88,9 @@ def conferir(canal: str, cfg: dict, turno: str, agora: datetime, simular: bool) 
     inicio = cfg.get("a_partir_de")
     if inicio and agora < datetime.fromisoformat(inicio):
         return f"em pausa até {datetime.fromisoformat(inicio):%d/%m %H:%M}", False
+    desde = (cfg.get("vigiar_desde") or {}).get(turno)
+    if desde and agora.astimezone(R.FUSO).time() < desde:
+        return f"ainda não é a hora deste canal (vigia a partir de {desde:%H:%M})", False
     repo = f"{DONO}/{canal}"
     os.environ["ADAPTADOR"] = cfg.get("adaptador", "fila")
     feito = R.publicado_no_canal(repo, turno, agora.date().isoformat())

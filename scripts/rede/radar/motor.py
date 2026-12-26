@@ -216,8 +216,11 @@ def edicoes_defesa_civil(alertas, monitorados, ocorrencias, agora, saida, cfg):
                 continue
             vistos.add(oid)
             nivel = niveis[a['severidade']]
-            i, f = inicio.astimezone(FUSO), fim.astimezone(FUSO)
+            tz = ZoneInfo(canal['fuso']) if canal.get('fuso') else FUSO
+            i, f = inicio.astimezone(tz), fim.astimezone(tz)
             periodo = f"de {i:%d/%m às %H:%M} até {f:%d/%m às %H:%M}"
+            if canal.get('fuso_nome'):
+                periodo += f", {canal['fuso_nome']}"
             exemplos = ', '.join(cidades[:5])
             orgao = seguranca.limpar(a['orgao'], 100)
             orientacao = seguranca.limpar(a.get('instrucoes') or '', 420)
