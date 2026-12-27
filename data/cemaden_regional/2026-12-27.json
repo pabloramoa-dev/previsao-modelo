@@ -1,0 +1,105 @@
+{
+  "data": "2026-12-27",
+  "conferido_em": "2026-12-27T12:38:18-03:00",
+  "fonte": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/27-12-2026-previsao-de-riscos-geo-hidrologicos-1",
+  "status": "verificado",
+  "publicacao": false,
+  "regioes": [
+    {
+      "uf": "RS",
+      "regiao": "Uruguaiana",
+      "tipo": "hidrológico",
+      "nivel": "muito alto"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Pelotas",
+      "tipo": "hidrológico",
+      "nivel": "alto"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Criciúma",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Lages",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Joinville",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Blumenau",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Florianópolis",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "PR",
+      "regiao": "Curitiba",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SP",
+      "regiao": "São Paulo",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SP",
+      "regiao": "Sorocaba",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SP",
+      "regiao": "Campinas",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SP",
+      "regiao": "São José dos Campos",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Lages",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Blumenau",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Joinville",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "PR",
+      "regiao": "Curitiba",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    }
+  ]
+}
