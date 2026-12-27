@@ -569,3 +569,37 @@ def test_previsaopb_cidades_nomes_curtos_e_regioes():
     assert r("bairro Manaíra").local.municipio.nome == "João Pessoa"
     # os outros perfis não herdam os nomes da Paraíba
     assert c.resolver("Sertão", perfil="previsaomg", uf_perfil="MG").local.municipio.uf == "RS"
+
+
+def test_aviso_retirado_pelo_inmet_deixa_de_ser_vigente(ambiente):
+    import time as relogio
+    app, ctx, reg, sessao = ambiente
+    al = ctx["mon"].alertas
+
+    def inmet():
+        return [a for a in al.vigentes("3304201") if a["fonte"] == "INMET"]
+
+    def visto_ha(minutos):
+        with ctx["mon"].banco.transacao() as c:
+            c.execute("UPDATE alertas SET visto=?", (relogio.time() - minutos * 60,))
+    assert inmet()
+    visto_ha(300)
+    al.atualizar_inmet()                 # continua na lista: permanece
+    assert inmet()
+    original = sessao.get
+
+    def sem_avisos(url, **kw):
+        if url.endswith("/avisos/ativos"):
+            return Resp(200, {"hoje": [], "futuro": []})
+        return original(url, **kw)
+    sessao.get = sem_avisos
+    visto_ha(10)
+    al.atualizar_inmet()                 # sumiu agora: espera a folga
+    assert inmet()
+    visto_ha(60)
+    al.atualizar_inmet()                 # segue fora da lista: sai
+    assert not inmet()
+    assert any(a["fonte"] == "Defesa Civil" for a in al.vigentes("3300407"))
+    sessao.get = original
+    al.atualizar_inmet()                 # voltou à lista: volta a valer
+    assert inmet()

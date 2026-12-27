@@ -24,6 +24,7 @@ NS = {"c": "urn:oasis:names:tc:emergency:cap:1.2"}
 COR_INMET = {"Moderate": ("amarelo", "perigo potencial", "🟡"),
              "Severe": ("laranja", "perigo", "🟠"),
              "Extreme": ("vermelho", "grande perigo", "🔴")}
+FOLGA_RETIRADA = 45 * 60  # segundos sem aparecer na lista do INMET
 ORDEM = {"Extreme": 3, "Severe": 2, "Moderate": 1, "Minor": 0, "Unknown": 0}
 SEV_PT = {"Extreme": "extrema", "Severe": "severa", "Moderate": "moderada", "Minor": "baixa",
           "Unknown": "não informada"}
@@ -93,6 +94,9 @@ class Alertas:
                 for a in self._ler_cap_inmet(cap.content, ident, codigos):
                     self._gravar(a)
                     novos += 1
+            # Só com a lista completa ("hoje" e "futuro") dá para saber o que saiu dela.
+            if isinstance(ativos.get("hoje"), list) and isinstance(ativos.get("futuro"), list):
+                self._retirar_encerrados()
             self.banco.fonte("inmet", True)
             return novos
         except Exception as exc:  # noqa: BLE001
@@ -205,6 +209,14 @@ class Alertas:
     def _tocar(self, chave, codigos):
         with self.banco.transacao() as c:
             c.execute("UPDATE alertas SET visto=? WHERE chave=?", (time.time(), chave))
+
+    def _retirar_encerrados(self):
+        """Aviso que o INMET tirou da lista (substituído ou cancelado) não é mais vigente,
+        mesmo que a validade original ainda não tenha passado. A folga evita apagar tudo
+        por uma única resposta incompleta; se o aviso voltar à lista, é lido de novo."""
+        with self.banco.transacao() as c:
+            c.execute("DELETE FROM alertas WHERE chave LIKE 'inmet:%' AND visto<?",
+                      (time.time() - FOLGA_RETIRADA,))
 
     def _gravar(self, a):
         with self.banco.transacao() as c:
