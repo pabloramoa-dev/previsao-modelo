@@ -392,5 +392,39 @@
       "vargem grande": "Recreio dos Bandeirantes",
       "vargem pequena": "Recreio dos Bandeirantes"
     }
+  },
+  "3304904": {
+    "cidade": "São Gonçalo",
+    "bairros": [
+      "Neves",
+      "Alcântara"
+    ],
+    "coords": {
+      "Neves": [
+        -22.848,
+        -43.101
+      ],
+      "Alcântara": [
+        -22.8215,
+        -42.9995
+      ]
+    }
+  },
+  "3300704": {
+    "cidade": "Cabo Frio",
+    "bairros": [
+      "Tamoios",
+      "Unamar"
+    ],
+    "coords": {
+      "Tamoios": [
+        -22.66,
+        -42.03
+      ],
+      "Unamar": [
+        -22.64,
+        -42.02
+      ]
+    }
   }
 }

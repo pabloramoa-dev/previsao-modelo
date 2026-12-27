@@ -603,3 +603,59 @@ def test_aviso_retirado_pelo_inmet_deixa_de_ser_vigente(ambiente):
     sessao.get = original
     al.atualizar_inmet()                 # voltou à lista: volta a valer
     assert inmet()
+
+
+def test_previsaorj_distritos_e_sigla_de_sao_goncalo():
+    from central import geo
+    from central.config import AQUI, carregar_contas
+    conta = carregar_contas()["previsaorj"]
+    c = geo.Catalogo()
+    c.carregar_bairros("previsaorj", AQUI / "dados" / conta.bairros)
+
+    def r(t):
+        return c.resolver(t, "previsaorj", "RJ", conta.regiao_ibge)
+    for t, esperado in {"Tamoios": "Cabo Frio", "tamoios rj": "Cabo Frio", "Unamar": "Cabo Frio",
+                        "Neves/ SG": "São Gonçalo", "Neves": "São Gonçalo", "SG": "São Gonçalo",
+                        "Alcântara": "São Gonçalo", "Alcântara MA": "Alcântara",
+                        "Ribeirão das Neves": "Ribeirão das Neves", "Cabo Frio": "Cabo Frio",
+                        "São Gonçalo": "São Gonçalo"}.items():
+        x = r(t)
+        assert x.situacao == "ok" and x.local.municipio.nome == esperado, (t, x)
+
+
+def test_token_do_sistema_com_reserva():
+    from central.meta import ClienteMeta
+
+    class Sessao:
+        modo = "ok"
+
+        def request(self, metodo, url, params=None, **kw):
+            tok = params["access_token"]
+            if tok == "sistema" and self.modo == "fora":
+                return Resp(503, {})
+            if tok == "sistema" and self.modo == "ok" and url.endswith("/me/accounts"):
+                return Resp(200, {"data": []})
+            if tok == "sistema" and self.modo == "ok" and url.endswith("/178"):
+                return Resp(200, {"id": "178", "username": "previsaorj"})
+            if tok == "reserva" and "graph.instagram.com" in url:
+                return Resp(200, {"user_id": "178", "username": "previsaorj"})
+            return Resp(400, {"error": {"code": 190, "message": "invalid"}})
+
+    def cliente(modo):
+        conta = Conta(handle="previsaorj", nome="RJ", api="auto", uf="RJ", regiao_ibge=set(), assinatura="",
+                      trava_seguidor=True, ativo=True, access_token="sistema", token_reserva="reserva",
+                      app_secret="s", verify_token="v", instagram_id="178")
+        conta.api_original = "auto"
+        s = Sessao()
+        s.modo = modo
+        return ClienteMeta(conta, sessao=s), conta
+    cli, conta = cliente("ok")
+    assert cli.quem_sou()["username"] == "previsaorj"
+    assert conta.access_token == "sistema" and conta.api == "facebook_ig"
+    cli, conta = cliente("recusado")
+    assert cli.quem_sou()["username"] == "previsaorj"
+    assert conta.access_token == "reserva" and conta.api == "instagram"
+    cli, conta = cliente("fora")          # Meta fora do ar não é motivo para trocar
+    with pytest.raises(Exception):
+        cli.quem_sou()
+    assert conta.access_token == "sistema"

@@ -68,6 +68,25 @@ class ClienteMeta:
 
     # ------------------------------------------------------------ identidade
     def quem_sou(self) -> dict:
+        """Identifica a conta; se o token do sistema for recusado, volta ao de reserva."""
+        try:
+            return self._identificar()
+        except ErroMeta as erro:
+            reserva = getattr(self.conta, "token_reserva", "")
+            # Só troca quando a Meta recusou o token: queda de rede ou erro 5xx não conta.
+            if not reserva or not getattr(self, "recusado", False):
+                raise
+            principal = self.conta.access_token
+            self.conta.access_token = reserva
+            try:
+                eu = self._identificar()
+            except ErroMeta:
+                self.conta.access_token = principal
+                raise erro from None
+            self.conta.token_reserva = principal
+            return eu
+
+    def _identificar(self) -> dict:
         """Identifica a conta testando os formatos de token possíveis.
 
         Ordem: (1) Login do Instagram em graph.instagram.com; (2) token de usuário do
@@ -75,6 +94,7 @@ class ClienteMeta:
         Páginas. Guarda em self.diagnostico só os códigos de cada tentativa.
         """
         self.diagnostico = []
+        self.recusado = True
         original = self.conta.api_original or self.conta.api
         tentativas = []
         if original in {"instagram", "auto"}:
@@ -120,6 +140,8 @@ class ClienteMeta:
                         return {"id": self.conta.instagram_id, "username": ig.get("username")}
                 self.diagnostico.append(f"{t}: {len(nomes)} paginas sem a conta")
             except ErroMeta as e:
+                if e.http is None or e.http >= 500 or e.codigo in {1, 2, 4, 17, 32, 613}:
+                    self.recusado = False
                 self.diagnostico.append(f"{t}: HTTP {e.http} cod {e.codigo} sub {e.subcodigo} {e.mensagem[:60]}")
         raise ErroMeta(404, mensagem=" ; ".join(self.diagnostico)[:300])
 

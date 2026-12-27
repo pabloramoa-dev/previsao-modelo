@@ -22,6 +22,8 @@ class Conta:
     ativo: bool
     bairros: str | None = None
     access_token: str = ""
+    # Token do usuário do sistema (não expira). Se a Meta o recusar, vale o access_token de reserva.
+    token_reserva: str = ""
     app_secret: str = ""
     verify_token: str = ""
     instagram_id: str = ""
@@ -69,6 +71,9 @@ def carregar_contas() -> dict[str, Conta]:
             page_id=str(e.get("page_id") or _env(handle, "PAGE_ID")),
         )
         conta.api_original = conta.api
+        sistema = _env(handle, "TOKEN_SISTEMA")
+        if sistema:
+            conta.token_reserva, conta.access_token = conta.access_token, sistema
         contas[handle] = conta
     return contas
 
