@@ -288,6 +288,13 @@ class Catalogo:
                 if uf_citada and any(m.uf == uf_citada for m in mesmo_trecho[0][2]) and \
                         not any(self.por_ibge[i].uf == uf_citada for i in ibges):
                     return self._escolher(mesmo_trecho[0][2], uf_citada, uf_perfil, ibges_regiao)
+                # A própria resposta à pergunta decide: "cidade de X" ou "bairro X".
+                antes = [w for w in tokens[max(0, ini - 2):ini] if w not in PREPOSICOES]
+                if antes and antes[-1] in ("cidade", "municipio"):
+                    return self._escolher(mesmo_trecho[0][2], uf_citada, uf_perfil, ibges_regiao)
+                if antes and antes[-1] == "bairro" and len(ibges) == 1:
+                    mun = self.por_ibge[ibges[0]]
+                    return Resultado("ok", self._local_bairro(perfil, mun, nomes[chave + "|" + mun.ibge]))
                 opcoes = [f"bairro {nomes[chave + '|' + i]} em {self.por_ibge[i].nome}" for i in ibges]
                 opcoes += [f"cidade de {m.rotulo}" for m in mesmo_trecho[0][2]]
                 return Resultado("ambiguo", opcoes=opcoes,

@@ -535,3 +535,37 @@ def test_previsaoam_cidades_nomes_curtos_distritos_e_fusos():
     fuso = {m.nome: m.fuso for m in am}
     assert fuso["Tabatinga"] == fuso["Eirunepé"] == "America/Rio_Branco"
     assert fuso["Manaus"] == fuso["Lábrea"] == "America/Porto_Velho"
+
+
+def test_previsaopb_cidades_nomes_curtos_e_regioes():
+    from central import geo
+    from central.config import AQUI
+    c = geo.Catalogo()
+    c.carregar_bairros("previsaopb", AQUI / "dados" / "bairros_pb.json")
+
+    def r(t):
+        return c.resolver(t, perfil="previsaopb", uf_perfil="PB", ibges_regiao={"2507507"})
+    pb = [m for m in c.por_ibge.values() if m.uf == "PB"]
+    assert len(pb) == 223
+    for m in pb:
+        for modelo in ("{}", "{} PB", "previsão para {}", "Previsão para {} Paraíba", "{} - PB"):
+            x = r(modelo.format(m.nome))
+            if m.nome == "Manaíra":      # também é bairro de João Pessoa: pergunta
+                assert x.situacao == "ambiguo"
+                continue
+            assert x.situacao == "ok" and x.local.municipio.ibge == m.ibge, (modelo, m.nome, x)
+    for t, esperado in {"Jampa": "João Pessoa", "Campina": "Campina Grande", "Souza": "Sousa",
+                        "Tambaú": "João Pessoa", "Jacumã": "Conde", "Belém": "Belém",
+                        "Campo de Santana": "Tacima"}.items():
+        x = r(t)
+        assert x.situacao == "ok" and x.local.municipio.nome == esperado, (t, x)
+        assert x.local.municipio.uf == "PB"
+    for t in ("São José", "São João", "Santana", "Sertão", "Cariri"):
+        assert r(t).situacao == "ambiguo", t
+    for t in ("Paraíba", "previsão para a Paraíba", "boa noite para todos"):
+        assert r(t).situacao == "nenhum", t
+    # responder à pergunta de Manaíra encerra a dúvida
+    assert r("cidade de Manaíra").local.municipio.nome == "Manaíra"
+    assert r("bairro Manaíra").local.municipio.nome == "João Pessoa"
+    # os outros perfis não herdam os nomes da Paraíba
+    assert c.resolver("Sertão", perfil="previsaomg", uf_perfil="MG").local.municipio.uf == "RS"

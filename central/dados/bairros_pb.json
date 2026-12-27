@@ -1,0 +1,50 @@
+{
+ "2507507": {
+  "cidade": "João Pessoa",
+  "bairros": [
+   "Tambaú",
+   "Manaíra",
+   "Cabo Branco",
+   "Bessa",
+   "Mangabeira",
+   "Valentina",
+   "Bancários",
+   "Cristo Redentor",
+   "Altiplano",
+   "Geisel",
+   "Penha"
+  ],
+  "aliases": {
+   "valentina figueiredo": "Valentina",
+   "praia de tambau": "Tambaú",
+   "praia do bessa": "Bessa"
+  }
+ },
+ "2503209": {
+  "cidade": "Cabedelo",
+  "bairros": [
+   "Intermares",
+   "Camboinha"
+  ]
+ },
+ "2504603": {
+  "cidade": "Conde",
+  "bairros": [
+   "Jacumã",
+   "Tambaba",
+   "Carapibus",
+   "Coqueirinho"
+  ],
+  "aliases": {
+   "praia de tambaba": "Tambaba"
+  }
+ },
+ "2504009": {
+  "cidade": "Campina Grande",
+  "bairros": [
+   "Bodocongó",
+   "Galante",
+   "São José da Mata"
+  ]
+ }
+}
