@@ -44,6 +44,7 @@ CANAIS = {
     # Em pausa de 96 h após conectar o Instagram: antes da data, não há o que cobrar.
     "previsao-pa": {"a_partir_de": "2026-12-30T18:00:00-03:00"},
     "previsao-ma": {"a_partir_de": "2026-12-30T18:00:00-03:00"},
+    "previsao-pb": {"a_partir_de": "2026-12-31T18:00:00-03:00"},
     # Amazonas publica às 6h e 18h de Manaus (7h e 19h em Brasília).
     "previsao-am": {"a_partir_de": "2026-12-31T07:00:00-03:00",
                     "vigiar_desde": {"manha": time(7, 20), "noite": time(19, 20)}},

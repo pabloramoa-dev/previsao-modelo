@@ -61,6 +61,7 @@ canais:
   # pausa de 96 h após conectar o Instagram; entra sozinho no fim dela
   previsao-pa: {uf: PA, handle: previsaopara, repo: pabloramoa-dev/previsao-pa, ativo: true, a_partir_de: "2026-12-30T10:33:00-03:00"}
   previsao-ma: {uf: MA, handle: previsaoma, repo: pabloramoa-dev/previsao-ma, ativo: true, a_partir_de: "2026-12-30T16:28:00-03:00"}
+  previsao-pb: {uf: PB, handle: previsaopb, repo: pabloramoa-dev/previsao-pb, ativo: true, a_partir_de: "2026-12-31T13:24:00-03:00"}
   # fuso: validade dos avisos oficiais dita na hora local do canal
   previsao-am: {uf: AM, handle: previsaoam, repo: pabloramoa-dev/previsao-am, ativo: true, a_partir_de: "2026-12-30T20:00:00-03:00", fuso: America/Manaus, fuso_nome: "horário de Manaus"}
   previsao-to: {uf: TO, handle: previsaoto, repo: pabloramoa-dev/previsao-to, ativo: true}
