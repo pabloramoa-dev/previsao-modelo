@@ -1,0 +1,62 @@
+{
+ "1302603": {
+  "cidade": "Manaus",
+  "bairros": [
+   "Adrianópolis",
+   "Ponta Negra",
+   "Tarumã",
+   "Jorge Teixeira",
+   "Educandos",
+   "Parque Dez",
+   "Aleixo",
+   "Coroado",
+   "Colônia Terra Nova",
+   "Santa Etelvina"
+  ],
+  "aliases": {
+   "parque 10": "Parque Dez"
+  }
+ },
+ "1301852": {
+  "cidade": "Iranduba",
+  "bairros": [
+   "Cacau Pirêra"
+  ],
+  "aliases": {
+   "cacau pereira": "Cacau Pirêra"
+  }
+ },
+ "1301902": {
+  "cidade": "Itacoatiara",
+  "bairros": [
+   "Novo Remanso"
+  ]
+ },
+ "1303536": {
+  "cidade": "Presidente Figueiredo",
+  "bairros": [
+   "Balbina"
+  ]
+ },
+ "1302702": {
+  "cidade": "Manicoré",
+  "bairros": [
+   "Santo Antônio do Matupi"
+  ],
+  "aliases": {
+   "matupi": "Santo Antônio do Matupi"
+  }
+ },
+ "1303809": {
+  "cidade": "São Gabriel da Cachoeira",
+  "bairros": [
+   "Iauaretê"
+  ]
+ },
+ "1303403": {
+  "cidade": "Parintins",
+  "bairros": [
+   "Vila Amazônia"
+  ]
+ }
+}

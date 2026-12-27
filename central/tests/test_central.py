@@ -509,3 +509,29 @@ def test_previsaoma_cidades_nomes_curtos_e_distritos():
         assert r(t).situacao == "nenhum", t
     # os outros perfis não herdam os nomes curtos do Maranhão
     assert c.resolver("São Luiz", perfil="previsaomg", uf_perfil="MG").local.municipio.uf == "RR"
+
+
+def test_previsaoam_cidades_nomes_curtos_distritos_e_fusos():
+    from central import geo
+    from central.config import AQUI
+    c = geo.Catalogo()
+    c.carregar_bairros("previsaoam", AQUI / "dados" / "bairros_am.json")
+
+    def r(t):
+        return c.resolver(t, perfil="previsaoam", uf_perfil="AM", ibges_regiao={"1302603"})
+    am = [m for m in c.por_ibge.values() if m.uf == "AM"]
+    assert len(am) == 62
+    for m in am:
+        for modelo in ("{}", "{} AM", "previsão para {}", "Previsão para {} Amazonas", "{} - AM"):
+            x = r(modelo.format(m.nome))
+            assert x.situacao == "ok" and x.local.municipio.ibge == m.ibge, (modelo, m.nome, x)
+    for t, esperado in {"São Gabriel": "São Gabriel da Cachoeira", "Figueiredo": "Presidente Figueiredo",
+                        "Ponta Negra": "Manaus", "Balbina": "Presidente Figueiredo", "Matupi": "Manicoré",
+                        "Careiro Castanho": "Careiro", "São Paulo": "São Paulo"}.items():
+        x = r(t)
+        assert x.situacao == "ok" and x.local.municipio.nome == esperado, (t, x)
+    for t in ("Amazonas", "previsão para o Amazonas", "am", "boa noite para todos", "manda para mim"):
+        assert r(t).situacao == "nenhum", t
+    fuso = {m.nome: m.fuso for m in am}
+    assert fuso["Tabatinga"] == fuso["Eirunepé"] == "America/Rio_Branco"
+    assert fuso["Manaus"] == fuso["Lábrea"] == "America/Porto_Velho"
