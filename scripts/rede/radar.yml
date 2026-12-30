@@ -7,7 +7,9 @@
 # Custo-alvo: R$ 0/mês. Tavily e OpenRouter são usados só dentro das cotas
 # gratuitas abaixo; esgotou, o radar continua só com RSS + extração em Python.
 
-modo: publicacao           # simulacao | publicacao — aprovado pelo Pablo em 27/11/2026
+# SUSPENSO em 30/12/2026 por ordem do titular: edição de granizo em Porto Alegre
+# saiu sem fato confirmado. Só voltar para 'publicacao' com autorização dele.
+modo: simulacao            # simulacao | publicacao
 
 # --------------------------------------------------------------- limiares
 # Critérios INTERNOS de investigação (não são classificação oficial de risco).

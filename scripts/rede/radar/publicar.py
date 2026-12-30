@@ -19,6 +19,7 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
@@ -56,6 +57,15 @@ def aviso_oficial_avulso(legenda: str, video_url: str) -> bool:
             or "/releases/download/radar-3d-cemaden-" in caminho)
 
 
+def radar_liberado() -> bool:
+    """Só True com `modo: publicacao` no radar.yml; na dúvida, não publica."""
+    try:
+        texto = (Path(__file__).resolve().parents[1] / 'radar.yml').read_text(encoding='utf-8')
+    except OSError:
+        return False
+    return bool(re.search(r'(?m)^modo:\s*publicacao\b', texto))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--video-url', required=True)
@@ -70,6 +80,11 @@ def main() -> None:
     if a.handle.lstrip('@').casefold() in {'previsaorj', 'previsaosulflu', 'previsaors'}:
         print(f'BLOQUEADO: @{a.handle.lstrip("@")} usa somente o resumo diário de alertas das 14h BRT')
         return
+
+    # Suspensão geral (30/12/2026): nenhum canal publica edição do radar enquanto
+    # radar.yml não estiver em modo publicacao. Vale também para reexecuções.
+    if a.publicar and not radar_liberado():
+        sys.exit('SUSPENSO: publicação do radar desligada em todos os canais (radar.yml: modo)')
 
     if not url_permitida(a.video_url) or (a.capa_url and not url_permitida(a.capa_url)):
         sys.exit('BLOQUEADO: vídeo/capa só de Release público do previsao-modelo')
