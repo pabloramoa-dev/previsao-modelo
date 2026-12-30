@@ -5,7 +5,6 @@ O que a pessoa precisa para decidir o dia, nesta ordem:
   2. ONDE e A QUE HORAS chove              -> horário, nunca só "%"
   3. quanto calor faz de verdade           -> sensação térmica e UV, quando o dado existe
   4. o quadro das regiões                  -> a voz só diz a faixa
-  5. uma dica prática                      -> água, protetor, guarda-chuva
   6. CTA curto                             -> a central de atendimento responde
 
 Regras:
@@ -427,8 +426,7 @@ def batidas_util(snapshot, amanha, cidades):
                         tema='chuva', sub=sub, local=local,
                         destaque_local=True))   # protegido contra o corte de duração
     elif _divergem(locs):
-        b.append(batida('Os modelos não concordam sobre chuva: pode ter pancada isolada. '
-                        'Vale conferir de novo antes de sair.'))
+        b.append(batida('Os modelos não concordam sobre chuva: pode ter pancada isolada.'))
 
     # 3) calor de verdade
     if calor_sens:
@@ -457,9 +455,8 @@ def batidas_util(snapshot, amanha, cidades):
                    key=lambda l: l['inmet']['umidade_min'])
     if secos:
         u = secos[0]['inmet']['umidade_min']
-        b.append(batida(f"Tempo seco: umidade de até {u} por cento {_em(secos[0]['name'])}. "
-                        'Evite exercício no meio da tarde.', 'gancho',
-                        f"Tempo seco: umidade de até {u}% {_em(secos[0]['name'])}. Evite exercício no meio da tarde.",
+        b.append(batida(f"Tempo seco: umidade de até {u} por cento {_em(secos[0]['name'])}.", 'gancho',
+                        f"Tempo seco: umidade de até {u}% {_em(secos[0]['name'])}.",
                         numero=f'{u}%', tema='seco', sub='UMIDADE DO AR · ' + quando.upper(),
                         local=secos[0]['name'].upper()))
 
@@ -487,22 +484,6 @@ def batidas_util(snapshot, amanha, cidades):
             f'Máximas de {lo} a {hi} graus. Confira sua região no quadro.')
     b.append(batida(fala, 'resumo', cidades=cidades,
                     titulo=('AMANHÃ' if amanha else 'HOJE') + ' NA REGIÃO'))
-
-    # 6) uma dica prática
-    dicas = []
-    if calor_sens or calor_forte or t_max >= 32:
-        dicas.append('beba água')
-    if uv is not None and uv >= 8:
-        dicas.append('use protetor')
-    if grupos:
-        j = grupos[0]['janela']
-        dicas.append('leve guarda-chuva se for sair ' + PER_FALA[j[1]] if j and j[0] == 'periodo'
-                     else 'leve guarda-chuva se for sair ' + _periodo(_h(j[0])) if j and j[1]
-                     else 'leve guarda-chuva')
-    if not grupos and t_max < 22:
-        dicas.append('leve um casaco')
-    if dicas:
-        b.append(batida(_lista(dicas)[0].upper() + _lista(dicas)[1:] + '.'))
 
     # 7) CTA curto
     b.append(batida(FALA_FINAL, 'cta',
@@ -571,9 +552,9 @@ def legenda_util(snapshot, batidas, amanha, assinatura='', hashtags=''):
             extra = f" · chuva {c['hora_chuva']}" if c.get('hora_chuva') else ''
             sens = f" · sensação {c['sensacao']}°" if c.get('sensacao') else ''
             linhas.append(f"📍 {c['nome']}: {c['min']:g}° a {c['max']:g}°{sens}{extra}")
-    dica = next((x for x in batidas[1:] if x['tipo'] == 'nenhum'), None)
-    if dica:
-        linhas += ['', '💡 ' + dica['legenda']]
+    for x in batidas[1:]:
+        if x['tipo'] == 'nenhum':
+            linhas.append(x['legenda'])
     cta = next((x for x in batidas if x['tipo'] == 'cta'), None)
     if cta:
         linhas += ['', cta['legenda'] + ' 👇']
