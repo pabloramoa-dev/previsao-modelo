@@ -1,0 +1,51 @@
+{
+  "data": "2026-12-30",
+  "conferido_em": "2026-12-30T12:39:27-03:00",
+  "fonte": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/30-12-2026-previsao-de-riscos-geo-hidrologicos",
+  "status": "verificado",
+  "publicacao": false,
+  "regioes": [
+    {
+      "uf": "RS",
+      "regiao": "Uruguaiana",
+      "tipo": "hidrológico",
+      "nivel": "alto"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Pelotas",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Santa Maria",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Santa Maria",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Santa Cruz do Sul-Lajeado",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Porto Alegre",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Caxias do Sul",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    }
+  ]
+}
