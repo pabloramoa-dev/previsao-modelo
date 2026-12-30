@@ -153,7 +153,7 @@ def painel(tipo, d):
         a, b = (d['a'], d['b'])
         return _duplo(P.card_cidade(a['nome'], a['min'], a['max']), P.card_cidade(b['nome'], b['min'], b['max']))
     if tipo == 'umidade':
-        return _faixa(f"UMIDADE {d['umidade']}%", 'beba água', largura=P.larg_segura())
+        return _faixa(f"UMIDADE {d['umidade']}%", 'umidade do ar', largura=P.larg_segura())
     if tipo == 'sem_chuva':
         xis = VGroup(Line(LEFT * 0.85 + UP * 0.85, RIGHT * 0.85 + DOWN * 0.85, stroke_color=P.VERM, stroke_width=18), Line(LEFT * 0.85 + DOWN * 0.85, RIGHT * 0.85 + UP * 0.85, stroke_color=P.VERM, stroke_width=18))
         return VGroup(_nuvem_grande(), xis)
