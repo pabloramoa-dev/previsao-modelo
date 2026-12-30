@@ -1,430 +1,1573 @@
 {
-  "3303302": {
-    "cidade": "Niterói",
-    "bairros": [
-      "Centro de Niterói",
-      "Icaraí",
-      "São Francisco",
-      "Charitas",
-      "Piratininga",
-      "Camboinhas",
-      "Itaipu",
-      "Itacoatiara",
-      "Barcas - Niterói"
-    ],
-    "coords": {
-      "Centro de Niterói": [
-        -22.893,
-        -43.118
-      ],
-      "Icaraí": [
-        -22.9071,
-        -43.1103
-      ],
-      "São Francisco": [
-        -22.928,
-        -43.096
-      ],
-      "Charitas": [
-        -22.935,
-        -43.095
-      ],
-      "Piratininga": [
-        -22.945,
-        -43.064
-      ],
-      "Camboinhas": [
-        -22.96,
-        -43.05
-      ],
-      "Itaipu": [
-        -22.97,
-        -43.045
-      ],
-      "Itacoatiara": [
-        -22.975,
-        -43.025
-      ],
-      "Barcas - Niterói": [
-        -22.8935,
-        -43.123
-      ]
-    },
-    "aliases": {
-      "centro niteroi": "Centro de Niterói",
-      "icarai niteroi": "Icaraí",
-      "sao francisco niteroi": "São Francisco",
-      "jurujuba": "Charitas",
-      "itaipu niteroi": "Itaipu",
-      "itacoa": "Itacoatiara",
-      "praia de Icaraí": "Icaraí",
-      "praia do Icaraí": "Icaraí",
-      "praia de Piratininga": "Piratininga",
-      "praia do Piratininga": "Piratininga",
-      "praia de Camboinhas": "Camboinhas",
-      "praia do Camboinhas": "Camboinhas",
-      "praia de Itaipu": "Itaipu",
-      "praia do Itaipu": "Itaipu",
-      "praia de Itacoatiara": "Itacoatiara",
-      "praia do Itacoatiara": "Itacoatiara",
-      "barcas niteroi": "Barcas - Niterói",
-      "estacao das barcas": "Barcas - Niterói",
-      "centro": "Centro de Niterói"
-    }
+ "3303302": {
+  "cidade": "Niterói",
+  "bairros": [
+   "Centro de Niterói",
+   "Icaraí",
+   "São Francisco",
+   "Charitas",
+   "Piratininga",
+   "Camboinhas",
+   "Itaipu",
+   "Itacoatiara",
+   "Barcas - Niterói",
+   "Santa Rosa",
+   "Fonseca",
+   "Ingá",
+   "Barreto",
+   "Engenhoca",
+   "Pendotiba",
+   "Maria Paula",
+   "Largo da Batalha",
+   "São Domingos",
+   "Cubango"
+  ],
+  "coords": {
+   "Centro de Niterói": [
+    -22.893,
+    -43.118
+   ],
+   "Icaraí": [
+    -22.9071,
+    -43.1103
+   ],
+   "São Francisco": [
+    -22.928,
+    -43.096
+   ],
+   "Charitas": [
+    -22.935,
+    -43.095
+   ],
+   "Piratininga": [
+    -22.945,
+    -43.064
+   ],
+   "Camboinhas": [
+    -22.96,
+    -43.05
+   ],
+   "Itaipu": [
+    -22.97,
+    -43.045
+   ],
+   "Itacoatiara": [
+    -22.975,
+    -43.025
+   ],
+   "Barcas - Niterói": [
+    -22.8935,
+    -43.123
+   ],
+   "Santa Rosa": [
+    -22.9,
+    -43.1
+   ],
+   "Fonseca": [
+    -22.881,
+    -43.087
+   ],
+   "Ingá": [
+    -22.903,
+    -43.125
+   ],
+   "Barreto": [
+    -22.867,
+    -43.101
+   ],
+   "Engenhoca": [
+    -22.872,
+    -43.092
+   ],
+   "Pendotiba": [
+    -22.905,
+    -43.055
+   ],
+   "Maria Paula": [
+    -22.88,
+    -43.027
+   ],
+   "Largo da Batalha": [
+    -22.905,
+    -43.065
+   ],
+   "São Domingos": [
+    -22.901,
+    -43.13
+   ],
+   "Cubango": [
+    -22.888,
+    -43.095
+   ]
   },
-  "3304557": {
-    "cidade": "Rio de Janeiro",
-    "bairros": [
-      "Copacabana",
-      "Ipanema",
-      "Leblon",
-      "Botafogo",
-      "Flamengo",
-      "Urca",
-      "Tijuca",
-      "Maracanã",
-      "Vila Isabel",
-      "Grajaú",
-      "Alto da Boa Vista",
-      "Centro",
-      "Lapa",
-      "Saúde e Gamboa",
-      "Glória",
-      "Méier",
-      "Madureira",
-      "Irajá",
-      "Penha",
-      "Ilha do Governador",
-      "Freguesia",
-      "Taquara",
-      "Pechincha",
-      "Curicica",
-      "Barra da Tijuca",
-      "Recreio dos Bandeirantes",
-      "Joá",
-      "Campo Grande",
-      "Bangu",
-      "Santa Cruz",
-      "Guaratiba",
-      "Nilton Santos",
-      "São Januário",
-      "Barcas - Praça XV",
-      "Rocinha",
-      "Senador Camará"
-    ],
-    "coords": {
-      "Copacabana": [
-        -22.9711,
-        -43.1822
-      ],
-      "Ipanema": [
-        -22.9847,
-        -43.202
-      ],
-      "Leblon": [
-        -22.9838,
-        -43.223
-      ],
-      "Botafogo": [
-        -22.9519,
-        -43.1806
-      ],
-      "Flamengo": [
-        -22.933,
-        -43.175
-      ],
-      "Urca": [
-        -22.95,
-        -43.165
-      ],
-      "Tijuca": [
-        -22.9249,
-        -43.2322
-      ],
-      "Maracanã": [
-        -22.9122,
-        -43.2302
-      ],
-      "Vila Isabel": [
-        -22.917,
-        -43.247
-      ],
-      "Grajaú": [
-        -22.92,
-        -43.262
-      ],
-      "Alto da Boa Vista": [
-        -22.963,
-        -43.278
-      ],
-      "Centro": [
-        -22.9035,
-        -43.2096
-      ],
-      "Lapa": [
-        -22.9139,
-        -43.1801
-      ],
-      "Saúde e Gamboa": [
-        -22.8985,
-        -43.1905
-      ],
-      "Glória": [
-        -22.92,
-        -43.175
-      ],
-      "Méier": [
-        -22.902,
-        -43.279
-      ],
-      "Madureira": [
-        -22.873,
-        -43.339
-      ],
-      "Irajá": [
-        -22.83,
-        -43.33
-      ],
-      "Penha": [
-        -22.841,
-        -43.279
-      ],
-      "Ilha do Governador": [
-        -22.81,
-        -43.2
-      ],
-      "Freguesia": [
-        -22.938,
-        -43.34
-      ],
-      "Taquara": [
-        -22.92,
-        -43.37
-      ],
-      "Pechincha": [
-        -22.93,
-        -43.355
-      ],
-      "Curicica": [
-        -22.95,
-        -43.39
-      ],
-      "Barra da Tijuca": [
-        -23.0004,
-        -43.3659
-      ],
-      "Recreio dos Bandeirantes": [
-        -23.023,
-        -43.465
-      ],
-      "Joá": [
-        -23.008,
-        -43.293
-      ],
-      "Campo Grande": [
-        -22.9068,
-        -43.5616
-      ],
-      "Bangu": [
-        -22.879,
-        -43.465
-      ],
-      "Santa Cruz": [
-        -22.917,
-        -43.685
-      ],
-      "Guaratiba": [
-        -23.02,
-        -43.59
-      ],
-      "Nilton Santos": [
-        -22.8935,
-        -43.2922
-      ],
-      "São Januário": [
-        -22.8905,
-        -43.227
-      ],
-      "Barcas - Praça XV": [
-        -22.902,
-        -43.173
-      ],
-      "Rocinha": [
-        -22.985833,
-        -43.245
-      ],
-      "Senador Camará": [
-        -22.8744,
-        -43.4936
-      ]
-    },
-    "aliases": {
-      "copa": "Copacabana",
-      "posto 5": "Copacabana",
-      "leme": "Copacabana",
-      "arpoador": "Ipanema",
-      "posto 9": "Ipanema",
-      "humaita": "Botafogo",
-      "catete": "Flamengo",
-      "laranjeiras": "Flamengo",
-      "praia vermelha": "Urca",
-      "pao de acucar": "Urca",
-      "saens pena": "Tijuca",
-      "praca saens pena": "Tijuca",
-      "maracana bairro": "Maracanã",
-      "vila": "Vila Isabel",
-      "abv": "Alto da Boa Vista",
-      "floresta da tijuca": "Alto da Boa Vista",
-      "centro rio": "Centro",
-      "centro rj": "Centro",
-      "centro do rio": "Centro",
-      "cinelandia": "Centro",
-      "arcos da lapa": "Lapa",
-      "saude": "Saúde e Gamboa",
-      "gamboa": "Saúde e Gamboa",
-      "porto maravilha": "Saúde e Gamboa",
-      "boulevard olimpico": "Saúde e Gamboa",
-      "engenho de dentro": "Méier",
-      "cascadura": "Madureira",
-      "vicente de carvalho": "Irajá",
-      "olaria": "Penha",
-      "ramos": "Penha",
-      "ilha": "Ilha do Governador",
-      "jardim guanabara": "Ilha do Governador",
-      "galeao": "Ilha do Governador",
-      "freguesia jacarepagua": "Freguesia",
-      "tanque": "Pechincha",
-      "barra rj": "Barra da Tijuca",
-      "barrashopping": "Barra da Tijuca",
-      "recreio": "Recreio dos Bandeirantes",
-      "pontal": "Recreio dos Bandeirantes",
-      "sao conrado": "Joá",
-      "campo grande rj": "Campo Grande",
-      "realengo": "Bangu",
-      "padre miguel": "Bangu",
-      "paciencia": "Santa Cruz",
-      "barra de guaratiba": "Guaratiba",
-      "pedra de guaratiba": "Guaratiba",
-      "estadio do maracana": "Maracanã",
-      "mario filho": "Maracanã",
-      "engenhao": "Nilton Santos",
-      "estadio nilton santos": "Nilton Santos",
-      "estadio sao januario": "São Januário",
-      "praia de Copacabana": "Copacabana",
-      "praia do Copacabana": "Copacabana",
-      "praia de Ipanema": "Ipanema",
-      "praia do Ipanema": "Ipanema",
-      "praia de Leblon": "Leblon",
-      "praia do Leblon": "Leblon",
-      "praia de Barra da Tijuca": "Barra da Tijuca",
-      "praia do Barra da Tijuca": "Barra da Tijuca",
-      "praia de Recreio": "Recreio dos Bandeirantes",
-      "praia do Recreio": "Recreio dos Bandeirantes",
-      "praia de Grumari": "Guaratiba",
-      "praia do Grumari": "Guaratiba",
-      "praca xv": "Barcas - Praça XV",
-      "barcas": "Barcas - Praça XV",
-      "barca": "Barcas - Praça XV",
-      "barra": "Barra da Tijuca",
-      "comunidade da rocinha": "Rocinha",
-      "senador vasconcelos": "Campo Grande",
-      "santissimo": "Campo Grande",
-      "cosmos": "Campo Grande",
-      "inhoaiba": "Campo Grande",
-      "sepetiba": "Santa Cruz",
-      "vila kennedy": "Bangu",
-      "gericino": "Bangu",
-      "jardim sulacap": "Bangu",
-      "sulacap": "Bangu",
-      "magalhaes bastos": "Bangu",
-      "vila militar": "Bangu",
-      "deodoro": "Bangu",
-      "marechal hermes": "Madureira",
-      "bento ribeiro": "Madureira",
-      "oswaldo cruz": "Madureira",
-      "rocha miranda": "Madureira",
-      "honorio gurgel": "Madureira",
-      "vaz lobo": "Madureira",
-      "campinho": "Madureira",
-      "turiacu": "Madureira",
-      "quintino": "Madureira",
-      "pavuna": "Irajá",
-      "costa barros": "Irajá",
-      "ricardo de albuquerque": "Irajá",
-      "coelho neto": "Irajá",
-      "acari": "Irajá",
-      "bras de pina": "Penha",
-      "parada de lucas": "Penha",
-      "vigario geral": "Penha",
-      "bonsucesso": "Penha",
-      "complexo do alemao": "Penha",
-      "inhauma": "Méier",
-      "cachambi": "Méier",
-      "todos os santos": "Méier",
-      "lins de vasconcelos": "Méier",
-      "engenho novo": "Méier",
-      "del castilho": "Méier",
-      "tomas coelho": "Méier",
-      "engenho da rainha": "Méier",
-      "encantado": "Méier",
-      "jacarezinho": "Méier",
-      "sao cristovao": "Maracanã",
-      "andarai": "Tijuca",
-      "praca da bandeira": "Tijuca",
-      "rio comprido": "Tijuca",
-      "santa teresa": "Lapa",
-      "estacio": "Centro",
-      "catumbi": "Centro",
-      "santo cristo": "Saúde e Gamboa",
-      "cosme velho": "Flamengo",
-      "gavea": "Leblon",
-      "vidigal": "Leblon",
-      "jardim botanico rj": "Leblon",
-      "jacarepagua": "Taquara",
-      "praca seca": "Taquara",
-      "vila valqueire": "Taquara",
-      "cidade de deus": "Taquara",
-      "rio das pedras": "Taquara",
-      "anil": "Freguesia",
-      "gardenia azul": "Freguesia",
-      "itanhanga": "Barra da Tijuca",
-      "camorim": "Recreio dos Bandeirantes",
-      "vargem grande": "Recreio dos Bandeirantes",
-      "vargem pequena": "Recreio dos Bandeirantes"
-    }
-  },
-  "3304904": {
-    "cidade": "São Gonçalo",
-    "bairros": [
-      "Neves",
-      "Alcântara"
-    ],
-    "coords": {
-      "Neves": [
-        -22.848,
-        -43.101
-      ],
-      "Alcântara": [
-        -22.8215,
-        -42.9995
-      ]
-    }
-  },
-  "3300704": {
-    "cidade": "Cabo Frio",
-    "bairros": [
-      "Tamoios",
-      "Unamar"
-    ],
-    "coords": {
-      "Tamoios": [
-        -22.66,
-        -42.03
-      ],
-      "Unamar": [
-        -22.64,
-        -42.02
-      ]
-    }
+  "aliases": {
+   "centro niteroi": "Centro de Niterói",
+   "icarai niteroi": "Icaraí",
+   "sao francisco niteroi": "São Francisco",
+   "jurujuba": "Charitas",
+   "itaipu niteroi": "Itaipu",
+   "itacoa": "Itacoatiara",
+   "praia de Icaraí": "Icaraí",
+   "praia do Icaraí": "Icaraí",
+   "praia de Piratininga": "Piratininga",
+   "praia do Piratininga": "Piratininga",
+   "praia de Camboinhas": "Camboinhas",
+   "praia do Camboinhas": "Camboinhas",
+   "praia de Itaipu": "Itaipu",
+   "praia do Itaipu": "Itaipu",
+   "praia de Itacoatiara": "Itacoatiara",
+   "praia do Itacoatiara": "Itacoatiara",
+   "barcas niteroi": "Barcas - Niterói",
+   "estacao das barcas": "Barcas - Niterói",
+   "centro": "Centro de Niterói",
+   "regiao oceanica": "Itaipu",
+   "regiao oceanica de niteroi": "Itaipu"
   }
+ },
+ "3304557": {
+  "cidade": "Rio de Janeiro",
+  "bairros": [
+   "Copacabana",
+   "Ipanema",
+   "Leblon",
+   "Botafogo",
+   "Flamengo",
+   "Urca",
+   "Tijuca",
+   "Maracanã",
+   "Vila Isabel",
+   "Grajaú",
+   "Alto da Boa Vista",
+   "Centro",
+   "Lapa",
+   "Saúde e Gamboa",
+   "Glória",
+   "Méier",
+   "Madureira",
+   "Irajá",
+   "Penha",
+   "Ilha do Governador",
+   "Freguesia",
+   "Taquara",
+   "Pechincha",
+   "Curicica",
+   "Barra da Tijuca",
+   "Recreio dos Bandeirantes",
+   "Joá",
+   "Campo Grande",
+   "Bangu",
+   "Santa Cruz",
+   "Guaratiba",
+   "Nilton Santos",
+   "São Januário",
+   "Barcas - Praça XV",
+   "Rocinha",
+   "Senador Camará",
+   "Leme",
+   "Humaitá",
+   "Catete",
+   "Laranjeiras",
+   "Cosme Velho",
+   "Gávea",
+   "Vidigal",
+   "Jardim Botânico",
+   "Lagoa",
+   "São Conrado",
+   "Santa Teresa",
+   "Catumbi",
+   "Estácio",
+   "Rio Comprido",
+   "Santo Cristo",
+   "São Cristóvão",
+   "Benfica",
+   "Caju",
+   "Mangueira",
+   "Paquetá",
+   "Andaraí",
+   "Praça da Bandeira",
+   "Engenho Novo",
+   "Engenho de Dentro",
+   "Cachambi",
+   "Todos os Santos",
+   "Lins de Vasconcelos",
+   "Del Castilho",
+   "Maria da Graça",
+   "Inhaúma",
+   "Engenho da Rainha",
+   "Tomás Coelho",
+   "Encantado",
+   "Piedade",
+   "Pilares",
+   "Abolição",
+   "Água Santa",
+   "Jacarezinho",
+   "Jacaré",
+   "Riachuelo",
+   "Rocha",
+   "Sampaio",
+   "São Francisco Xavier",
+   "Higienópolis",
+   "Manguinhos",
+   "Maré",
+   "Bonsucesso",
+   "Ramos",
+   "Olaria",
+   "Complexo do Alemão",
+   "Penha Circular",
+   "Brás de Pina",
+   "Cordovil",
+   "Parada de Lucas",
+   "Vigário Geral",
+   "Jardim América",
+   "Vila da Penha",
+   "Vila Kosmos",
+   "Vista Alegre",
+   "Vicente de Carvalho",
+   "Colégio",
+   "Coelho Neto",
+   "Acari",
+   "Pavuna",
+   "Costa Barros",
+   "Barros Filho",
+   "Anchieta",
+   "Parque Anchieta",
+   "Ricardo de Albuquerque",
+   "Guadalupe",
+   "Marechal Hermes",
+   "Bento Ribeiro",
+   "Oswaldo Cruz",
+   "Rocha Miranda",
+   "Honório Gurgel",
+   "Turiaçu",
+   "Vaz Lobo",
+   "Cascadura",
+   "Campinho",
+   "Quintino Bocaiúva",
+   "Cavalcanti",
+   "Engenheiro Leal",
+   "Praça Seca",
+   "Vila Valqueire",
+   "Tanque",
+   "Jacarepaguá",
+   "Cidade de Deus",
+   "Anil",
+   "Gardênia Azul",
+   "Rio das Pedras",
+   "Itanhangá",
+   "Barra Olímpica",
+   "Camorim",
+   "Vargem Grande",
+   "Vargem Pequena",
+   "Grumari",
+   "Realengo",
+   "Padre Miguel",
+   "Magalhães Bastos",
+   "Vila Militar",
+   "Campo dos Afonsos",
+   "Deodoro",
+   "Jardim Sulacap",
+   "Vila Kennedy",
+   "Gericinó",
+   "Santíssimo",
+   "Senador Vasconcelos",
+   "Inhoaíba",
+   "Cosmos",
+   "Paciência",
+   "Sepetiba",
+   "Barra de Guaratiba",
+   "Pedra de Guaratiba",
+   "Cidade Universitária",
+   "Galeão",
+   "Jardim Guanabara"
+  ],
+  "coords": {
+   "Copacabana": [
+    -22.9711,
+    -43.1822
+   ],
+   "Ipanema": [
+    -22.9847,
+    -43.202
+   ],
+   "Leblon": [
+    -22.9838,
+    -43.223
+   ],
+   "Botafogo": [
+    -22.9519,
+    -43.1806
+   ],
+   "Flamengo": [
+    -22.933,
+    -43.175
+   ],
+   "Urca": [
+    -22.95,
+    -43.165
+   ],
+   "Tijuca": [
+    -22.9249,
+    -43.2322
+   ],
+   "Maracanã": [
+    -22.9122,
+    -43.2302
+   ],
+   "Vila Isabel": [
+    -22.917,
+    -43.247
+   ],
+   "Grajaú": [
+    -22.92,
+    -43.262
+   ],
+   "Alto da Boa Vista": [
+    -22.963,
+    -43.278
+   ],
+   "Centro": [
+    -22.9035,
+    -43.2096
+   ],
+   "Lapa": [
+    -22.9139,
+    -43.1801
+   ],
+   "Saúde e Gamboa": [
+    -22.8985,
+    -43.1905
+   ],
+   "Glória": [
+    -22.92,
+    -43.175
+   ],
+   "Méier": [
+    -22.902,
+    -43.279
+   ],
+   "Madureira": [
+    -22.873,
+    -43.339
+   ],
+   "Irajá": [
+    -22.83,
+    -43.33
+   ],
+   "Penha": [
+    -22.841,
+    -43.279
+   ],
+   "Ilha do Governador": [
+    -22.81,
+    -43.2
+   ],
+   "Freguesia": [
+    -22.938,
+    -43.34
+   ],
+   "Taquara": [
+    -22.92,
+    -43.37
+   ],
+   "Pechincha": [
+    -22.93,
+    -43.355
+   ],
+   "Curicica": [
+    -22.95,
+    -43.39
+   ],
+   "Barra da Tijuca": [
+    -23.0004,
+    -43.3659
+   ],
+   "Recreio dos Bandeirantes": [
+    -23.023,
+    -43.465
+   ],
+   "Joá": [
+    -23.008,
+    -43.293
+   ],
+   "Campo Grande": [
+    -22.9068,
+    -43.5616
+   ],
+   "Bangu": [
+    -22.879,
+    -43.465
+   ],
+   "Santa Cruz": [
+    -22.917,
+    -43.685
+   ],
+   "Guaratiba": [
+    -23.02,
+    -43.59
+   ],
+   "Nilton Santos": [
+    -22.8935,
+    -43.2922
+   ],
+   "São Januário": [
+    -22.8905,
+    -43.227
+   ],
+   "Barcas - Praça XV": [
+    -22.902,
+    -43.173
+   ],
+   "Rocinha": [
+    -22.985833,
+    -43.245
+   ],
+   "Senador Camará": [
+    -22.8744,
+    -43.4936
+   ],
+   "Leme": [
+    -22.964,
+    -43.17
+   ],
+   "Humaitá": [
+    -22.955,
+    -43.199
+   ],
+   "Catete": [
+    -22.926,
+    -43.18
+   ],
+   "Laranjeiras": [
+    -22.934,
+    -43.188
+   ],
+   "Cosme Velho": [
+    -22.941,
+    -43.199
+   ],
+   "Gávea": [
+    -22.979,
+    -43.235
+   ],
+   "Vidigal": [
+    -22.994,
+    -43.241
+   ],
+   "Jardim Botânico": [
+    -22.966,
+    -43.219
+   ],
+   "Lagoa": [
+    -22.97,
+    -43.205
+   ],
+   "São Conrado": [
+    -22.999,
+    -43.264
+   ],
+   "Santa Teresa": [
+    -22.921,
+    -43.19
+   ],
+   "Catumbi": [
+    -22.918,
+    -43.197
+   ],
+   "Estácio": [
+    -22.914,
+    -43.204
+   ],
+   "Rio Comprido": [
+    -22.927,
+    -43.208
+   ],
+   "Santo Cristo": [
+    -22.901,
+    -43.202
+   ],
+   "São Cristóvão": [
+    -22.899,
+    -43.223
+   ],
+   "Benfica": [
+    -22.892,
+    -43.239
+   ],
+   "Caju": [
+    -22.88,
+    -43.216
+   ],
+   "Mangueira": [
+    -22.903,
+    -43.238
+   ],
+   "Paquetá": [
+    -22.76,
+    -43.108
+   ],
+   "Andaraí": [
+    -22.929,
+    -43.253
+   ],
+   "Praça da Bandeira": [
+    -22.911,
+    -43.214
+   ],
+   "Engenho Novo": [
+    -22.905,
+    -43.268
+   ],
+   "Engenho de Dentro": [
+    -22.902,
+    -43.296
+   ],
+   "Cachambi": [
+    -22.889,
+    -43.277
+   ],
+   "Todos os Santos": [
+    -22.893,
+    -43.285
+   ],
+   "Lins de Vasconcelos": [
+    -22.913,
+    -43.281
+   ],
+   "Del Castilho": [
+    -22.879,
+    -43.271
+   ],
+   "Maria da Graça": [
+    -22.881,
+    -43.261
+   ],
+   "Inhaúma": [
+    -22.875,
+    -43.284
+   ],
+   "Engenho da Rainha": [
+    -22.867,
+    -43.294
+   ],
+   "Tomás Coelho": [
+    -22.868,
+    -43.304
+   ],
+   "Encantado": [
+    -22.896,
+    -43.302
+   ],
+   "Piedade": [
+    -22.893,
+    -43.311
+   ],
+   "Pilares": [
+    -22.881,
+    -43.296
+   ],
+   "Abolição": [
+    -22.887,
+    -43.3
+   ],
+   "Água Santa": [
+    -22.909,
+    -43.309
+   ],
+   "Jacarezinho": [
+    -22.888,
+    -43.257
+   ],
+   "Jacaré": [
+    -22.889,
+    -43.255
+   ],
+   "Riachuelo": [
+    -22.902,
+    -43.256
+   ],
+   "Rocha": [
+    -22.9,
+    -43.248
+   ],
+   "Sampaio": [
+    -22.902,
+    -43.262
+   ],
+   "São Francisco Xavier": [
+    -22.901,
+    -43.241
+   ],
+   "Higienópolis": [
+    -22.873,
+    -43.263
+   ],
+   "Manguinhos": [
+    -22.88,
+    -43.25
+   ],
+   "Maré": [
+    -22.858,
+    -43.243
+   ],
+   "Bonsucesso": [
+    -22.863,
+    -43.254
+   ],
+   "Ramos": [
+    -22.853,
+    -43.259
+   ],
+   "Olaria": [
+    -22.848,
+    -43.267
+   ],
+   "Complexo do Alemão": [
+    -22.861,
+    -43.275
+   ],
+   "Penha Circular": [
+    -22.836,
+    -43.291
+   ],
+   "Brás de Pina": [
+    -22.834,
+    -43.301
+   ],
+   "Cordovil": [
+    -22.823,
+    -43.306
+   ],
+   "Parada de Lucas": [
+    -22.815,
+    -43.305
+   ],
+   "Vigário Geral": [
+    -22.809,
+    -43.311
+   ],
+   "Jardim América": [
+    -22.809,
+    -43.324
+   ],
+   "Vila da Penha": [
+    -22.843,
+    -43.312
+   ],
+   "Vila Kosmos": [
+    -22.852,
+    -43.306
+   ],
+   "Vista Alegre": [
+    -22.833,
+    -43.318
+   ],
+   "Vicente de Carvalho": [
+    -22.854,
+    -43.314
+   ],
+   "Colégio": [
+    -22.843,
+    -43.334
+   ],
+   "Coelho Neto": [
+    -22.83,
+    -43.347
+   ],
+   "Acari": [
+    -22.822,
+    -43.342
+   ],
+   "Pavuna": [
+    -22.812,
+    -43.359
+   ],
+   "Costa Barros": [
+    -22.823,
+    -43.37
+   ],
+   "Barros Filho": [
+    -22.832,
+    -43.369
+   ],
+   "Anchieta": [
+    -22.823,
+    -43.4
+   ],
+   "Parque Anchieta": [
+    -22.827,
+    -43.406
+   ],
+   "Ricardo de Albuquerque": [
+    -22.837,
+    -43.399
+   ],
+   "Guadalupe": [
+    -22.84,
+    -43.373
+   ],
+   "Marechal Hermes": [
+    -22.861,
+    -43.371
+   ],
+   "Bento Ribeiro": [
+    -22.866,
+    -43.361
+   ],
+   "Oswaldo Cruz": [
+    -22.87,
+    -43.35
+   ],
+   "Rocha Miranda": [
+    -22.852,
+    -43.346
+   ],
+   "Honório Gurgel": [
+    -22.846,
+    -43.357
+   ],
+   "Turiaçu": [
+    -22.862,
+    -43.343
+   ],
+   "Vaz Lobo": [
+    -22.857,
+    -43.326
+   ],
+   "Cascadura": [
+    -22.883,
+    -43.33
+   ],
+   "Campinho": [
+    -22.882,
+    -43.347
+   ],
+   "Quintino Bocaiúva": [
+    -22.888,
+    -43.321
+   ],
+   "Cavalcanti": [
+    -22.873,
+    -43.316
+   ],
+   "Engenheiro Leal": [
+    -22.873,
+    -43.325
+   ],
+   "Praça Seca": [
+    -22.896,
+    -43.35
+   ],
+   "Vila Valqueire": [
+    -22.885,
+    -43.366
+   ],
+   "Tanque": [
+    -22.914,
+    -43.361
+   ],
+   "Jacarepaguá": [
+    -22.948,
+    -43.372
+   ],
+   "Cidade de Deus": [
+    -22.948,
+    -43.362
+   ],
+   "Anil": [
+    -22.954,
+    -43.341
+   ],
+   "Gardênia Azul": [
+    -22.958,
+    -43.35
+   ],
+   "Rio das Pedras": [
+    -22.973,
+    -43.333
+   ],
+   "Itanhangá": [
+    -22.988,
+    -43.309
+   ],
+   "Barra Olímpica": [
+    -22.977,
+    -43.394
+   ],
+   "Camorim": [
+    -22.976,
+    -43.418
+   ],
+   "Vargem Grande": [
+    -22.984,
+    -43.493
+   ],
+   "Vargem Pequena": [
+    -22.985,
+    -43.458
+   ],
+   "Grumari": [
+    -23.045,
+    -43.525
+   ],
+   "Realengo": [
+    -22.879,
+    -43.43
+   ],
+   "Padre Miguel": [
+    -22.879,
+    -43.448
+   ],
+   "Magalhães Bastos": [
+    -22.873,
+    -43.413
+   ],
+   "Vila Militar": [
+    -22.863,
+    -43.401
+   ],
+   "Campo dos Afonsos": [
+    -22.879,
+    -43.384
+   ],
+   "Deodoro": [
+    -22.855,
+    -43.386
+   ],
+   "Jardim Sulacap": [
+    -22.887,
+    -43.393
+   ],
+   "Vila Kennedy": [
+    -22.857,
+    -43.492
+   ],
+   "Gericinó": [
+    -22.846,
+    -43.474
+   ],
+   "Santíssimo": [
+    -22.881,
+    -43.514
+   ],
+   "Senador Vasconcelos": [
+    -22.892,
+    -43.533
+   ],
+   "Inhoaíba": [
+    -22.911,
+    -43.592
+   ],
+   "Cosmos": [
+    -22.914,
+    -43.614
+   ],
+   "Paciência": [
+    -22.919,
+    -43.637
+   ],
+   "Sepetiba": [
+    -22.969,
+    -43.705
+   ],
+   "Barra de Guaratiba": [
+    -23.058,
+    -43.567
+   ],
+   "Pedra de Guaratiba": [
+    -23.002,
+    -43.641
+   ],
+   "Cidade Universitária": [
+    -22.858,
+    -43.232
+   ],
+   "Galeão": [
+    -22.812,
+    -43.243
+   ],
+   "Jardim Guanabara": [
+    -22.815,
+    -43.205
+   ]
+  },
+  "aliases": {
+   "copa": "Copacabana",
+   "posto 5": "Copacabana",
+   "arpoador": "Ipanema",
+   "posto 9": "Ipanema",
+   "praia vermelha": "Urca",
+   "pao de acucar": "Urca",
+   "saens pena": "Tijuca",
+   "praca saens pena": "Tijuca",
+   "maracana bairro": "Maracanã",
+   "vila": "Vila Isabel",
+   "abv": "Alto da Boa Vista",
+   "floresta da tijuca": "Alto da Boa Vista",
+   "centro rio": "Centro",
+   "centro rj": "Centro",
+   "centro do rio": "Centro",
+   "cinelandia": "Centro",
+   "arcos da lapa": "Lapa",
+   "saude": "Saúde e Gamboa",
+   "gamboa": "Saúde e Gamboa",
+   "porto maravilha": "Saúde e Gamboa",
+   "boulevard olimpico": "Saúde e Gamboa",
+   "ilha": "Ilha do Governador",
+   "freguesia jacarepagua": "Freguesia",
+   "barra rj": "Barra da Tijuca",
+   "barrashopping": "Barra da Tijuca",
+   "recreio": "Recreio dos Bandeirantes",
+   "pontal": "Recreio dos Bandeirantes",
+   "campo grande rj": "Campo Grande",
+   "estadio do maracana": "Maracanã",
+   "mario filho": "Maracanã",
+   "engenhao": "Nilton Santos",
+   "estadio nilton santos": "Nilton Santos",
+   "estadio sao januario": "São Januário",
+   "praia de Copacabana": "Copacabana",
+   "praia do Copacabana": "Copacabana",
+   "praia de Ipanema": "Ipanema",
+   "praia do Ipanema": "Ipanema",
+   "praia de Leblon": "Leblon",
+   "praia do Leblon": "Leblon",
+   "praia de Barra da Tijuca": "Barra da Tijuca",
+   "praia do Barra da Tijuca": "Barra da Tijuca",
+   "praia de Recreio": "Recreio dos Bandeirantes",
+   "praia do Recreio": "Recreio dos Bandeirantes",
+   "praia de Grumari": "Guaratiba",
+   "praia do Grumari": "Guaratiba",
+   "praca xv": "Barcas - Praça XV",
+   "barcas": "Barcas - Praça XV",
+   "barca": "Barcas - Praça XV",
+   "barra": "Barra da Tijuca",
+   "comunidade da rocinha": "Rocinha",
+   "sulacap": "Bangu",
+   "quintino": "Quintino Bocaiúva",
+   "fundao": "Cidade Universitária",
+   "ilha do fundao": "Cidade Universitária",
+   "jacarepagua rj": "Jacarepaguá",
+   "afonsos": "Campo dos Afonsos",
+   "complexo da mare": "Maré",
+   "mangueira rj": "Mangueira",
+   "sao francisco xavier": "São Francisco Xavier",
+   "praca da bandeira": "Praça da Bandeira",
+   "vargens": "Vargem Grande",
+   "ilha de paqueta": "Paquetá",
+   "botanico": "Jardim Botânico",
+   "grande tijuca": "Tijuca",
+   "penha rj": "Penha",
+   "praia de grumari": "Grumari",
+   "praia do grumari": "Grumari",
+   "vila aliança": "Bangu",
+   "rio da prata": "Campo Grande"
+  }
+ },
+ "3304904": {
+  "cidade": "São Gonçalo",
+  "bairros": [
+   "Neves",
+   "Alcântara",
+   "Jardim Catarina",
+   "Porto Velho",
+   "Sete Pontes",
+   "Tribobó",
+   "Colubandê",
+   "Rio do Ouro",
+   "Trindade",
+   "Zé Garoto",
+   "Mutondo",
+   "Porto da Pedra",
+   "Monjolos",
+   "Santa Izabel",
+   "Ipiíba"
+  ],
+  "coords": {
+   "Neves": [
+    -22.848,
+    -43.101
+   ],
+   "Alcântara": [
+    -22.8215,
+    -42.9995
+   ],
+   "Jardim Catarina": [
+    -22.803,
+    -43.018
+   ],
+   "Porto Velho": [
+    -22.842,
+    -43.083
+   ],
+   "Sete Pontes": [
+    -22.859,
+    -43.076
+   ],
+   "Tribobó": [
+    -22.858,
+    -43.011
+   ],
+   "Colubandê": [
+    -22.846,
+    -43.013
+   ],
+   "Rio do Ouro": [
+    -22.879,
+    -42.985
+   ],
+   "Trindade": [
+    -22.822,
+    -43.026
+   ],
+   "Zé Garoto": [
+    -22.825,
+    -43.053
+   ],
+   "Mutondo": [
+    -22.831,
+    -43.036
+   ],
+   "Porto da Pedra": [
+    -22.846,
+    -43.069
+   ],
+   "Monjolos": [
+    -22.8,
+    -42.962
+   ],
+   "Santa Izabel": [
+    -22.832,
+    -42.95
+   ],
+   "Ipiíba": [
+    -22.868,
+    -42.955
+   ]
+  },
+  "aliases": {
+   "catarina": "Jardim Catarina",
+   "colubande": "Colubandê"
+  }
+ },
+ "3300704": {
+  "cidade": "Cabo Frio",
+  "bairros": [
+   "Tamoios",
+   "Unamar"
+  ],
+  "coords": {
+   "Tamoios": [
+    -22.66,
+    -42.03
+   ],
+   "Unamar": [
+    -22.64,
+    -42.02
+   ]
+  }
+ },
+ "3302700": {
+  "cidade": "Maricá",
+  "bairros": [
+   "Itaipuaçu",
+   "Inoã",
+   "Ponta Negra",
+   "São José do Imbassaí"
+  ],
+  "coords": {
+   "Itaipuaçu": [
+    -22.955,
+    -42.99
+   ],
+   "Inoã": [
+    -22.92,
+    -42.935
+   ],
+   "Ponta Negra": [
+    -22.955,
+    -42.695
+   ],
+   "São José do Imbassaí": [
+    -22.935,
+    -42.875
+   ]
+  },
+  "aliases": {
+   "itaipuacu": "Itaipuaçu",
+   "ponta negra marica": "Ponta Negra"
+  }
+ },
+ "3302502": {
+  "cidade": "Magé",
+  "bairros": [
+   "Piabetá",
+   "Santo Aleixo",
+   "Mauá",
+   "Suruí",
+   "Fragoso"
+  ],
+  "coords": {
+   "Piabetá": [
+    -22.61,
+    -43.18
+   ],
+   "Santo Aleixo": [
+    -22.56,
+    -43.06
+   ],
+   "Mauá": [
+    -22.715,
+    -43.165
+   ],
+   "Suruí": [
+    -22.665,
+    -43.105
+   ],
+   "Fragoso": [
+    -22.6,
+    -43.175
+   ]
+  },
+  "aliases": {
+   "praia de maua": "Mauá",
+   "pau grande": "Fragoso"
+  }
+ },
+ "3303906": {
+  "cidade": "Petrópolis",
+  "bairros": [
+   "Itaipava",
+   "Corrêas",
+   "Nogueira",
+   "Quitandinha",
+   "Cascatinha",
+   "Pedro do Rio"
+  ],
+  "coords": {
+   "Itaipava": [
+    -22.39,
+    -43.133
+   ],
+   "Corrêas": [
+    -22.445,
+    -43.14
+   ],
+   "Nogueira": [
+    -22.425,
+    -43.135
+   ],
+   "Quitandinha": [
+    -22.53,
+    -43.22
+   ],
+   "Cascatinha": [
+    -22.48,
+    -43.155
+   ],
+   "Pedro do Rio": [
+    -22.333,
+    -43.133
+   ]
+  },
+  "aliases": {
+   "correas": "Corrêas"
+  }
+ },
+ "3303401": {
+  "cidade": "Nova Friburgo",
+  "bairros": [
+   "Lumiar",
+   "São Pedro da Serra",
+   "Mury",
+   "Conselheiro Paulino"
+  ],
+  "coords": {
+   "Lumiar": [
+    -22.366,
+    -42.33
+   ],
+   "São Pedro da Serra": [
+    -22.32,
+    -42.33
+   ],
+   "Mury": [
+    -22.35,
+    -42.52
+   ],
+   "Conselheiro Paulino": [
+    -22.225,
+    -42.52
+   ]
+  },
+  "aliases": {}
+ },
+ "3300233": {
+  "cidade": "Armação dos Búzios",
+  "bairros": [
+   "Geribá"
+  ],
+  "coords": {
+   "Geribá": [
+    -22.78,
+    -41.91
+   ]
+  },
+  "aliases": {
+   "praia de geriba": "Geribá"
+  }
+ },
+ "3301306": {
+  "cidade": "Casimiro de Abreu",
+  "bairros": [
+   "Barra de São João"
+  ],
+  "coords": {
+   "Barra de São João": [
+    -22.594,
+    -41.993
+   ]
+  },
+  "aliases": {
+   "barras de sao joao": "Barra de São João",
+   "barra sao joao": "Barra de São João"
+  }
+ },
+ "3300209": {
+  "cidade": "Araruama",
+  "bairros": [
+   "Praia Seca",
+   "Iguabinha"
+  ],
+  "coords": {
+   "Praia Seca": [
+    -22.93,
+    -42.3
+   ],
+   "Iguabinha": [
+    -22.85,
+    -42.24
+   ]
+  },
+  "aliases": {}
+ },
+ "3302601": {
+  "cidade": "Mangaratiba",
+  "bairros": [
+   "Conceição de Jacareí",
+   "Itacuruçá",
+   "Muriqui",
+   "Praia do Saco"
+  ],
+  "coords": {
+   "Conceição de Jacareí": [
+    -23.03,
+    -44.16
+   ],
+   "Itacuruçá": [
+    -22.925,
+    -43.91
+   ],
+   "Muriqui": [
+    -22.92,
+    -43.948
+   ],
+   "Praia do Saco": [
+    -22.94,
+    -44.04
+   ]
+  },
+  "aliases": {
+   "conceicao do jacarei": "Conceição de Jacareí"
+  }
+ },
+ "3302007": {
+  "cidade": "Itaguaí",
+  "bairros": [
+   "Coroa Grande",
+   "Mazomba",
+   "Ilha da Madeira"
+  ],
+  "coords": {
+   "Coroa Grande": [
+    -22.91,
+    -43.87
+   ],
+   "Ilha da Madeira": [
+    -22.92,
+    -43.84
+   ]
+  },
+  "aliases": {}
+ },
+ "3301702": {
+  "cidade": "Duque de Caxias",
+  "bairros": [
+   "Xerém",
+   "Campos Elíseos",
+   "Imbariê",
+   "Saracuruna",
+   "Santa Cruz da Serra",
+   "Gramacho",
+   "Jardim Primavera",
+   "Barro Branco",
+   "25 de Agosto",
+   "Parque Fluminense"
+  ],
+  "coords": {
+   "Xerém": [
+    -22.58,
+    -43.3
+   ],
+   "Campos Elíseos": [
+    -22.71,
+    -43.27
+   ],
+   "Imbariê": [
+    -22.64,
+    -43.21
+   ],
+   "Saracuruna": [
+    -22.67,
+    -43.26
+   ],
+   "Santa Cruz da Serra": [
+    -22.64,
+    -43.29
+   ],
+   "Gramacho": [
+    -22.77,
+    -43.29
+   ],
+   "Jardim Primavera": [
+    -22.69,
+    -43.275
+   ],
+   "25 de Agosto": [
+    -22.79,
+    -43.305
+   ]
+  },
+  "aliases": {
+   "vinte e cinco de agosto": "25 de Agosto"
+  }
+ },
+ "3303500": {
+  "cidade": "Nova Iguaçu",
+  "bairros": [
+   "Comendador Soares",
+   "Austin",
+   "Cabuçu",
+   "Miguel Couto",
+   "Vila de Cava",
+   "Tinguá",
+   "Posse"
+  ],
+  "coords": {
+   "Comendador Soares": [
+    -22.745,
+    -43.49
+   ],
+   "Austin": [
+    -22.72,
+    -43.525
+   ],
+   "Cabuçu": [
+    -22.775,
+    -43.545
+   ],
+   "Miguel Couto": [
+    -22.705,
+    -43.435
+   ],
+   "Vila de Cava": [
+    -22.68,
+    -43.45
+   ],
+   "Tinguá": [
+    -22.59,
+    -43.42
+   ],
+   "Posse": [
+    -22.735,
+    -43.425
+   ]
+  },
+  "aliases": {}
+ },
+ "3301850": {
+  "cidade": "Guapimirim",
+  "bairros": [
+   "Vale das Pedrinhas"
+  ],
+  "coords": {},
+  "aliases": {}
+ },
+ "3305505": {
+  "cidade": "Saquarema",
+  "bairros": [
+   "Bacaxá",
+   "Itaúna",
+   "Jaconé"
+  ],
+  "coords": {
+   "Bacaxá": [
+    -22.89,
+    -42.465
+   ],
+   "Itaúna": [
+    -22.935,
+    -42.48
+   ],
+   "Jaconé": [
+    -22.935,
+    -42.64
+   ]
+  },
+  "aliases": {}
+ },
+ "3301009": {
+  "cidade": "Campos dos Goytacazes",
+  "bairros": [
+   "Farol de São Thomé",
+   "Guarus"
+  ],
+  "coords": {
+   "Farol de São Thomé": [
+    -22.045,
+    -41.06
+   ],
+   "Guarus": [
+    -21.735,
+    -41.325
+   ]
+  },
+  "aliases": {
+   "farol de sao tome": "Farol de São Thomé"
+  }
+ },
+ "3300258": {
+  "cidade": "Arraial do Cabo",
+  "bairros": [
+   "Monte Alto",
+   "Figueira"
+  ],
+  "coords": {
+   "Monte Alto": [
+    -22.945,
+    -42.095
+   ],
+   "Figueira": [
+    -22.94,
+    -42.15
+   ]
+  },
+  "aliases": {}
+ },
+ "_regioes": {
+  "Zona Oeste": {
+   "ibge": "3304557",
+   "rotulo": "Zona Oeste (referência: Campo Grande)",
+   "coord": [
+    -22.9068,
+    -43.5616
+   ],
+   "aliases": [
+    "zona oeste do rio",
+    "zona oeste do rj",
+    "z o"
+   ]
+  },
+  "Zona Norte": {
+   "ibge": "3304557",
+   "rotulo": "Zona Norte (referência: Madureira)",
+   "coord": [
+    -22.873,
+    -43.339
+   ],
+   "aliases": [
+    "zona norte do rio",
+    "zona norte do rj"
+   ]
+  },
+  "Zona Sul": {
+   "ibge": "3304557",
+   "rotulo": "Zona Sul (referência: Copacabana)",
+   "coord": [
+    -22.9711,
+    -43.1822
+   ],
+   "aliases": [
+    "zona sul do rio",
+    "zona sul do rj"
+   ]
+  },
+  "Zona Sudoeste": {
+   "ibge": "3304557",
+   "rotulo": "Zona Sudoeste (referência: Jacarepaguá)",
+   "coord": [
+    -22.948,
+    -43.372
+   ],
+   "aliases": [
+    "regiao sudoeste"
+   ]
+  },
+  "Baixada Fluminense": {
+   "ibge": "3303500",
+   "rotulo": "Baixada Fluminense (referência: Nova Iguaçu)",
+   "coord": [
+    -22.7556,
+    -43.4603
+   ],
+   "aliases": [
+    "baixada"
+   ]
+  },
+  "Região dos Lagos": {
+   "ibge": "3300704",
+   "rotulo": "Região dos Lagos (referência: Cabo Frio)",
+   "coord": [
+    -22.8894,
+    -42.0286
+   ],
+   "aliases": [
+    "regiao dos lagos rj"
+   ]
+  },
+  "Costa Verde": {
+   "ibge": "3300100",
+   "rotulo": "Costa Verde (referência: Angra dos Reis)",
+   "coord": [
+    -23.0011,
+    -44.3196
+   ]
+  },
+  "Região Serrana": {
+   "ibge": "3303906",
+   "rotulo": "Região Serrana (referência: Petrópolis)",
+   "coord": [
+    -22.52,
+    -43.1926
+   ],
+   "aliases": [
+    "serra do rio",
+    "serra fluminense"
+   ]
+  },
+  "Sul Fluminense": {
+   "ibge": "3306305",
+   "rotulo": "Sul Fluminense (referência: Volta Redonda)",
+   "coord": [
+    -22.5202,
+    -44.0996
+   ]
+  },
+  "Norte Fluminense": {
+   "ibge": "3301009",
+   "rotulo": "Norte Fluminense (referência: Campos dos Goytacazes)",
+   "coord": [
+    -21.7622,
+    -41.3181
+   ]
+  }
+ }
 }

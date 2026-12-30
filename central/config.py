@@ -21,6 +21,7 @@ class Conta:
     trava_seguidor: bool
     ativo: bool
     bairros: str | None = None
+    bairros_estado: str | None = None  # segunda camada: bairros do resto do estado
     access_token: str = ""
     # Token do usuário do sistema (não expira). Se a Meta o recusar, vale o access_token de reserva.
     token_reserva: str = ""
@@ -60,7 +61,7 @@ def carregar_contas() -> dict[str, Conta]:
             regiao_ibge=set(p.get("regiao_ibge", [])), assinatura=p["assinatura"],
             trava_seguidor=bool(p.get("trava_seguidor")),
             ativo=((handle in ativos_env) if ativos_env else bool(p.get("ativo"))) or handle in ativos_adicionais,
-            bairros=p.get("bairros"),
+            bairros=p.get("bairros"), bairros_estado=p.get("bairros_estado"),
             access_token=e.get("access_token") or _env(handle, "TOKEN"),
             # Perfis do mesmo app da Meta usam o mesmo segredo: não precisa repetir no Render.
             app_secret=(e.get("app_secret") or _env(handle, "APP_SECRET")

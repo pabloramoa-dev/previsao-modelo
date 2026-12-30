@@ -71,7 +71,7 @@ class Clima:
             "latitude": m.lat, "longitude": m.lon, "timezone": m.fuso, "forecast_days": 7,
             "hourly": "temperature_2m,precipitation_probability,precipitation,"
                       "wind_speed_10m,wind_gusts_10m,weather_code",
-            "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,"
+            "daily": "temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,"
                      "precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,"
                      "weather_code,uv_index_max",
             "wind_speed_unit": "kmh"}, timeout=12)
@@ -89,6 +89,7 @@ class Clima:
             dias[dia] = dict(tmin=d["temperature_2m_min"][i], tmax=d["temperature_2m_max"][i],
                              mm=d["precipitation_sum"][i], prob=d["precipitation_probability_max"][i],
                              vento=d["wind_speed_10m_max"][i], rajada=d["wind_gusts_10m_max"][i],
+                             sens=(d.get("apparent_temperature_max") or [None] * 99)[i],
                              cod=d["weather_code"][i], uv=d.get("uv_index_max", [None] * 99)[i])
         return dict(fonte="Open-Meteo", licenca="CC BY 4.0", fuso=m.fuso,
                     atualizado=datetime.now(ZoneInfo(m.fuso)).isoformat(timespec="minutes"),
@@ -138,6 +139,20 @@ def horas_do_dia(prev: dict, dia: str, a_partir: datetime | None = None):
         corte = a_partir.strftime("%Y-%m-%dT%H:00")
         horas = [h for h in horas if h["t"] >= corte]
     return horas
+
+
+def ceu_do_dia(d: dict, horas: list[dict]) -> int | None:
+    """Código do tempo que representa o dia. O código diário das fontes é o mais severo
+    de uma hora só: "neblina" num dia de 38° ou "garoa" com 5% de chance confundiam."""
+    cod = d.get("cod")
+    claras = [h["cod"] for h in horas if h.get("cod") is not None and 7 <= int(h["t"][11:13]) <= 18]
+    seco = (d.get("prob") or 0) < 30 and (d.get("mm") or 0) < 0.5
+    if claras and (cod in {45, 48} or (cod is not None and cod >= 51 and seco)):
+        secos = [c for c in claras if c < 45] or ([] if cod >= 51 else claras)
+        if secos:
+            return max(sorted(set(secos)), key=secos.count)
+        return None
+    return cod
 
 
 def janela_chuva(horas) -> str | None:

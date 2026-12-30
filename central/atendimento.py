@@ -7,14 +7,15 @@ import random
 import re
 import threading
 import time
-from datetime import datetime
+from dataclasses import replace
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from . import respostas
 from .clima import FonteIndisponivel
-from .geo import Local
+from .geo import Local, UF_NOMES, norm
 from .meta import ClienteMeta, ErroMeta
-from .nlu import interpretar
+from .nlu import interpretar, pergunta_sem_cidade
 
 log = logging.getLogger("central")
 ESPERAS = [30, 120, 600, 1800, 3600, 3 * 3600]  # repetição progressiva (s)
@@ -33,6 +34,46 @@ class Atendimento:
         self.acordar = threading.Event()
         self.parar = threading.Event()
 
+    @staticmethod
+    def agora(fuso: str = "America/Sao_Paulo") -> datetime:
+        return datetime.now(ZoneInfo(fuso))
+
+    def _exemplos(self, conta) -> tuple[str, str]:
+        ordem = (conta.extras or {}).get("regiao_ibge") or sorted(conta.regiao_ibge)
+        nomes = [self.cat.por_ibge[i].nome for i in ordem if i in self.cat.por_ibge][:2]
+        return (nomes[0], nomes[-1]) if nomes else ("Resende", "Barra Mansa")
+
+    @staticmethod
+    def _ajustar_dias(pedido, agora_local):
+        """Sem dia citado: mostra hoje e amanhã; a partir das 18h (Reel da noite), amanhã."""
+        if not pedido.explicito and agora_local.hour >= 21:  # o dia praticamente acabou
+            return replace(pedido, dias=[agora_local.date() + timedelta(days=1)], rotulo_periodo="amanhã")
+        if pedido.explicito or pedido.intencao not in {"previsao", "temperatura", "chuva", "alerta",
+                                                       "infra", "praia"}:
+            return pedido
+        hoje = agora_local.date()
+        if agora_local.hour >= 18:
+            return replace(pedido, dias=[hoje + timedelta(days=1)], rotulo_periodo="amanhã")
+        return replace(pedido, dias=[hoje, hoje + timedelta(days=1)], rotulo_periodo="hoje e amanhã")
+
+    def _varios(self, handle, texto, locais, agora_local, canal):
+        itens, avisos = [], []
+        for local in locais:
+            ag = self.agora(local.municipio.fuso)
+            pedido = self._ajustar_dias(interpretar(texto, ag.date()), ag)
+            pedido = replace(pedido, dias=pedido.dias[-1:],
+                             rotulo_periodo="amanhã" if not pedido.explicito else pedido.rotulo_periodo)
+            try:
+                prev = self.clima.previsao(local.municipio, local.coord)
+            except FonteIndisponivel as exc:
+                self.banco.falha("previsao", handle, "indisponivel", str(exc)[:200])
+                prev = None
+            itens.append((pedido, local, prev))
+            avisos += self.alertas.vigentes(local.municipio.ibge)
+        t = respostas.resposta_varios(itens, avisos, self.alertas.estado_fontes(), agora_local)
+        return dict(tipo="previsao", dm=t[:990], publico=t, local=locais[0], alertas=avisos,
+                    tem_previsao=any(i[2] for i in itens))
+
     def cliente(self, handle):
         if handle not in self._clientes:
             self._clientes[handle] = self._fabrica(self.contas[handle])
@@ -45,7 +86,7 @@ class Atendimento:
         if texto == "__anexo__":
             return dict(tipo="pergunta", texto="Por enquanto eu respondo só mensagens escritas. "
                         "Digite o nome da cidade ou do bairro. 🌦️")
-        agora_local = datetime.now(ZoneInfo("America/Sao_Paulo"))
+        agora_local = self.agora()
         pedido = interpretar(texto, agora_local.date())
         if pedido.intencao in {"agradecimento", "elogio", "saudacao"}:
             return dict(tipo="social", social=pedido.intencao,
@@ -54,34 +95,61 @@ class Atendimento:
             return dict(tipo="ignorar")
         res = self.cat.resolver(texto, handle, conta.uf, conta.regiao_ibge)
         local = None
+        if res.situacao == "varios":
+            return self._varios(handle, texto, res.locais, agora_local, canal)
+        pedir = respostas.pedir_cidade(*self._exemplos(conta))
         if res.situacao == "ambiguo":
             return dict(tipo="pergunta", texto=res.pergunta)
         if res.situacao == "ok":
             local = res.local
-        elif pessoa:
+        elif pessoa and (canal != "comentario" or pergunta_sem_cidade(texto)):
+            # no comentário, só continua a conversa se for mesmo uma pergunta ("e amanhã?")
             ctx = self.banco.contexto(handle, pessoa)
             if ctx:
                 mun = self.cat.por_ibge[ctx[0]]
                 local = self.cat._local_bairro(handle, mun, ctx[1]) if ctx[1] else Local(mun)
         if local is None:
-            if canal == "comentario" and pedido.intencao == "previsao" and not re.search(
-                    r"\b(previs[aã]o|tempo|clima)\b", texto, re.I):
+            so_estado = norm(re.sub(r"@[\w.]+", " ", texto)) in {conta.uf.lower(), UF_NOMES.get(conta.uf)}
+            if canal == "comentario" and not so_estado and not pergunta_sem_cidade(texto):
                 return dict(tipo="ignorar")
-            return dict(tipo="pergunta", texto=respostas.PEDIR_CIDADE)
+            return dict(tipo="pergunta", texto=pedir)
         if local.municipio.fuso != "America/Sao_Paulo":
-            agora_local = datetime.now(ZoneInfo(local.municipio.fuso))
-            pedido = interpretar(texto, agora_local.date())
+            agora_local = self.agora(local.municipio.fuso)
+        # O nome do lugar não conta como assunto: "Praia Seca" não é pergunta sobre praia.
+        sem_nome = norm(texto)
+        for nome in (local.bairro, local.municipio.nome):
+            if nome:
+                sem_nome = sem_nome.replace(norm(nome), " ")
+        intencao = interpretar(sem_nome, agora_local.date()).intencao
+        pedido = interpretar(texto, agora_local.date())
+        if intencao not in {"vazio", "saudacao", "agradecimento", "elogio"}:
+            pedido = replace(pedido, intencao=intencao)
+        else:
+            pedido = replace(pedido, intencao="previsao")
+        pedido = self._ajustar_dias(pedido, agora_local)
         try:
             prev = self.clima.previsao(local.municipio, local.coord)
         except FonteIndisponivel as exc:
             log.warning("previsao indisponivel: %s", exc)
             self.banco.falha("previsao", handle, "indisponivel", str(exc)[:200])
             prev = None
+        nota = ""
+        if prev and not any(d.isoformat() in prev["dias"] for d in pedido.dias):
+            nota = f"Ainda não tenho previsão para {pedido.dias[0]:%d/%m} (alcanço 7 dias). Por enquanto:"
+            hoje = agora_local.date()
+            pedido = replace(pedido, dias=[hoje, hoje + timedelta(days=1)], rotulo_periodo="hoje e amanhã")
         avisos = self.alertas.vigentes(local.municipio.ibge)
         fontes = self.alertas.estado_fontes()
         dm = respostas.resposta_direct(pedido, local, prev, avisos, fontes, agora_local,
                                        conta.assinatura, texto)
         publico = respostas.resposta_publica(pedido, local, prev, avisos, fontes, agora_local, texto)
+        if res.dica:
+            publico += "\n\n" + res.dica
+        if nota:
+            cab, _, resto = publico.partition("\n\n")
+            publico = f"{cab}\n\n{nota}\n\n{resto}"
+            cab, _, resto = dm.partition("\n\n")
+            dm = f"{cab}\n\n{nota}\n\n{resto}"[:990]
         return dict(tipo="previsao", dm=dm, publico=publico, local=local, alertas=avisos,
                     tem_previsao=prev is not None)
 

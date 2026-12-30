@@ -33,6 +33,7 @@ SEGURANCA = {
     "chuva": "Evite áreas alagadas e encostas; não atravesse ruas ou rios com correnteza.",
     "vento": "Fique longe de árvores, postes e estruturas soltas; recolha objetos do quintal.",
     "granizo": "Proteja-se em local coberto e longe de janelas; não abrigue sob árvores.",
+    "calor": "Evite sol e esforço físico entre 10h e 16h; atenção a idosos, crianças e animais.",
     "geral": "Siga as orientações da Defesa Civil. Emergência: Defesa Civil 199 · Bombeiros 193.",
 }
 
@@ -50,6 +51,8 @@ def _campo(no, nome):
 
 def tema(evento: str) -> str:
     e = evento.casefold()
+    if re.search(r"calor", e):
+        return "calor"
     if re.search(r"granizo", e):
         return "granizo"
     if re.search(r"vendaval|vento|ciclone|tornado", e):

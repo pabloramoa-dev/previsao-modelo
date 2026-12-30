@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 from .alertas import COR_INMET, SEGURANCA, grave, tema
-from .clima import DESCRICAO_WMO, horas_do_dia, janela_chuva
+from .clima import DESCRICAO_WMO, ceu_do_dia, horas_do_dia, janela_chuva
 
 SEMANA = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
 DIAS_EXTENSO = {0: "Segunda", 1: "Terça", 2: "Quarta", 3: "Quinta", 4: "Sexta", 5: "Sábado", 6: "Domingo"}
@@ -31,6 +31,32 @@ def _icone(a):
     if a["fonte"] == "INMET":
         return COR_INMET.get(a["severidade"], ("", "", "⚠️"))[2] or "⚠️"
     return {"Extreme": "🔴", "Severe": "🟠", "Moderate": "🟡"}.get(a["severidade"], "⚠️")
+
+
+def _curto(texto: str, limite: int = 110) -> str:
+    texto = " ".join(str(texto).split())
+    return texto if len(texto) <= limite else texto[:limite].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+
+
+def _frase(evento: str) -> str:
+    return evento[:1].upper() + evento[1:].lower() if evento.isupper() else evento
+
+
+def alerta_publico(alertas, fuso) -> str:
+    """Alerta enxuto para comentário: sem link (não é clicável ali) e sem frase repetida."""
+    a = alertas[0]
+    if a["fonte"] == "INMET":
+        linha = f"{_icone(a)} Alerta do INMET: {_frase(a['evento'])} — {a['titulo']}."
+    else:
+        linha = f"{_icone(a)} Alerta da {a['orgao']}: {_curto(_frase(a['evento']))} (nível: {a['nivel']})."
+    inicio = datetime.fromisoformat(a["inicio"]).replace(tzinfo=timezone.utc)
+    if inicio > datetime.now(timezone.utc):
+        linha += f" De {_hora_local(a['inicio'], fuso)} até {_hora_local(a['fim'], fuso)}."
+    else:
+        linha += f" Válido até {_hora_local(a['fim'], fuso)}."
+    t = tema(a["evento"])
+    dica = SEGURANCA[t] + " " if t != "geral" else ""
+    return linha + f"\n🛟 {dica}Emergência: Defesa Civil 199 · Bombeiros 193."
 
 
 def linha_alerta(a, fuso) -> str:
@@ -63,7 +89,8 @@ def bloco_alertas(alertas, estado_fontes, fuso, agora_local) -> str:
             t = tema(a["evento"])
             if t not in temas:
                 temas.append(t)
-        linhas.append("🛟 " + " ".join(SEGURANCA[t] for t in temas[:2]) + " " + SEGURANCA["geral"])
+        dicas = [SEGURANCA[t] for t in temas if t != "geral"][:2] + [SEGURANCA["geral"]]
+        linhas.append("🛟 " + " ".join(dicas))
     elif consultadas:
         linhas.append(f"✅ Nenhum aviso oficial vigente foi localizado em {' e '.join(consultadas)} "
                       f"(consulta às {agora_local:%Hh%M}). Isso não garante ausência de risco.")
@@ -84,13 +111,28 @@ def _resumo_dia(prev, dia, rotulo, agora_local, detalhado=True):
     else:
         cab = f"{rotulo[:1].upper() + rotulo[1:]} ({SEMANA[data.weekday()]} {data:%d/%m})"
     partes = [f"🌡️ {_num(d['tmin'])}° a {_num(d['tmax'])}°"]
-    if d.get("cod") in DESCRICAO_WMO:
-        partes.append(DESCRICAO_WMO[d["cod"]])
+    if d.get("sens") is not None and d["sens"] >= (d["tmax"] or 0) + 2:
+        partes.append(f"sensação de até {_num(d['sens'])}°")
+    # Hoje: só o que falta do dia (às 20h não interessa a chuva das 9h).
+    prob, mm = d.get("prob"), d.get("mm")
+    if eh_hoje and horas and agora_local.hour >= 6:
+        probs = [h["prob"] for h in horas if h.get("prob") is not None]
+        mms = [h["mm"] for h in horas if h.get("mm") is not None]
+        prob = max(probs) if probs else prob
+        mm = round(sum(mms), 1) if mms else mm
+    ceu = ceu_do_dia(dict(d, prob=prob, mm=mm), horas)
+    if ceu in DESCRICAO_WMO:
+        partes.append(DESCRICAO_WMO[ceu])
     chuva = []
-    if d.get("prob") is not None:
-        chuva.append(f"{_num(d['prob'])}% de chance")
-    if d.get("mm") is not None:
-        chuva.append("sem volume relevante" if d["mm"] < 0.5 else f"até {_num(d['mm'], 1)} mm")
+    if prob is not None and prob < 20 and (mm or 0) < 0.5:
+        chuva.append("não deve chover")
+    else:
+        if prob is not None:
+            chuva.append(f"{_num(prob)}% de chance")
+        if mm is not None:
+            chuva.append("volume baixo" if mm < 0.5 else f"até {_num(mm, 1)} mm")
+    if chuva and eh_hoje and agora_local.hour >= 12:
+        chuva[-1] += " no restante do dia"
     linhas = [cab, " · ".join(partes)]
     if chuva:
         linhas.append("☔ Chuva: " + ", ".join(chuva))
@@ -130,7 +172,7 @@ def resposta_direct(pedido, local, prev, alertas, estado_fontes, agora_local, as
             linhas.append(foco)
         for i, dia in enumerate(pedido.dias[:5]):
             rot = pedido.rotulo_periodo if len(pedido.dias) == 1 else \
-                ("hoje" if dia == agora_local.date() else DIAS_EXTENSO[dia.weekday()])
+                _rotulo(dia, agora_local)
             bloco = _resumo_dia(prev, dia.isoformat(), rot, agora_local, detalhado=len(pedido.dias) <= 2)
             if bloco:
                 linhas += ["", bloco]
@@ -144,6 +186,15 @@ def resposta_direct(pedido, local, prev, alertas, estado_fontes, agora_local, as
             linhas += ["", alertas_txt]
     linhas += ["", assinatura]
     return "\n".join(linhas)[:990]
+
+
+def _rotulo(dia, agora_local) -> str:
+    falta = (dia - agora_local.date()).days
+    if falta == 0:
+        return "hoje"
+    if falta == 1 and dia.weekday() < 5:
+        return "amanhã"
+    return DIAS_EXTENSO[dia.weekday()]
 
 
 def _foco(pedido, prev, agora_local, alertas=(), texto_original="") -> str | None:
@@ -199,18 +250,43 @@ def _foco(pedido, prev, agora_local, alertas=(), texto_original="") -> str | Non
     return None
 
 
+def resposta_varios(itens, alertas, fontes, agora_local) -> str:
+    """Duas ou três cidades na mesma mensagem: um bloco curto para cada."""
+    blocos = []
+    if alertas:
+        blocos.append(alerta_publico(alertas, "America/Sao_Paulo"))
+    prev = None
+    for pedido, local, p in itens:
+        linhas = [f"📍 {local.rotulo}"]
+        if p:
+            prev = p
+            for dia in pedido.dias[:2]:
+                rotulo = pedido.rotulo_periodo if len(pedido.dias) == 1 else _rotulo(dia, agora_local)
+                r = _resumo_dia(p, dia.isoformat(), rotulo, agora_local, detalhado=False)
+                if r:
+                    linhas.append(r)
+        else:
+            linhas.append("⚠️ Previsão temporariamente indisponível.")
+        blocos.append("\n".join(linhas))
+    if prev:
+        blocos.append(rodape_fonte(prev, prev["fuso"]))
+    return "\n\n".join(blocos)
+
+
 def resposta_publica(pedido, local, prev, alertas, fontes, agora_local, texto_original) -> str:
     """Responde à consulta na própria conversa do comentário."""
     partes = [f"📍 {local.rotulo}"]
     fuso = prev["fuso"] if prev else local.municipio.fuso
-    if alertas or pedido.intencao == "alerta":
-        partes.append(bloco_alertas(alertas[:1], fontes, fuso, agora_local))
+    if alertas:
+        partes.append(alerta_publico(alertas, fuso))
+    elif pedido.intencao == "alerta":
+        partes.append(bloco_alertas([], fontes, fuso, agora_local))
     if prev:
         foco = _foco(pedido, prev, agora_local, alertas, texto_original)
         if foco:
             partes.append(foco)
         for dia in pedido.dias[:5]:
-            rotulo = pedido.rotulo_periodo if len(pedido.dias) == 1 else DIAS_EXTENSO[dia.weekday()]
+            rotulo = pedido.rotulo_periodo if len(pedido.dias) == 1 else _rotulo(dia, agora_local)
             resumo = _resumo_dia(prev, dia.isoformat(), rotulo, agora_local, detalhado=False)
             if resumo:
                 partes.append(resumo)
@@ -233,5 +309,7 @@ def social(tipo: str, semente: str, handle: str) -> str:
     return _escolher(op, semente)
 
 
-PEDIR_CIDADE = ("Me diga a cidade (ou o bairro) que eu te passo a previsão e os alertas "
-                "oficiais. Ex.: \"Resende amanhã\" ou \"Tem alerta em Barra Mansa?\" 🌦️")
+def pedir_cidade(a: str = "Resende", b: str = "Barra Mansa") -> str:
+    """Exemplos com cidades do próprio perfil (o do RS não sugere Resende)."""
+    return (f"Me diga a cidade (ou o bairro) que eu te passo a previsão e os alertas "
+            f"oficiais. Ex.: \"{a} amanhã\" ou \"Tem alerta em {b}?\" 🌦️")

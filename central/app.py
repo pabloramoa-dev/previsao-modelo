@@ -48,6 +48,8 @@ def create_app(ajustes: Ajustes | None = None, contas=None, iniciar_threads=True
     for h, c in contas.items():
         if c.bairros:
             cat.carregar_bairros(h, AQUI / "dados" / c.bairros)
+            if c.bairros_estado:
+                cat.somar_bairros_do_estado(h, AQUI / "dados" / c.bairros_estado)
     clima = Clima(banco, sessao=sessao_http)
     alertas = Alertas(banco, cat, sessao=sessao_http)
     at = Atendimento(banco, cat, clima, alertas, contas, aj, cliente_fabrica)

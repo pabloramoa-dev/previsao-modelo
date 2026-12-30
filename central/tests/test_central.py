@@ -127,7 +127,7 @@ class MetaFalsa:
 
 
 @pytest.fixture
-def ambiente(tmp_path):
+def ambiente(tmp_path, monkeypatch):
     conta = Conta(handle="previsaosulflu", nome="Sul Flu", api="instagram", uf="RJ",
                   regiao_ibge={"3306305", "3300407", "3304201", "3302254"},
                   assinatura="— Bia e Bira", trava_seguidor=True, ativo=True,
@@ -136,6 +136,10 @@ def ambiente(tmp_path):
     reg = {}
     sessao = SessaoFalsa()
     aj = Ajustes(dados=tmp_path, sal="s", monitor=False)
+    # relógio fixo às 10h: o texto muda conforme a hora (à noite mostra amanhã)
+    from central.atendimento import Atendimento
+    monkeypatch.setattr(Atendimento, "agora", staticmethod(
+        lambda fuso="America/Sao_Paulo": datetime.now(ZoneInfo(fuso)).replace(hour=10, minute=0)))
     app = create_app(aj, {"previsaosulflu": conta}, iniciar_threads=False,
                      cliente_fabrica=lambda c: MetaFalsa(c, reg), sessao_http=sessao)
     ctx = app.extensions["central"]
@@ -196,10 +200,14 @@ def test_bairro_e_ambiguidade(ambiente):
     assert "Volta Redonda ou Resende" in reg["dm"][1][1]
 
 
-def test_municipio_homonimo_pede_estado(ambiente):
+def test_municipio_homonimo_vale_o_do_estado(ambiente):
     _, ctx, _, _ = ambiente
+    # existe Bom Jesus em vários estados; no Sul Flu é o bairro de Volta Redonda
     r = ctx["at"].montar("previsaosulflu", "Bom Jesus", None, "dm", "x")
-    assert r["tipo"] == "pergunta"
+    assert "Bom Jesus, Volta Redonda (RJ)" in r["dm"]
+    assert "Valença (RJ)" in ctx["at"].montar("previsaosulflu", "Valença", None, "dm", "x")["dm"]
+    # capital famosa que também é bairro da região: aí pergunta
+    assert ctx["at"].montar("previsaosulflu", "Belo Horizonte", None, "dm", "x")["tipo"] == "pergunta"
     r2 = ctx["at"].montar("previsaosulflu", "Valença BA", None, "dm", "x")
     assert "Valença (BA)" in r2["dm"]
 
@@ -433,7 +441,7 @@ def test_previsaope_variacoes_e_ambiguidade():
     assert c.resolver("Santa Cruz do Capibaribe", perfil="previsaope", uf_perfil="PE").situacao == "ok"
     # outros perfis seguem como antes
     assert c.resolver("Cabo Frio", perfil="previsaosulflu", uf_perfil="RJ").local.municipio.nome == "Cabo Frio"
-    assert "previsaosulflu" not in c.ambiguos
+    assert "santa cruz" not in c.ambiguos.get("previsaosulflu", {})
 
 
 def test_previsaopara_cidades_nomes_curtos_e_distritos():

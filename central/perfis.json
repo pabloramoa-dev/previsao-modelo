@@ -22,9 +22,12 @@
       "3306305"
     ],
     "bairros": "bairros_sulflu.json",
+    "bairros_estado": "bairros_rj.json",
+    "cidade_vence_bairro": true,
     "trava_seguidor": true,
     "assinatura": "— Bia e Bira, @previsaosulflu 🌦️",
     "ativo": true,
+    "apelidos": {"Barra": ["3300407", "3300308"], "Rio": "3304557", "Caxias": "3301702", "Búzios": "3300233", "Campos": "3301009", "Friburgo": "3303401"},
     "instagram_id": "17841416986637862"
   },
   "previsaorj": {
@@ -46,7 +49,7 @@
     "trava_seguidor": true,
     "assinatura": "— Bia e Bira, @previsaorj 🌦️",
     "ativo": false,
-    "bairros": "bairros_rj.json", "instagram_id": "17841436888295700", "apelidos": {"SG": "3304904"}
+    "bairros": "bairros_rj.json", "instagram_id": "17841436888295700", "apelidos": {"SG": "3304904", "Rio": "3304557", "Caxias": "3301702", "D q de Caxias": "3301702", "N Iguaçu": "3303500", "NI": "3303500", "Búzios": "3300233", "Campos": "3301009", "Campos de Goitacazes": "3301009", "Campos dos Goitacazes": "3301009", "Friburgo": "3303401", "Meriti": "3305109", "SJM": "3305109", "Riobonito": "3304300", "Goytacazes": "3301009"}
   },
   "previsaovr": {
     "nome": "Previsão Volta Redonda",
