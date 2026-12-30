@@ -1,18 +1,20 @@
-import json,urllib.request as u,datetime as d,sys
+import json,urllib.request as u,csv,math
 UA={'User-Agent':'PrevisaoTempoBrasil/2.0 (avisos meteorologicos publicos)'}
-def g(url,n=700):
-    try:
-        r=u.urlopen(u.Request(url,headers=UA),timeout=40); b=r.read(); print('\nOK',r.status,len(b),url); print(b[:n].decode('utf-8','replace')); return b
-    except Exception as e: print('\nERRO',url,repr(e)[:200], getattr(e,'read',lambda:b'')()[:200])
-h=d.datetime.now(d.timezone.utc); on=(h-d.timedelta(days=1)).date().isoformat()
-g(f'https://apitempo.inmet.gov.br/estacao/dados/{on}/1800')
-g(f'https://apitempo.inmet.gov.br/estacao/dados/{on}')
-g(f'https://apitempo.inmet.gov.br/estacao/{on}/{on}/A801')
-g('https://apitempo.inmet.gov.br/estacoes/T',300)
-g('https://apitempo.inmet.gov.br/condicao/capitais/'+on)
-for b in ('https://resources.cemaden.gov.br/graficos/interativo/getJson2.php?uf=RS','http://sjc.salvar.cemaden.gov.br/resources/graficos/interativo/getJson2.php?uf=RS','https://painelalertas.cemaden.gov.br/wsAlertas2'): g(b)
-x=g('https://aviationweather.gov/api/data/metar?ids=SBPA,SBCX,SBSM,SBCF,SBGL,SBBR,SBFL,SBCT&hours=30&format=json',1200)
-if x:
-    j=json.loads(x); print(len(j)); [print(m['rawOb']) for m in j if any(k in m['rawOb'] for k in ('TS','GR ','G3','G4','G5','G6','SQ'))][:40]
-g('https://aviationweather.gov/api/data/stationinfo?bbox=-34,-74,6,-34&format=json',500)
-g('https://news.google.com/rss/search?q=%22Porto%20Alegre%22%20temporal%20when:2d&hl=pt-BR&gl=BR&ceid=BR:pt-419',300)
+g=lambda url:u.urlopen(u.Request(url,headers=UA),timeout=60).read()
+UF=dict(zip("11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53".split(),"RO AC AM RR PA AP TO MA PI CE RN PB PE AL SE BA MG ES RJ SP PR SC RS MS MT GO DF".split()))
+M=list(csv.DictReader(open('scripts/rede/municipios.csv',encoding='utf-8-sig')))
+la=[k for k in M[0] if k.lower().startswith('lat')][0]; lo=[k for k in M[0] if k.lower().startswith('lon')][0]
+S={}
+for a in range(-34,6,8):
+    for b in range(-74,-33,8):
+        try: j=json.loads(g(f'https://aviationweather.gov/api/data/stationinfo?bbox={a},{b},{a+8},{b+8}&format=json') or b'[]')
+        except Exception as e: print('erro',a,b,e); continue
+        for s in j:
+            if s['country']=='BR' and 'METAR' in s['siteType']: S[s['icaoId']]=s
+ids=sorted(S); ok={}
+for i in range(0,len(ids),40):
+    for m in json.loads(g('https://aviationweather.gov/api/data/metar?ids='+','.join(ids[i:i+40])+'&hours=24&format=json') or b'[]'): ok[m['icaoId']]=ok.get(m['icaoId'],0)+1
+for i in ids:
+    if i not in ok: continue
+    s=S[i]; d=sorted((math.hypot(float(m[la])-s['lat'],(float(m[lo])-s['lon'])*math.cos(math.radians(s['lat'])))*111,m['nome'],UF[m['codigo_ibge'][:2]]) for m in M)[:3]
+    print('EST',i,ok[i],s['site'],'|',' ; '.join(f'{n}/{f} {k:.0f}km' for k,n,f in d))
