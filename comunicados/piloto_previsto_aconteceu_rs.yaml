@@ -1,0 +1,54 @@
+# PILOTO "Previsto x Aconteceu" (@previsaors) — NÃO PUBLICAR sem aprovação do titular.
+# Previsto: Reel do canal de 28/12/2026, ~22h (media_id 18124638491063381): alerta
+#   vermelho da Defesa Civil RS, risco muito alto de inundação em Rosário do Sul.
+# Aconteceu: Rio Santa Maria em 7,22 m na manhã de 29/12 (cota 6,70 m; 6,82 m na manhã de 28/12)
+#   e mais de 150 pessoas fora de casa (prefeitura). Fontes: MetSul 28/12, Observador
+#   Regional/Diário de Santa Maria e Rádio Pampa 29/12.
+tipo: lembrete
+apresenta: bia
+ceu: tempestade
+trilha: false
+validade: "2026-12-30T23:59"
+titulo: "CHEIA EM ROSÁRIO DO SUL"
+selo: "PREVISTO E CONFIRMADO"
+selo_capa: "AVISAMOS E ACONTECEU"
+etiquetas: ["RIO SANTA MARIA", "29/12/2026"]
+fonte: "Defesa Civil RS e Prefeitura"
+ticker: ["RIO SANTA MARIA: 7,22 M", "COTA DE INUNDAÇÃO: 6,70 M", "DEFESA CIVIL 199", "BOMBEIROS 193"]
+falas:
+  - cena: abertura
+    fala: "Na segunda à noite, nós avisamos: risco muito alto de inundação em Rosário do Sul."
+  - cena: numero
+    numero: "7,22 m"
+    sub: "RIO SANTA MARIA"
+    local: "COTA DE INUNDAÇÃO: 6,70 M"
+    fala: "Na terça de manhã, o Rio Santa Maria chegou a sete metros e vinte e dois. É meio metro acima da cota de inundação."
+    legenda: "Na terça de manhã, o Rio Santa Maria chegou a 7,22 metros. É meio metro acima da cota de inundação."
+  - cena: cartaz
+    gravidade: vermelho
+    titulo: "PREVISTO E CONFIRMADO"
+    avisamos: "Risco muito alto de inundação em Rosário do Sul"
+    avisamos_quando: "SEGUNDA, 28/12, 22H"
+    aconteceu: "Mais de 150 pessoas tiveram que sair de casa"
+    aconteceu_quando: "TERÇA, 29/12"
+    fala: "O alerta era da Defesa Civil. E, segundo a prefeitura, mais de 150 pessoas tiveram que sair de casa."
+  - cena: frase
+    orientacao: "Não atravesse áreas alagadas"
+    fala: "E o risco continua. Para esta quarta, a Defesa Civil prevê temporais no estado, com mais chuva no Oeste. Não atravesse áreas alagadas."
+  - cena: cta
+    chamada: "DIGITE SUA CIDADE"
+    sub: "{arroba}"
+    fala: "Em emergência, ligue 199 para a Defesa Civil ou 193 para os Bombeiros."
+legenda: |
+  Avisamos na segunda à noite e aconteceu: cheia do Rio Santa Maria em Rosário do Sul.
+
+  Previsto: na segunda-feira, 28/12, por volta das 22h, publicamos o alerta vermelho da Defesa Civil RS, com risco muito alto de inundação em Rosário do Sul.
+  Aconteceu: na manhã de terça, 29/12, o Rio Santa Maria chegou a 7,22 metros, acima da cota de inundação, de 6,70 metros. Segundo a prefeitura, mais de 150 pessoas tiveram que sair de casa.
+
+  O risco continua: para esta quarta, 30/12, a Defesa Civil prevê temporais no Rio Grande do Sul, com mais chuva no Oeste. Não atravesse áreas alagadas.
+
+  Fontes: Defesa Civil RS e Prefeitura de Rosário do Sul.
+  Defesa Civil: 199. Bombeiros: 193.
+
+  Digite o nome da sua cidade aqui embaixo que eu te envio a previsão atualizada.
+  {arroba}

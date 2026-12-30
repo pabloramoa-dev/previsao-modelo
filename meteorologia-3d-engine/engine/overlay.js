@@ -597,3 +597,27 @@ export function clarao(ctx, t, t0) {
   const a = 1 - clamp((t - t0) / .35); if (a <= 0 || t < t0) return;
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fffbe6'; ctx.fillRect(0, 0, W, H); ctx.restore();
 }
+
+/** "Previsto x Aconteceu": o que o canal avisou e, logo abaixo, o que se confirmou */
+export function confronto(ctx, d, t0, t1, tReal, t, y = 270) {
+  const some = 1 - clamp((t - t1) / .3); if (t < t0 || some <= 0) return;
+  const x = 60, w = W - 120, h = 262;
+  const cartao = (yy, ini, cor, tinta, rot, quando, texto) => {
+    const a = clamp((t - ini) / .3) * some; if (a <= 0) return;
+    const e = backOut(clamp((t - ini) / .45));
+    ctx.save(); ctx.globalAlpha = clamp(a * 1.3); ctx.translate(W / 2, yy + h / 2); ctx.scale(e, e); ctx.translate(-W / 2, -(yy + h / 2));
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 12;
+    pilula(ctx, x, yy, w, h, 40); ctx.fillStyle = 'rgba(18,46,67,.96)'; ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowOffsetY = 0; ctx.lineWidth = 8; ctx.strokeStyle = cor; ctx.stroke();
+    pilula(ctx, x, yy, w, 88, 40); ctx.fillStyle = cor; ctx.fill();
+    ctx.textBaseline = 'middle'; ctx.fillStyle = tinta; ctx.textAlign = 'left'; ctx.font = '900 50px Poppins'; ctx.fillText(rot, x + 40, yy + 47);
+    ctx.textAlign = 'right'; ctx.font = '800 44px Barlow'; ctx.fillText(quando, x + w - 40, yy + 47);
+    let f = 62, partes;                 // até 2 linhas, na maior letra que couber
+    do { f -= 2; ctx.font = `700 ${f}px Poppins`; partes = ['']; for (const p of String(texto).split(' ')) { const c = (partes[partes.length - 1] + ' ' + p).trim(); if (ctx.measureText(c).width > w - 80 && partes[partes.length - 1]) partes.push(p); else partes[partes.length - 1] = c; } } while (partes.length > 2 && f > 34);
+    ctx.textAlign = 'left'; ctx.fillStyle = BRANCO;
+    partes.forEach((l, i) => ctx.fillText(l, x + 40, yy + 176 + (i - (partes.length - 1) / 2) * (f + 12)));
+    ctx.restore();
+  };
+  cartao(y, t0, AMARELO, INK, 'AVISAMOS', d.avisamos_quando || '', d.avisamos);
+  cartao(y + h + 34, tReal, '#D92B2B', BRANCO, 'ACONTECEU', d.aconteceu_quando || '', d.aconteceu);
+}

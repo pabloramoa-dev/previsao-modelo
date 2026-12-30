@@ -156,6 +156,7 @@ export function criarTema(E) {
     let mostrouNumeros = falas.some(x => x.cena === 'numero');
     falas.forEach((fl, k) => {
       const a = fl.t0 - .05, b = fl.t1 + .2;
+      if (fl.dados.avisamos) { OV.confronto(ctx, fl.dados, a, b, fl.t0 + (fl.t1 - fl.t0) * .42, t); return; }   // Previsto x Aconteceu
       if ((fl.cena === 'cartaz' || fl.cena === 'alerta') && (k > 0 || falas.length < 3)) {
         const d = Object.assign({ titulo: fl.dados.titulo || fl.dados.risco || fl.dados.nome, _cena: fl.cena }, fl.dados);
         // placa e, em seguida, os números do aviso bem grandes
@@ -173,7 +174,7 @@ export function criarTema(E) {
         OV.ctaEmergencia(ctx, d, te, t);
       }
     });
-    if (iAgua > 0 && t > tIni(iAgua) && t < corteAgua) OV.rotulo(ctx, M.camera, [1.6, .6, 4.6], 'RISCO DE ALAGAMENTO', janela(t, tIni(iAgua) + .8, corteAgua - .1, .3), { cor: '#D92B2B', dy: -130, tam: 46, sub: 'cena ilustrativa' });
+    if (iAgua > 0 && t > tIni(iAgua) && t < corteAgua) OV.rotulo(ctx, M.camera, [1.6, .6, 4.6], falas.some(x => x.dados.avisamos) ? 'RIO ACIMA DA COTA' : 'RISCO DE ALAGAMENTO', janela(t, tIni(iAgua) + .8, corteAgua - .1, .3), { cor: '#D92B2B', dy: -130, tam: 46, sub: 'cena ilustrativa' });
     if (t > CAPA) OV.ticker(ctx, R.ticker, t, cor, 1545);   // abaixo da legenda: não corta os personagens
     OV.desenharLegenda(ctx, blocos, t);
     OV.marca(ctx, E.handle, t, fim);
