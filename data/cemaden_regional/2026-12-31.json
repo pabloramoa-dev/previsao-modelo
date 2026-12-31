@@ -1,0 +1,45 @@
+{
+  "data": "2026-12-31",
+  "conferido_em": "2026-12-31T12:35:53-03:00",
+  "fonte": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/31-12-2026-previsao-de-riscos-geo-hidrologicos",
+  "status": "verificado",
+  "publicacao": false,
+  "regioes": [
+    {
+      "uf": "RS",
+      "regiao": "Uruguaiana",
+      "tipo": "hidrológico",
+      "nivel": "alto"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Santa Maria",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Lages",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Blumenau",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Lages",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Blumenau",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    }
+  ]
+}
