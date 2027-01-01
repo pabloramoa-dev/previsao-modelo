@@ -1,0 +1,21 @@
+{
+  "data": "2027-01-01",
+  "conferido_em": "2027-01-01T12:37:42-03:00",
+  "fonte": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/01-01-2027-previsao-de-riscos-geo-hidrologicos",
+  "status": "verificado",
+  "publicacao": false,
+  "regioes": [
+    {
+      "uf": "RS",
+      "regiao": "Uruguaiana",
+      "tipo": "hidrológico",
+      "nivel": "alto"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Santa Maria",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    }
+  ]
+}
