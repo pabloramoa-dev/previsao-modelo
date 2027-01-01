@@ -43,6 +43,7 @@ eventos:   # o que investigar além de chuva (palavras normalizadas, sem acento)
   granizo: [granizo]
   vendaval: [vendaval, ventania, rajada, destelhamento, destelhad]
   tornado: [tornado]
+  microexplosao: [microexplosao, downburst]
   ciclone: [ciclone, ciclone extratropical]
   temporal: [temporal, tempestade]
   interdicao: [interdit, interdicao, bloquead]

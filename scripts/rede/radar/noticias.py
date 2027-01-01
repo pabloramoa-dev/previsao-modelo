@@ -17,6 +17,8 @@ TZ = ZoneInfo("America/Sao_Paulo")
 RISCO = re.compile(r"\b(?:alerta|aviso|previs[aã]o|previst\w*|possibilidade|pode[m]?|risco|suspeita|investiga\w*|nao|descart\w*|simulacao|retrospectiva|relembre)\b")
 # Cada padrão prova um tipo de fato, e não apenas a presença da palavra.
 PADROES = {
+    "tornado": r"\b(?:confirm\w*|diagnostic\w*|identific\w*|registr\w*)\b.{0,65}\btornado\b|\btornado\b.{0,65}\b(?:confirmad\w*|diagnosticad\w*|identificad\w*)\b",
+    "microexplosao": r"\b(?:confirm\w*|diagnostic\w*|identific\w*|registr\w*)\b.{0,65}\b(?:microexplosao|downburst)\b|\b(?:microexplosao|downburst)\b.{0,65}\b(?:confirmad\w*|diagnosticad\w*|identificad\w*)\b",
     "alagamento": r"\b(?:alag(?:ou|aram|a|am|ad[oa]s?)|inund(?:ou|a|aram|ad[oa]s?)|(?:provoca|causa|registra|provocou|causou|registrou)\s+alagamentos?)\b",
     "vendaval": r"\b(?:vendaval|ventania|ventos fortes|rajadas? de vento)\b.{0,70}\b(?:ating\w*|derrub\w*|destelh\w*|provoc\w*|caus\w*)\b",
     "granizo": r"\b(?:granizo\s+(?:caiu|cai|atingiu|atinge|provocou|provoca)|(?:caiu|cai|registrou|registra|registrad[oa]|confirmou)\s+(?:chuva de |queda de )?granizo|chuva com granizo\s+(?:caiu|cai|atingiu|atinge))\b",
@@ -30,6 +32,8 @@ PADROES = {
     "temporal": r"\b(?:temporal|tempestade|chuva forte|chuva intensa)\b.{0,60}\b(?:atingiu|atinge|provoca|provocou|causa|causou|derruba|derrubou|alagou|alaga|deixa|deixou)\b",
 }
 LABEL = {
+    "tornado": ("TORNADO", "houve registro oficialmente confirmado de tornado"),
+    "microexplosao": ("MICROEXPLOSÃO", "houve registro oficialmente confirmado de microexplosão"),
     "alagamento": ("ALAGAMENTOS", "foram registrados alagamentos"),
     "vendaval": ("VENTOS FORTES", "foram registrados ventos fortes com impactos"),
     "granizo": ("GRANIZO", "houve registro de queda de granizo"),
@@ -55,6 +59,8 @@ def tipos_confirmados(e):
     if RISCO.search(t):
         return set()
     tipos = {k for k, v in PADROES.items() if re.search(v, t)}
+    if "sensacao" in t:
+        tipos.discard("calor_observado")
     if not METEO.search(t):
         tipos -= IMPACTOS
     return tipos
@@ -63,7 +69,7 @@ def tipos_confirmados(e):
 def prova(candidato, evidencias, agora):
     """Uma fonte oficial direta OU dois domínios independentes sobre o mesmo fato.
     Títulos idênticos/sindicados não contam duas vezes. Tornado/downburst
-    dependem dos diagnósticos técnicos específicos, não desta heurística.
+    exigem confirmação nominal de fonte oficial direta, nunca só imprensa.
     """
     cidade = candidato["cidade"]
     agrupado = {}
@@ -91,6 +97,8 @@ def prova(candidato, evidencias, agora):
         diretas = [e for e in unicas.values()
                    if e.get("oficial") and seguranca.eh_oficial(e.get("dominio", ""))
                    and seguranca.eh_oficial(seguranca.dominio(e.get("url", "")))]
+        if tipo in ("tornado", "microexplosao") and (not diretas or candidato.get("uf") in {"PR", "RS", "SC"}):
+            continue  # Sul usa o diagnóstico técnico dedicado, sem edição duplicada
         if diretas or len(unicas) >= 2:
             # Para calor/nível não afirmar recorde nem número que título não prove.
             valores = {}

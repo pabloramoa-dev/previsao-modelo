@@ -38,6 +38,16 @@ class Nacional(unittest.TestCase):
         f=[e('Chuva com granizo cai em Goiânia','a.com.br'),e('Goiânia registra chuva de granizo','b.com.br')]
         self.assertEqual(noticias.prova(c,f,NOW)['tipo'],'granizo')
         self.assertIsNone(noticias.prova(c,[f[0],e(f[0]['titulo'],'b.com.br')],NOW))
+    def test_diagnostico_tecnico_exige_fonte_oficial(self):
+        c={'cidade':'Cuiabá'}
+        f=[e('Defesa Civil confirma tornado em Cuiabá','a.com.br'),e('Tornado confirmado em Cuiabá','b.com.br')]
+        self.assertIsNone(noticias.prova(c,f,NOW))
+        f=[e('Defesa Civil confirma tornado em Cuiabá','cuiaba.mt.gov.br',True)]
+        self.assertEqual(noticias.prova(c,f,NOW)['tipo'],'tornado')
+        f=[e('Defesa Civil confirma microexplosão em Cuiabá','cuiaba.mt.gov.br',True)]
+        self.assertEqual(noticias.prova(c,f,NOW)['tipo'],'microexplosao')
+        f=[e('Cidade registra sensação térmica de 47°C em Cuiabá','cuiaba.mt.gov.br',True)]
+        self.assertIsNone(noticias.prova(c,f,NOW))
     def test_calor_rio_nao_viram_temporal(self):
         c={'cidade':'Manaus','uf':'AM','ibge':'1302603','canal':'previsao-am'}
         f=e('Rio Negro sobe mais e chega a cota de 18,96 metros em Manaus','sgb.gov.br',True)

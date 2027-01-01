@@ -42,7 +42,7 @@ def consultar(uf,agora):
         host=urlparse(portal).hostname
         try:
             listagem=_pagina(portal,host)
-            termos=('chuva','temporal','calor','alag','granizo','enchente','rodovia','rio-negro','inund','desliz','vendaval')
+            termos=('chuva','temporal','calor','alag','granizo','enchente','rodovia','rio-negro','inund','desliz','vendaval','tornado','microexplosao','downburst')
             links=list(dict.fromkeys(urljoin(portal,x) for x in listagem.links))
             links=[x for x in links if urlparse(x).scheme=='https' and urlparse(x).hostname==host and
                    any(t in config.norm(urlparse(x).path) for t in termos) and not urlparse(x).query][:6]

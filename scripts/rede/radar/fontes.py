@@ -146,7 +146,7 @@ def google_noticias(consulta: str, agora: datetime, janela_h: int = 36, maximo: 
 
 
 def termos_eventos() -> str:
-    return '(enchente OR alagamento OR transbordamento OR deslizamento OR enxurrada OR temporal OR granizo OR vendaval OR tornado OR ciclone OR "Defesa Civil" OR "queda de energia" OR apagão OR "falta de água" OR rodovia OR interditada OR "recorde de calor" OR "temperatura registrada" OR "nível do rio" OR "Réveillon cancelado")'
+    return '(enchente OR alagamento OR transbordamento OR deslizamento OR enxurrada OR temporal OR granizo OR vendaval OR tornado OR microexplosão OR downburst OR ciclone OR "Defesa Civil" OR "queda de energia" OR apagão OR "falta de água" OR rodovia OR interditada OR "recorde de calor" OR "temperatura registrada" OR "nível do rio" OR "Réveillon cancelado")'
 
 
 def consulta_municipio(cidade: str, uf: str) -> str:
