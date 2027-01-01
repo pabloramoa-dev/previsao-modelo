@@ -80,6 +80,19 @@ def simepar_pr_liberado(handle: str, video_url: str, legenda: str) -> bool:
             and bool(re.search(r'https://www\.simepar\.br/simepar/post/\d+\b',legenda))
             and '@previsaopr' in legenda.casefold())
 
+def sul_oficial_liberado(handle: str, video_url: str, legenda: str) -> bool:
+    try:
+        cfg=(Path(__file__).resolve().parents[1]/'radar.yml').read_text(encoding='utf-8')
+    except OSError:
+        return False
+    if not re.search(r'(?m)^publicacao_oficial_sul:\s*true\s*$',cfg) or not url_permitida(video_url):return False
+    h=handle.lstrip('@').casefold()
+    if h not in ('previsaors','previsaosc'):return False
+    uf=h[-2:];prefix='43' if uf=='rs' else '42'
+    if not re.fullmatch(r'/pabloramoa-dev/previsao-modelo/releases/download/radar-'+prefix+r'\d{5}-oficial'+uf+r'_(?:tornado|downburst|granizo|vendaval)-\d{4}-\d{2}-\d{2}-\d+/REEL\.mp4',urlparse(video_url).path):return False
+    hosts=(r'(?:www\.|www3\.)?defesacivil\.rs\.gov\.br' if uf=='rs' else r'(?:www\.)?defesacivil\.sc\.gov\.br')
+    return 'CONFIRMADO PELA DEFESA CIVIL' in titulo(legenda) and bool(re.search(r'https://'+hosts+r'/[a-z0-9/-]+',legenda)) and '@'+h in legenda.casefold()
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--video-url', required=True)

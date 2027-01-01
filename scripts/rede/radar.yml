@@ -12,6 +12,8 @@
 modo: simulacao            # simulação geral continua em vigor
 # Autorização restrita ao PR: somente diagnósticos diretos, datados e inequívocos do Simepar.
 publicacao_simepar_pr: true
+# Exceção somente para diagnóstico estadual inequívoco e datado RS/SC.
+publicacao_oficial_sul: true
 
 # --------------------------------------------------------------- limiares
 # Critérios INTERNOS de investigação (não são classificação oficial de risco).
