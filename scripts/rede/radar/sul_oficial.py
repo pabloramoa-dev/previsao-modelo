@@ -12,7 +12,7 @@ from . import config, fontes, roteiro, seguranca
 TZ=ZoneInfo("America/Sao_Paulo")
 FONTES={
  "RS":("https://www.defesacivil.rs.gov.br/inicial","https://www3.defesacivil.rs.gov.br/inicial","https://www.defesacivil.rs.gov.br/noticias"),
- "SC":("https://defesacivil.sc.gov.br/noticias/","https://www.defesacivil.sc.gov.br/boletins-do-tempo/"),
+ "SC":("https://defesacivil.sc.gov.br/sc-em-tempo-real/","https://defesacivil.sc.gov.br/categoria/notas/","https://defesacivil.sc.gov.br/noticias/"),
 }
 HOSTS={"RS":{"www.defesacivil.rs.gov.br","www3.defesacivil.rs.gov.br","defesacivil.rs.gov.br"},
        "SC":{"defesacivil.sc.gov.br","www.defesacivil.sc.gov.br"}}
@@ -64,7 +64,7 @@ def diagnostico(raw,url,agora,municipios,uf):
     tipos=[t for t in TIPOS if re.search(r"\b"+t+r"\b",n)]
     if len(tipos)!=1:return None,"classificação ambígua"
     tipo=tipos[0]
-    titulo_confirma=bool(re.search(r"(?:confirma|constata|identifica|classifica)[^.;]{0,65}\b"+tipo+r"\b|\b"+tipo+r"\b[^.;]{0,40}(?:atingiu|confirmad[oa]|ocorreu)",n))
+    titulo_confirma=bool(re.search(r"(?:confirma|constata|identifica|classifica|provoca)[^.;]{0,65}\b"+tipo+r"\b|\b"+tipo+r"\b[^.;]{0,40}(?:atingiu|confirmad[oa]|ocorreu)",n))
     if not titulo_confirma:return None,"título sem confirmação"
     cidades=[m for m in municipios if m["uf"]==uf and re.search(r"(?<![a-z])"+re.escape(config.norm(m["nome"]))+r"(?![a-z])",n)]
     cidades.sort(key=lambda x:len(x["nome"]),reverse=True)
@@ -89,7 +89,7 @@ def diagnostico(raw,url,agora,municipios,uf):
     # Corte antes de recomendações e links de notícias relacionadas.
     corpo=re.split(r"\b(?:noticias relacionadas|mais noticias|compartilhe|leia tambem)\b",corpo,maxsplit=1)[0]
     if re.search(r"\b(?:descart\w+|nao\s+(?:foi|houve|confirmou|identificou)|suspeita|possibilidade)\b[^.;]{0,60}\b"+tipo+r"\b",corpo):return None,"diagnóstico negado ou incerto"
-    if not re.search(r"(?:confirm\w+|constat\w+|identific\w+|classific\w+)[^.;]{0,100}\b"+tipo+r"\b|\b"+tipo+r"\b[^.;]{0,50}(?:confirmad[oa]|classificad[oa])",corpo):return None,"corpo sem confirmação técnica"
+    if not re.search(r"(?:confirm\w+|constat\w+|identific\w+|classific\w+|caracteriz\w+)[^.;]{0,100}\b"+tipo+r"\b|\b"+tipo+r"\b[^.;]{0,50}(?:confirmad[oa]|classificad[oa])",corpo):return None,"corpo sem confirmação técnica"
     # A data do evento precisa aparecer associada ao ocorrido, e não só ao dia da notícia.
     relato=re.search(r"(?:ocorrid[oa]|ocorreu|atingiu|registrad[oa]|registrou)[^.;]{0,140}",corpo)
     trechos=[m.group(0) for m in re.finditer(r"(?:ocorrid[oa]|ocorreu|atingiu|registrad[oa]|registrou)[^.;]{0,140}",corpo[:3500])]

@@ -22,3 +22,14 @@ def test_publicador():
     assert sul_oficial_liberado("previsaors",url,"TORNADO CONFIRMADO PELA DEFESA CIVIL\n"+RS+"\n@previsaors")
     assert not sul_oficial_liberado("previsaosc",url,"TORNADO CONFIRMADO PELA DEFESA CIVIL\n"+RS+"\n@previsaors")
     assert not sul_oficial_liberado("previsaors",url,"RISCO DE TORNADO\n"+RS+"\n@previsaors")
+
+def test_regressao_laguna_2026():
+    url="https://defesacivil.sc.gov.br/tempestade-severa-em-laguna-provoca-tornado-localizado-e-microexplosoes-na-noite-desta-quarta-feira-30/"
+    # Fixture resumida fiel à nota oficial de 31/12/2026 (sem copiar o artigo).
+    raw='<h2>Tempestade severa em Laguna provoca tornado localizado e microexplosões na noite desta quarta-feira (30)</h2><p>31 de dezembro de 2026</p><p>Em Campos Verdes, a análise técnica caracterizou a ocorrência de um tornado após avaliação dos vídeos e danos.</p>'.encode()
+    mun=M+[{"uf":"SC","nome":"Laguna","codigo_ibge":"4209409"}]
+    e,_=diagnostico(raw,url,datetime(2027,1,1,1,tzinfo=TZ),mun,"SC")
+    assert e and id_evento(e)=="4209409-oficialsc_tornado-2026-12-30"
+def test_nao_confirma_provoca_so_titulo():
+    raw='<h2>Tempestade em Laguna provoca tornado nesta quarta-feira (30)</h2><p>31 de dezembro de 2026</p><p>Há suspeita de ocorrência de tornado.</p>'.encode()
+    assert not diagnostico(raw,SC,datetime(2027,1,1,1,tzinfo=TZ),M+[{"uf":"SC","nome":"Laguna","codigo_ibge":"4209409"}],"SC")[0]
