@@ -156,6 +156,22 @@ def edicao_jf(agora, pasta):
     roteiro.gravar(rot, arq)
     return [{'id':ident,'arquivo':str(arq),'canal':'previsaomg','publicar':config.modo()=='publicacao'}]
 
+def dados_da_copia(agora):
+    """Reserva editorial do próprio dia, validada e somente para prévia."""
+    from . import cemaden_regional
+    obj = cemaden_regional.ler_copia(agora)
+    canais = config.canais_ativos()
+    estaduais = {c["uf"]: nome for nome, c in canais.items() if not c.get("recorte")}
+    dados = {}
+    for item in obj["regioes"]:
+        # Uma região intermediária não equivale a uma lista de municípios.
+        # Não inferir recortes municipais a partir dos nomes das regiões.
+        canal = estaduais.get(item["uf"])
+        if canal:
+            dados.setdefault(canal, {}).setdefault((item["tipo"], item["nivel"]), set()).add(item["regiao"])
+    return obj["fonte"], dados
+
+
 def main():
     agora = datetime.now(FUSO)
     try:
@@ -164,10 +180,17 @@ def main():
         if agora.date().isoformat() == '2026-11-29' and len(dados) < 5:
             raise ValueError('Extração incompleta do boletim já conferido')
     except Exception as exc:
-        if agora.date().isoformat() != '2026-11-29':
-            raise
-        print('Fonte ao vivo indisponível ou incompleta; usando cópia editorial datada:', type(exc).__name__)
-        url, dados = copia_validada_29()
+        if agora.date().isoformat() == '2026-11-29':
+            print('Fonte ao vivo indisponível; usando cópia editorial histórica:', type(exc).__name__)
+            url, dados = copia_validada_29()
+        else:
+            # Se não houver cópia verificada do mesmo dia, falha explicitamente:
+            # nunca tratar falha de rede como ausência de risco.
+            try:
+                url, dados = dados_da_copia(agora)
+            except (OSError, ValueError, KeyError, TypeError) as copia_exc:
+                raise RuntimeError('Cemaden indisponível e sem cópia regional válida do dia') from copia_exc
+            print('Fonte ao vivo indisponível; usando cópia regional verificada do dia, somente prévia:', type(exc).__name__)
     out = Path('output')
     edicoes = edicao_jf(agora, out) + gerar(url, dados, agora, out)
     out.mkdir(exist_ok=True)
