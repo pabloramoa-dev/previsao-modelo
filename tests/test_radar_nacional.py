@@ -55,6 +55,30 @@ class Nacional(unittest.TestCase):
             c['canal']='previsao-go'
             motor._edicao_noticia(c,p,oc,NOW,Path(tmp),config.carregar(),ed)
             self.assertEqual(ed,[])
+    def test_motor_nacional_com_fontes_simuladas(self):
+        # Usa FontesAoVivo real com respostas locais, exercitando a triagem
+        # e os dois caminhos de coleta sem nenhuma chamada de rede.
+        f=[e('Temporal alaga ruas de Cuiabá','a.com.br'),
+           e('Chuva forte provoca alagamentos em Cuiabá','b.com.br'),
+           e('Temporal alaga rodovias no interior','c.com.br')]
+        for modo in ('rapida','profunda'):
+            with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'RADAR_ESTADO':tmp,'RADAR_NOTICIAS_DESTINOS':''}):
+                cache=armazem.Cache()
+                src=motor.FontesAoVivo(cache,NOW,rapida=modo=='rapida')
+                with patch.object(config,'estados',return_value={'MT':'Mato Grosso'}), \
+                     patch.object(src,'alertas_defesa_civil',return_value=[]), \
+                     patch.object(src,'alertas_inmet',return_value=[]), \
+                     patch.object(src,'chuva',return_value=([],{})), \
+                     patch.object(src,'oficiais_diretas',return_value=[]), \
+                     patch.object(src,'noticias',return_value=f), \
+                     patch.object(src,'tavily',return_value=([],'simulado')), \
+                     patch.object(motor.fontes,'consultas_municipios',return_value=[]), \
+                     patch.object(motor.llm,'extrair',return_value=(None,'simulado')):
+                    rel=motor.executar(modo,NOW,src=src,saida=Path(tmp)/'output',cache=cache)
+                    self.assertGreaterEqual(rel['triagem_gratuita'],1)
+                    self.assertTrue(rel['pistas_estaduais_sem_municipio'])
+                    self.assertTrue(rel['noticias_confirmadas'])
+                    self.assertEqual(rel['edicoes'],[])
     def test_trava_publicador(self):
         base='https://github.com/pabloramoa-dev/previsao-modelo/releases/download/radar-5103403-noticia_alagamento-2026-12-31-123/REEL.mp4'
         leg='CUIABÁ — NOTÍCIA CONFIRMADA: ALAGAMENTOS\nFontes consultadas:\nhttps://a.com.br/news\n@previsaomt'
