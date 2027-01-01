@@ -9,7 +9,9 @@
 
 # SUSPENSO em 30/12/2026 por ordem do titular: edição de granizo em Porto Alegre
 # saiu sem fato confirmado. Só voltar para 'publicacao' com autorização dele.
-modo: simulacao            # simulacao | publicacao
+modo: simulacao            # simulação geral continua em vigor
+# Autorização restrita ao PR: somente diagnósticos diretos, datados e inequívocos do Simepar.
+publicacao_simepar_pr: true
 
 # --------------------------------------------------------------- limiares
 # Critérios INTERNOS de investigação (não são classificação oficial de risco).
@@ -125,6 +127,7 @@ editorial:
   bloquear_se_contraditorio: true
   dominios_oficiais:
     - gov.br
+    - simepar.br
     - defesacivil
     - inmet
     - cemaden

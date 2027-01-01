@@ -40,7 +40,11 @@ def dominio(url: str) -> str:
 
 def eh_oficial(url_ou_dominio: str) -> bool:
     d = dominio(url_ou_dominio) if '://' in str(url_ou_dominio) else str(url_ou_dominio).casefold()
-    return any(m in d for m in config.carregar()['editorial']['dominios_oficiais'])
+    # Somente domínio exato ou subdomínio de um domínio autorizado.
+    # Palavras soltas como "prefeitura" não autenticam um site.
+    d=d.rstrip(".")
+    return any(d==m.strip(".") or d.endswith("."+m.strip("."))
+               for m in config.carregar()['editorial']['dominios_oficiais'] if "." in m.strip("."))
 
 
 def url_segura(url: str) -> bool:

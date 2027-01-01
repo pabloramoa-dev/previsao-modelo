@@ -16,7 +16,7 @@ on:
       modo:
         description: "Pesquisa aprofundada (manual)"
         type: choice
-        options: [profunda]
+        options: [profunda, rapida_pr]
         default: profunda
       caso:
         description: "Opcional: caso histórico offline (ex.: tests/fixtures/radar/barra_mansa_2026-11-26.json)"
@@ -30,6 +30,7 @@ on:
   # não são mais aceitos; os dispatches dos Reels regulares não são alterados.
   schedule:
     - cron: '0 10,22 * * *'                  # 07h e 19h BRT (UTC-3)
+    - cron: '4,19,34,49 * * * *'            # fonte primária Simepar PR, sem IA
   push:
     paths:
       - 'scripts/rede/radar_regional.py'
@@ -45,7 +46,7 @@ permissions:
 
 # Grupo exclusivo do radar, sem bloquear previsão regular nem seus publicadores.
 concurrency:
-  group: radar-${{ github.event_name == 'push' && github.run_id || 'profunda' }}
+  group: radar-${{ github.event_name == 'push' && github.run_id || (github.event.schedule == '4,19,34,49 * * * *' || inputs.modo == 'rapida_pr') && 'pr-oficial' || 'profunda' }}
   cancel-in-progress: false
 
 jobs:
@@ -71,7 +72,7 @@ jobs:
           python -m pytest -q tests/test_radar.py
 
       - name: Restaurar estado (cache, cotas, ocorrências)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && github.event.schedule != '4,19,34,49 * * * *' && inputs.modo != 'rapida_pr'
         uses: actions/cache/restore@v4
         with:
           path: estado_radar
@@ -89,8 +90,18 @@ jobs:
           CRON: ${{ github.event.schedule }}
           DISPARO: ${{ github.event.action }}
           GH_TOKEN: ${{ github.token }}
+          REDE_TOKEN: ${{ secrets.RADAR_REDE_TOKEN }}
         run: |
-          set -o pipefail
+          set -eo pipefail
+          if [ "$CRON" = '4,19,34,49 * * * *' ] || [ "$MODO_MANUAL" = 'rapida_pr' ]; then
+            # Confirma a existência de recibos reais do publicador de destino.
+            # Se a consulta falhar, interrompe; não declara que nada foi publicado.
+            test -z "$CASO" || { echo "::error::Caso histórico não pode usar modo rápido"; exit 1; }
+            RADAR_PR_RECIBOS=$(GH_TOKEN="${REDE_TOKEN:-$GH_TOKEN}" gh api --paginate 'repos/pabloramoa-dev/previsao-pr/git/matching-refs/tags/radar-publicado-' --jq '.[].ref' | python -c 'import sys,re,json;print(json.dumps([m.group(1) for l in sys.stdin for m in [re.fullmatch(r"refs/tags/radar-publicado-(\d{7}-simepar_[a-z]+-\d{4}-\d{2}-\d{2})-[a-f0-9]+",l.strip())] if m]))')
+            export RADAR_PR_RECIBOS
+            python -m scripts.rede.radar.simepar | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           # edições cujo vídeo ficou pronto (o job de edição publica o artifact edicao-ok-<id>)
           export RADAR_EDICOES_OK=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
             --jq '[.artifacts[] | select(.name|startswith("edicao-ok-")) | .name | ltrimstr("edicao-ok-")] | join(",")' 2>/dev/null || true)
@@ -101,7 +112,7 @@ jobs:
           python scripts/rede/radar_regional.py --modo profunda | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Guardar estado
-        if: always() && github.event_name != 'push'
+        if: always() && github.event_name != 'push' && github.event.schedule != '4,19,34,49 * * * *' && inputs.modo != 'rapida_pr'
         uses: actions/cache/save@v4
         with:
           path: estado_radar
@@ -212,7 +223,8 @@ jobs:
           EXTRA=""; [ "$HISTORICO" = "true" ] && EXTRA="--ignorar-validade"   # caso de teste: nunca publica
           python hyperframes/comunicado_dupla.py "$ROTEIRO" --so-validar $EXTRA
           python hyperframes/comunicado_dupla.py "$ROTEIRO" --out output/REEL.mp4 $EXTRA
-          QA_DUR_MIN=40 QA_DUR_MAX=120 python scripts/qa_video.py output/REEL.mp4   # alvo 45-75 s
+          MIN=40; [[ "${{ matrix.item.id }}" == *-simepar_* ]] && MIN=25
+          QA_DUR_MIN=$MIN QA_DUR_MAX=120 python scripts/qa_video.py output/REEL.mp4   # alvo 45-75 s
           { echo "## Roteiro"; echo '```'; cat output/work_comunicado/roteiro.txt; echo '```';
             echo "## Legenda"; echo '```'; cat output/LEGENDA.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 

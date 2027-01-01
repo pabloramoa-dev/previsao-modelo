@@ -161,3 +161,43 @@ def test_radar_bloqueia_aviso_oficial_avulso_em_todos_os_perfis():
     assert aviso_oficial_avulso('⚠️ CEMADEN — AVISO PREVENTIVO', base + 'radar-cemaden-previsao-sc-x/REEL.mp4')
     assert aviso_oficial_avulso('Risco regional', base + 'radar-3d-cemaden-previsao-sc-x/REEL.mp4')
     assert not aviso_oficial_avulso('Enchente confirmada em Barra Mansa', base + 'radar-noticia/REEL.mp4')
+
+
+def test_simepar_classificacao_direta_e_historico(monkeypatch,tmp_path):
+    from radar import simepar, seguranca
+    agora=datetime.fromisoformat("2027-01-01T00:45:00-03:00")
+    municipios=[{"nome":"Foz do Iguaçu","uf":"PR","codigo_ibge":"4108304"},
+                {"nome":"Lapa","uf":"PR","codigo_ibge":"4113205"}]
+    url="https://www.simepar.br/simepar/post/81389"
+    html=("<h2>DOWNBURST EM FOZ DO IGUAÇU</h2>"
+          "<p>Publicado em 31/12/2026 às 22:11</p>"
+          "<p>Em 30 de dezembro de 2026 houve tempestade. O fenômeno foi classificado como um downburst."
+          " A escala Fujita é utilizada para classificação de tornados.</p>").encode()
+    e,m=simepar.diagnostico(html,url,agora,municipios)
+    assert e["tipo"]=="downburst" and e["data"]=="2026-12-30"
+    assert simepar.id_evento(e)=="4108304-simepar_downburst-2026-12-30"
+    assert "TORNADO CONFIRMADO" not in simepar.montar(e,agora)["legenda"]
+    assert simepar.diagnostico(html.replace(b"DOWNBURST EM",b"RISCO DE DOWNBURST EM"),url,agora,municipios)[0] is None
+    assert simepar.diagnostico(html.replace(b"foi classificado",b"nao foi classificado"),url,agora,municipios)[0] is None
+    assert simepar.diagnostico(html.replace(b"30 de dezembro",b"10 de dezembro"),url,agora,municipios)[0] is None
+    assert seguranca.eh_oficial("www.simepar.br")
+    assert not seguranca.eh_oficial("simepar.br.site.example")
+    assert not seguranca.eh_oficial("falsa-prefeitura.example")
+    monkeypatch.setattr(simepar,"consultar",lambda agora,municipios:([e],[]))
+    monkeypatch.setattr(simepar.config,"municipios_monitorados",lambda:municipios)
+    monkeypatch.setenv("RADAR_PR_RECIBOS",'["4108304-simepar_downburst-2026-12-30"]')
+    assert not simepar.executar(agora,tmp_path)["edicoes"]
+    monkeypatch.setenv("RADAR_PR_RECIBOS","[]")
+    monkeypatch.setenv("RADAR_MODO","simulacao")
+    assert simepar.executar(agora,tmp_path)["edicoes"][0]["publicar"] is False
+
+
+def test_simepar_pr_publicador_trava_qualquer_outro_canal():
+    from radar.publicar import simepar_pr_liberado
+    base="https://github.com/pabloramoa-dev/previsao-modelo/releases/download/"
+    video=base+"radar-4113205-simepar_tornado-2026-12-31-123/REEL.mp4"
+    legenda="LAPA — TORNADO CONFIRMADO PELO SIMEPAR\nFonte oficial: https://www.simepar.br/simepar/post/123\n@previsaopr"
+    assert simepar_pr_liberado("previsaopr",video,legenda)
+    assert not simepar_pr_liberado("previsaosc",video,legenda)
+    assert not simepar_pr_liberado("previsaopr",base+"radar-4113205-tornado-2026-12-31-123/REEL.mp4",legenda)
+    assert not simepar_pr_liberado("previsaopr",video,legenda.replace("CONFIRMADO","POSSÍVEL"))

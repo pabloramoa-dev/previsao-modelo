@@ -66,6 +66,20 @@ def radar_liberado() -> bool:
     return bool(re.search(r'(?m)^modo:\s*publicacao\b', texto))
 
 
+def simepar_pr_liberado(handle: str, video_url: str, legenda: str) -> bool:
+    """Exceção estreita: apenas saída do monitor primário PR."""
+    try:
+        cfg=(Path(__file__).resolve().parents[1]/'radar.yml').read_text(encoding='utf-8')
+    except OSError:
+        return False
+    if not re.search(r'(?m)^publicacao_simepar_pr:\s*true\s*$',cfg): return False
+    if handle.lstrip('@').casefold()!='previsaopr' or not url_permitida(video_url): return False
+    if not re.fullmatch(r'/pabloramoa-dev/previsao-modelo/releases/download/radar-41\d{5}-simepar_(?:tornado|downburst|granizo|vendaval)-\d{4}-\d{2}-\d{2}-\d+/REEL\.mp4',urlparse(video_url).path):
+        return False
+    return ('CONFIRMADO PELO SIMEPAR' in titulo(legenda)
+            and bool(re.search(r'https://www\.simepar\.br/simepar/post/\d+\b',legenda))
+            and '@previsaopr' in legenda.casefold())
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--video-url', required=True)
@@ -83,8 +97,8 @@ def main() -> None:
 
     # Suspensão geral (30/12/2026): nenhum canal publica edição do radar enquanto
     # radar.yml não estiver em modo publicacao. Vale também para reexecuções.
-    if a.publicar and not radar_liberado():
-        sys.exit('SUSPENSO: publicação do radar desligada em todos os canais (radar.yml: modo)')
+    if a.publicar and not radar_liberado() and not simepar_pr_liberado(a.handle,a.video_url,Path(a.legenda).read_text(encoding='utf-8')):
+        sys.exit('SUSPENSO: radar geral em simulação; somente diagnósticos oficiais Simepar PR autorizados')
 
     if not url_permitida(a.video_url) or (a.capa_url and not url_permitida(a.capa_url)):
         sys.exit('BLOQUEADO: vídeo/capa só de Release público do previsao-modelo')
