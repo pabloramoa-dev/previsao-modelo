@@ -388,7 +388,7 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
             cobertura['por_uf'][uf] = info
             for lote, q in fontes.consultas_municipios(monitorados, uf):
                 erros_antes = len(getattr(src, 'erros', []))
-                noticias = src.noticias(q)
+                noticias_lote = src.noticias(q)
                 info['lotes'] += 1
                 cobertura['lotes_rss'] += 1
                 if len(getattr(src, 'erros', [])) > erros_antes:
@@ -397,7 +397,7 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
                     continue
                 info['municipios'] += len(lote)
                 cobertura['municipios_consultados_rss'] += len(lote)
-                for n in noticias:
+                for n in noticias_lote:
                     texto = config.norm(f"{n.get('titulo', '')} {n.get('trecho', '')}")
                     for municipio in lote:
                         nome_m = config.norm(municipio['nome'])
