@@ -37,7 +37,7 @@ def _quando(e) -> datetime | None:
 
 def evidencia_relevante(e: dict, cidade: str, agora: datetime, janela_h: int) -> tuple[bool, str]:
     txt = config.norm(f"{e.get('titulo', '')} {e.get('trecho', '')}")
-    if config.norm(cidade) not in txt:
+    if not re.search(r'(?<![a-z])' + re.escape(config.norm(cidade)) + r'(?![a-z])', txt):
         return False, 'nao_cita_municipio'
     if not any(p in txt for ps in config.eventos().values() for p in ps) and 'chuva' not in txt:
         return False, 'sem_evento'
@@ -50,7 +50,7 @@ def evidencia_relevante(e: dict, cidade: str, agora: datetime, janela_h: int) ->
         if q > agora + timedelta(minutes=10):
             return False, 'data_futura'
     anos = [int(a) for a in re.findall(r'/(20\d\d)/', str(e.get('url', '')))]
-    if anos and max(anos) < agora.year:
+    if anos and max(anos) < (agora - timedelta(hours=janela_h)).year:
         return False, 'antiga_pela_url'
     if q is None and not e.get('oficial'):
         return False, 'sem_data'

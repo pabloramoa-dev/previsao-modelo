@@ -15,11 +15,12 @@ from __future__ import annotations
 import json
 import os
 import re
+from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import armazem, config, extracao, fontes, llm, roteiro, tavily, validacao
+from . import armazem, config, extracao, fontes, llm, roteiro, tavily, validacao, noticias, fontes_diretas
 
 FUSO = ZoneInfo('America/Sao_Paulo')
 STOP_NOMES = {'serra', 'bonito', 'planalto', 'vitoria', 'esperanca', 'progresso', 'uniao', 'triunfo', 'cristal',
@@ -29,9 +30,10 @@ STOP_NOMES = {'serra', 'bonito', 'planalto', 'vitoria', 'esperanca', 'progresso'
 
 
 class FontesAoVivo:
-    def __init__(self, cache, agora):
+    def __init__(self, cache, agora, rapida=False):
         self.cache, self.agora, self.erros = cache, agora, []
         self.janela = config.carregar()['investigacao']['janela_noticia_horas']
+        self.rapida = rapida
 
     def _tentar(self, nome, fn, padrao):
         try:
@@ -53,8 +55,18 @@ class FontesAoVivo:
         r = self._tentar('Google Notícias', lambda: fontes.google_noticias(consulta, self.agora, self.janela), None)
         if r is None:
             return []
-        ttl = config.carregar()['investigacao']['cache_rss_minutos'] * 60
+        ttl = (10 if self.rapida else config.carregar()['investigacao']['cache_rss_minutos']) * 60
         return self.cache.guardar(r, ttl, 'rss', consulta)
+
+    def oficiais_diretas(self, uf):
+        c = self.cache.obter('portais_oficiais', uf)
+        if c is not None:
+            return c
+        r, erros = fontes_diretas.consultar(uf, self.agora)
+        self.erros.extend({'fonte':'portal oficial '+uf,'erro':e} for e in erros)
+        if not erros:
+            self.cache.guardar(r, 15*60, 'portais_oficiais', uf)
+        return r
 
     def chuva(self, municipios):
         r = self._tentar('MET Norway', lambda: fontes.varrer_chuva(municipios, self.agora, self.cache), ([], {}))
@@ -65,19 +77,29 @@ class FontesAoVivo:
 
 
 # ------------------------------------------------------------------ candidatos
+@lru_cache(maxsize=27)
 def _gazetteer(uf: str):
     ms = [m for m in config.municipios_monitorados() if m['uf'] == uf]
-    ms = [m for m in ms if config.norm(m['nome']) not in STOP_NOMES and len(m['nome']) >= 5]
+    ms = [m for m in ms if (m.get('capital') == '1' or config.norm(m['nome']) not in STOP_NOMES) and len(m['nome']) >= 5]
     return sorted(ms, key=lambda m: -len(m['nome']))
 
 
-def municipio_no_titulo(titulo: str, uf: str):
+def municipios_no_titulo(titulo: str, uf: str):
     t = f' {config.norm(titulo)} '
+    encontrados = []
     for m in _gazetteer(uf):
         n = config.norm(m['nome'])
         if re.search(rf'(?<![a-z]){re.escape(n)}(?![a-z])', t):
-            return m
-    return None
+            if any(n in config.norm(x['nome']) for x in encontrados):
+                continue
+            if m.get('capital') == '1' and re.search(rf'\b(?:estado|interior) de {re.escape(n)}\b', t):
+                continue
+            encontrados.append(m)
+    return encontrados
+
+
+def municipio_no_titulo(titulo: str, uf: str):
+    return next(iter(municipios_no_titulo(titulo, uf)), None)
 
 
 def juntar_candidatos(alertas, chuvas, regionais) -> dict[str, dict]:
@@ -108,7 +130,8 @@ def juntar_candidatos(alertas, chuvas, regionais) -> dict[str, dict]:
 def pontuar(c: dict) -> float:
     sev = {'Extreme': 40, 'Severe': 25, 'Moderate': 10, 'Minor': 3}
     s = max([sev.get(a.get('severidade'), 0) for a in c['alertas']] or [0])
-    s += 15 * len(c['pistas'])
+    s += 15 * min(4, len(c['pistas']))
+    s += 35 * min(3, sum(bool(noticias.tipos_confirmados(e)) for e in c['pistas']))
     if c['chuva_prevista']:
         s += 5 * len(c['chuva_prevista']['gatilhos'])
         if c['chuva_prevista']['acumulado_previsto_mm'].get(24, 0) > config.carregar()['limiares']['prioridade_maxima_mm_24h']:
@@ -117,7 +140,7 @@ def pontuar(c: dict) -> float:
 
 
 # ------------------------------------------------------------------ investigação
-def investigar(c: dict, src, cotas, cache, agora: datetime) -> dict:
+def investigar(c: dict, src, cotas, cache, agora: datetime, gratuito=False) -> dict:
     inv = config.carregar()['investigacao']
     janela = inv['janela_noticia_horas']
     ev = list(c['pistas'])
@@ -140,7 +163,7 @@ def investigar(c: dict, src, cotas, cache, agora: datetime) -> dict:
     raizes = {validacao.dominio_raiz(e.get('dominio', '')) for e in rel if not e.get('oficial')}
     precisa_aprofundar = rel and (len(raizes) < 2 or not py['bairros'] or not py['rios_corregos'])
     situacao_tavily = 'nao_necessario'
-    if precisa_aprofundar or (c['alertas'] and not rel):
+    if not gratuito and (precisa_aprofundar or (c['alertas'] and not rel)):
         q = f'{c["cidade"]} {c["uf"]} chuva Defesa Civil bairros atingidos rio ocorrências'
         extra, situacao_tavily = src.tavily(q, cotas)
         por_url = {x.get('url'): x for x in rel}
@@ -161,7 +184,7 @@ def investigar(c: dict, src, cotas, cache, agora: datetime) -> dict:
                 'classificacao': classif, 'tavily': situacao_tavily, 'llm': 'nao_necessario'}
 
     data_ref = agora.astimezone(FUSO).date().isoformat()
-    fatos_llm, situacao_llm = llm.extrair(c['cidade'], c['uf'], rel, data_ref, cotas, cache)
+    fatos_llm, situacao_llm = (None, 'python_gratuito') if gratuito else llm.extrair(c['cidade'], c['uf'], rel, data_ref, cotas, cache)
     fatos = validacao.mesclar(fatos_llm, py)
     fatos, descartes = validacao.ancorar(fatos, rel)
     if fatos.get('situacao') not in ('ocorrencia_confirmada', 'risco_previsto', 'indefinido'):
@@ -200,7 +223,7 @@ def edicoes_defesa_civil(alertas, monitorados, ocorrencias, agora, saida, cfg):
             continue
         por_canal = {}
         for ibge in set(a.get('ibge', [])):
-            if ibge in idx:
+            if ibge in idx and idx[ibge].get('canal'):
                 m = idx[ibge]
                 por_canal.setdefault(m['canal'], []).append(m['nome'])
         for nome, cidades in por_canal.items():
@@ -254,6 +277,57 @@ def edicoes_defesa_civil(alertas, monitorados, ocorrencias, agora, saida, cfg):
     return fila
 
 
+def _edicao_noticia(c, prova, ocorrencias, agora, saida, cfg, edicoes):
+    from datetime import datetime as dt
+    tipo = prova['tipo']
+    # Dia da primeira matéria; mantém o mesmo ID através da virada do dia
+    # se o mesmo tipo/cidade já tiver sido detectado nas últimas 48h.
+    data = min(dt.fromisoformat(e['publicado'].replace('Z','+00:00')) for e in prova['fontes']).astimezone(FUSO).date().isoformat()
+    oid = f"{c['ibge']}-noticia_{tipo}-{data}"
+    reg = ocorrencias.d.setdefault('noticias', {})
+    for k, v in reg.items():
+        if k.startswith(f"{c['ibge']}-noticia_{tipo}-") and v.get('visto',0) >= agora.timestamp()-48*3600:
+            oid = k
+            break
+    antigo = reg.get(oid, {})
+    recibos = set(os.environ.get('RADAR_NOTICIAS_RECIBOS','').split(','))
+    reg[oid] = {'id':oid,'cidade':c['cidade'],'uf':c['uf'],'tipo':tipo,'canal':c.get('canal'),
+                'fontes':[{k:e.get(k) for k in ('titulo','url','dominio','publicado')} for e in prova['fontes']],
+                'visto':agora.timestamp(),'tentativa':antigo.get('tentativa',0),'estado':'confirmada'}
+    item = reg[oid]
+    if oid in recibos or antigo.get('estado') == 'publicada':
+        item['estado'] = 'publicada'
+        return {'gerar':False,'motivo':'recibo Meta existente'}
+    if not c.get('canal'):
+        item['estado'] = 'sem canal autorizado'
+        return {'gerar':False,'motivo':item['estado']}
+    canal = cfg['canais'][c['canal']]
+    permitidos = set(os.environ.get('RADAR_NOTICIAS_DESTINOS','').split(','))
+    # Receptor instalado e recibos consultados com sucesso na rodada.
+    publicar = (cfg.get('publicacao_noticias_confirmadas') is True
+                and os.environ.get('RADAR_MODO') != 'simulacao' and c['canal'] in permitidos)
+    if not publicar:
+        item['estado'] = 'aguarda receptor/recibos ou simulação'
+        return {'gerar':False,'motivo':item['estado']}
+    if item['tentativa'] and agora.timestamp()-item['tentativa'] < 3*3600:
+        item['estado'] = 'aguardando recibo Meta'
+        return {'gerar':False,'motivo':item['estado']}
+    if any(x.get('id') == oid for x in edicoes):
+        return {'gerar':False,'motivo':'já está na fila desta rodada'}
+    if sum('-noticia_' in e.get('id','') for e in edicoes) >= 4:
+        item['estado'] = 'confirmada na fila de renderização'
+        return {'gerar':False,'motivo':item['estado']}
+    rot = noticias.montar(c, prova, agora, canal)
+    arq = saida/'radar'/oid/'comunicado.yaml'
+    roteiro.gravar(rot, arq)
+    item['tentativa'] = agora.timestamp()
+    item['estado'] = 'aguardando recibo Meta'
+    ed = {'id':oid,'arquivo':str(arq),'canal':c['canal'],'gerar':True,
+          'motivo':'notícia confirmada por fontes concordantes','duracao_estimada_s':rot['_radar']['duracao_estimada_s'],'publicar':True}
+    edicoes.append(ed)
+    return ed
+
+
 def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = Path('output'),
              cache=None, cotas=None, ocorrencias=None) -> dict:
     agora = agora or datetime.now(timezone.utc)
@@ -261,18 +335,19 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
     cache = cache or armazem.Cache()
     cotas = cotas or armazem.Cotas(agora)
     ocorrencias = ocorrencias or armazem.Ocorrencias()
-    src = src or FontesAoVivo(cache, agora)
+    src = src or FontesAoVivo(cache, agora, rapida=modo=='rapida')
     monitorados = config.municipios_monitorados()
     # edições renderizadas com sucesso desde a última execução (vem do workflow)
     confirmadas = {x.strip() for x in os.environ.get('RADAR_EDICOES_OK', '').split(',') if x.strip()}
     pendencias = ocorrencias.resolver_pendentes(agora, confirmadas)
 
     alertas_dc = src.alertas_defesa_civil()
-    edicoes_dc = edicoes_defesa_civil(alertas_dc, monitorados, ocorrencias, agora, saida, cfg)
+    edicoes_dc = edicoes_defesa_civil(alertas_dc, monitorados, ocorrencias, agora, saida, cfg) if modo != 'rapida' else []
     alertas = alertas_dc + src.alertas_inmet()
     chuvas, info_chuva, regionais = [], {}, []
     cobertura = {'municipios_consultados_rss': 0, 'lotes_rss': 0, 'lotes_com_falha': 0, 'por_uf': {}}
     pistas_vistas = set()
+    estaduais = {}
 
     def adicionar_pista(m, n):
         chave = (m['codigo_ibge'], n.get('url') or n.get('titulo'))
@@ -280,20 +355,32 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
             pistas_vistas.add(chave)
             regionais.append({'ibge': m['codigo_ibge'], 'noticia': n})
 
-    if modo == 'profunda':
-        chuvas, info_chuva = src.chuva(monitorados)
-        for nome, ch in config.canais_ativos().items():
-            uf = ch['uf']
-            nome_uf = next((m for m in monitorados if m['uf'] == uf), {}).get('uf')
-            estado_nome = {'RJ': 'Rio de Janeiro', 'SP': 'São Paulo', 'RS': 'Rio Grande do Sul', 'PR': 'Paraná',
-                           'MG': 'Minas Gerais', 'DF': 'Distrito Federal', 'BA': 'Bahia'}.get(uf, nome_uf)
-            if ch.get('recorte'):
-                continue        # o recorte é varrido junto com a UF
-            for q in fontes.consultas_regionais(estado_nome):
-                for n in src.noticias(q):
-                    m = municipio_no_titulo(n['titulo'], uf)
-                    if m:
+    if modo in ('profunda', 'rapida'):
+        if modo == 'profunda':
+            # Modelos previstos não provam ocorrência; limitar às UFs com canal.
+            chuvas, info_chuva = src.chuva([m for m in monitorados if m.get('canal')])
+        for uf, estado_nome in config.estados().items():
+            info = {'consultas': 0, 'falhas': 0}
+            cobertura.setdefault('estadual', {})[uf] = info
+            if hasattr(src, 'oficiais_diretas'):
+                for n in src.oficiais_diretas(uf):
+                    achados = municipios_no_titulo(n['titulo'], uf)
+                    for m in achados:
                         adicionar_pista(m, n)
+                    if not achados and noticias.tipos_confirmados(n):
+                        estaduais[(uf,n.get('url') or n.get('titulo'))] = dict(n,uf=uf)
+            for q in fontes.consultas_regionais(estado_nome):
+                erros_antes = len(getattr(src, 'erros', []))
+                for n in src.noticias(q):
+                    achados = municipios_no_titulo(n['titulo'], uf)
+                    for m in achados:
+                        adicionar_pista(m, n)
+                    if not achados and noticias.tipos_confirmados(n):
+                        estaduais[(uf,n.get('url') or n.get('titulo'))] = dict(n,uf=uf)
+                info['consultas'] += 1
+                info['falhas'] += len(getattr(src, 'erros', [])) > erros_antes
+
+    if modo == 'profunda':
         # A varredura estadual sozinha não basta: cada município entra
         # explicitamente em uma consulta, inclusive fora do rodízio do Reel.
         for uf in sorted({m['uf'] for m in monitorados}):
@@ -318,7 +405,40 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
                             adicionar_pista(municipio, n)
 
     cand = juntar_candidatos(alertas, chuvas, regionais)
-    fila = sorted(cand.values(), key=pontuar, reverse=True)
+    historico = not isinstance(src, FontesAoVivo)
+    backlog = ocorrencias.d.setdefault('fila_investigacao', {}) if not historico else {}
+    # Guardar os candidatos com pistas reais ou alertas graves por 24h,
+    # não descartar ao atingir o limite. Retomar primeiro os nunca analisados.
+    if not historico:
+        cutoff = agora.timestamp() - cfg['investigacao']['janela_recuperacao_horas'] * 3600
+        for k, item in list(backlog.items()):
+            if item['visto'] < cutoff:
+                backlog.pop(k)
+        for k, c in cand.items():
+            if not c['pistas'] and not any(a.get('severidade') in ('Severe','Extreme') for a in c['alertas']):
+                continue
+            anterior = backlog.get(k, {})
+            # Evita reiniciar o relógio de uma notícia velha a cada RSS.
+            assinatura = armazem.chave(*sorted(str(e.get('url') or e.get('titulo')) for e in c['pistas']),
+                                       *sorted(str(a.get('evento'))+str(a.get('fim')) for a in c['alertas']))
+            if assinatura != anterior.get('assinatura'):
+                backlog[k] = {'candidato': c, 'visto': agora.timestamp(), 'assinatura': assinatura,
+                              'tentativa': 0}
+            elif not anterior.get('candidato'):
+                backlog[k] = {'candidato': c, 'visto': agora.timestamp(), 'assinatura': assinatura, 'tentativa': 0}
+        for k, item in backlog.items():
+            if k not in cand:
+                cand[k] = item['candidato']
+    def ordem(c):
+        item = backlog.get(c['ibge'], {})
+        # Não repetir matéria já pesquisada a cada quinze minutos;
+        # ocorrências novas e fila ainda não inspecionada têm prioridade.
+        return (not item.get('tentativa'), pontuar(c), -item.get('tentativa', 0))
+    fila = sorted(cand.values(), key=ordem, reverse=True)
+    if not historico:
+        fila = [c for c in fila if (not backlog.get(c['ibge']) or
+                  agora.timestamp() - backlog[c['ibge']].get('tentativa', 0) >= 3600)
+                  and (modo != 'rapida' or c['pistas'] or any(a.get('severidade') in ('Severe','Extreme') for a in c['alertas']))]
     if modo == 'leve':
         vistos = ocorrencias.d.setdefault('alertas_vistos', {})
         for k in [k for k, quando in vistos.items() if quando < (agora.timestamp() - 3 * 86400)]:
@@ -336,25 +456,45 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
         cotas.prioridade = any(pontuar(c) >= 40 for c in fila)
     # Cotas pagas continuam limitadas separadamente. Distribuir a investigação
     # entre UFs evita uma ocorrência grande consumir toda a rodada nacional.
-    if modo == 'profunda':
+    if modo in ('profunda','rapida'):
         por_uf = {}
         for c in fila:
             por_uf.setdefault(c['uf'], []).append(c)
         fila = []
         while any(por_uf.values()):
-            cabeceiras = sorted((v[0] for v in por_uf.values() if v), key=pontuar, reverse=True)
+            cabeceiras = sorted((v[0] for v in por_uf.values() if v), key=ordem, reverse=True)
             for c in cabeceiras:
                 fila.append(por_uf[c['uf']].pop(0))
-    limite = cfg['investigacao']['max_aprofundados_por_execucao'] if modo == 'profunda' else 2
+    limite = (cfg['investigacao']['max_aprofundados_por_execucao'] if modo == 'profunda'
+              else cfg['investigacao']['max_rapida'] if modo == 'rapida' else 2)
     resultados, edicoes = [], edicoes_dc
+    # Triagem gratuita em TODOS os títulos, antes de consumir a cota
+    # de aprofundamento. Assim um caso evidente não fica atrás do limite.
+    triados = 0
+    for c in fila:
+        p = noticias.prova(c, c['pistas'], agora) if not historico else None
+        if p:
+            triados += 1
+            _edicao_noticia(c, p, ocorrencias, agora, saida, cfg, edicoes)
     for c in fila[:cfg['investigacao']['max_candidatos_por_execucao']]:
-        if len(resultados) >= limite and not c['pistas'] and not c['alertas']:
-            continue
-        if len([r for r in resultados if r['evidencias']]) >= limite:
+        if len(resultados) >= limite:
             break
-        r = investigar(c, src, cotas, cache, agora)
+        r = investigar(c, src, cotas, cache, agora, gratuito=modo == 'rapida')
         resultados.append(r)
+        if c['ibge'] in backlog:
+            backlog[c['ibge']]['tentativa'] = agora.timestamp()
         if not r['fatos']:
+            continue
+        prova = noticias.prova(c, r['evidencias'], agora) if not historico else None
+        if prova:
+            r['edicao'] = _edicao_noticia(c, prova, ocorrencias, agora, saida, cfg, edicoes)
+            continue
+        if not c.get('canal'):
+            r['edicao'] = {'gerar': False, 'motivo': 'UF monitorada, sem canal liberado'}
+            continue
+        # A trilha antiga é exclusivamente prévia (não gerar dezenas de
+        # vídeos em rodadas rápidas, nem tratar falta de cota como ausência).
+        if modo == 'rapida':
             continue
         tipo = roteiro.tipo_principal(r['fatos'])
         oid = armazem.Ocorrencias.id_ocorrencia(c['ibge'], tipo, agora.astimezone(FUSO).date().isoformat())
@@ -373,11 +513,14 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
             arq = saida / 'radar' / oid / 'comunicado.yaml'
             roteiro.gravar(rot, arq)
             r['edicao'].update(id=oid, arquivo=str(arq), canal=c['canal'], duracao_estimada_s=rot['_radar']['duracao_estimada_s'],
-                               publicar=config.modo() == 'publicacao' and bool(canal.get('repo')) and r['classificacao']['elegivel_publicacao'])
+                               publicar=False)
             ocorrencias.registrar_pendente(oid, novos, str(arq), agora.isoformat())
             edicoes.append(r['edicao'])
 
     ocorrencias.encerrar_antigas(agora)
+    for k, v in list(ocorrencias.d.get('noticias', {}).items()):
+        if v.get('visto',0) < agora.timestamp()-7*86400:
+            ocorrencias.d['noticias'].pop(k)
     relatorio = {
         'consultado_em': agora.isoformat(), 'modo_execucao': modo, 'modo_publicacao': config.modo(),
         'municipios_monitorados': len(monitorados),
@@ -386,6 +529,10 @@ def executar(modo: str, agora: datetime | None = None, src=None, saida: Path = P
         'pistas_regionais': len(regionais), 'candidatos': len(cand),
         'cobertura_rss': cobertura,
         'candidatos_nao_investigados': max(0, len(fila) - len(resultados)),
+        'triagem_gratuita': triados, 'fila_persistente': len(backlog),
+        'ufs_monitoradas': sorted(config.estados()),
+        'pistas_estaduais_sem_municipio': list(estaduais.values()),
+        'noticias_confirmadas': [x for x in ocorrencias.d.get('noticias', {}).values() if x.get('visto',0) >= agora.timestamp()-86400],
         'investigados': [_resumo(r) for r in resultados], 'edicoes': edicoes,
         'cotas': cotas.resumo(), 'cache_acertos': cache.acertos,
         'erros_de_fonte': getattr(src, 'erros', []),
@@ -418,6 +565,15 @@ def resumo_md(rel: dict) -> str:
          f"OpenRouter: {rel['cotas']['openrouter']['usado_dia']}/{rel['cotas']['openrouter']['teto_dia']} hoje · "
          f"acertos de cache: {rel['cache_acertos']}", '']
     cobertura = rel.get('cobertura_rss', {})
+    if cobertura.get('estadual'):
+        L.append(f"UFs consultadas: {len(cobertura['estadual'])}/27 · confirmação gratuita: {rel.get('triagem_gratuita',0)} · fila persistente: {rel.get('fila_persistente',0)}")
+        for uf, dados in cobertura['estadual'].items():
+            if dados['falhas']:
+                L.append(f"- {uf}: {dados['falhas']} consultas estaduais falharam")
+    for n in rel.get('pistas_estaduais_sem_municipio', [])[:80]:
+        L.append(f"- PISTA ESTADUAL {n['uf']} (município ainda não validado): {n['titulo']} — {n.get('url','')}")
+    for n in rel.get('noticias_confirmadas', []):
+        L.append(f"- NOTÍCIA: {n['cidade']}/{n['uf']} — {n['tipo']} — {n['estado']}")
     if rel.get('modo_execucao') == 'profunda':
         L.append(f"RSS municipal: {cobertura.get('municipios_consultados_rss', 0)}/{rel['municipios_monitorados']} municípios; "
                  f"lotes com falha: {cobertura.get('lotes_com_falha', 0)}; "

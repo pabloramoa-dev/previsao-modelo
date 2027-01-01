@@ -16,7 +16,7 @@ on:
       modo:
         description: "Pesquisa aprofundada (manual)"
         type: choice
-        options: [profunda, rapida_pr, rapida_sul]
+        options: [profunda, rapida_nacional, rapida_pr, rapida_sul]
         default: profunda
       caso:
         description: "Opcional: caso histórico offline (ex.: tests/fixtures/radar/barra_mansa_2026-11-26.json)"
@@ -29,6 +29,7 @@ on:
   # Somente dois disparos automáticos. Os antigos dispatches externos do radar
   # não são mais aceitos; os dispatches dos Reels regulares não são alterados.
   schedule:
+    - cron: '1,16,31,46 * * * *'           # plantão nacional gratuito: 27 UFs
     - cron: '0 10,22 * * *'                  # 07h e 19h BRT (UTC-3)
     - cron: '4,19,34,49 * * * *'            # fonte primária Simepar PR, sem IA
     - cron: '9,24,39,54 * * * *'            # fonte primária RS/SC, sem IA
@@ -39,6 +40,7 @@ on:
       - 'scripts/rede/identidades/**'
       - 'scripts/rede/radar.yml'
       - 'tests/test_radar.py'
+      - 'tests/test_radar_nacional.py'
       - '.github/workflows/radar_ocorrencias_regionais.yml'
 
 permissions:
@@ -70,10 +72,10 @@ jobs:
       - name: Testes do radar (sem rede, sem créditos)
         run: |
           python scripts/rede/radar_regional.py --self-test
-          python -m pytest -q tests/test_radar.py tests/test_sul_oficial.py
+          python -m pytest -q tests/test_radar.py tests/test_sul_oficial.py tests/test_radar_nacional.py
 
       - name: Restaurar estado (cache, cotas, ocorrências)
-        if: github.event_name != 'push' && github.event.schedule != '4,19,34,49 * * * *' && inputs.modo != 'rapida_pr' && github.event.schedule != '9,24,39,54 * * * *' && inputs.modo != 'rapida_sul'
+        if: github.event_name != 'push' && github.event.schedule != '4,19,34,49 * * * *' && inputs.modo != 'rapida_pr' && github.event.schedule != '9,24,39,54 * * * *' && inputs.modo != 'rapida_sul' && inputs.caso == ''
         uses: actions/cache/restore@v4
         with:
           path: estado_radar
@@ -124,10 +126,33 @@ jobs:
             python scripts/rede/radar_regional.py --caso "$CASO" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          python scripts/rede/radar_regional.py --modo profunda | tee -a "$GITHUB_STEP_SUMMARY"
+          # Only independently verified receiver receipts unlock automatic news.
+          # A missing receiver or read failure cannot be interpreted as no posts.
+          destinos=(); recibos=()
+          while IFS=$'\t' read -r canal repo; do
+            if GH_TOKEN="${REDE_TOKEN:-$GH_TOKEN}" gh api "repos/$repo/actions/workflows/publicar_noticia_confirmada.yml" --jq '.state' | grep -qx active &&
+               refs=$(GH_TOKEN="${REDE_TOKEN:-$GH_TOKEN}" gh api --paginate "repos/$repo/git/matching-refs/tags/radar-noticia-confirmada-" --jq '.[].ref'); then
+              destinos+=("$canal")
+              while IFS= read -r x; do
+                if [[ "$x" =~ ^refs/tags/radar-noticia-confirmada-([0-9]{7}-noticia_[a-z_]+-[0-9]{4}-[0-9]{2}-[0-9]{2})-([0-9]+)$ ]]; then
+                  recibos+=("${BASH_REMATCH[1]}")
+                fi
+              done <<< "$refs"
+            else
+              echo "::warning::$canal sem receptor ativo ou sem acesso a recibos; só monitoramento"
+            fi
+          done < <(python -c 'from scripts.rede.radar.config import canais_ativos; print("\n".join(k+"\t"+v["repo"] for k,v in canais_ativos().items()))')
+          export RADAR_NOTICIAS_DESTINOS=$(IFS=,; echo "${destinos[*]}")
+          export RADAR_NOTICIAS_RECIBOS=$(IFS=,; echo "${recibos[*]}")
+          MODO=profunda
+          if [ "$CRON" = '1,16,31,46 * * * *' ] || [ "$MODO_MANUAL" = 'rapida_nacional' ]; then
+            MODO=rapida
+            unset TAVILY_API_KEY OPENROUTER_API_KEY
+          fi
+          python scripts/rede/radar_regional.py --modo "$MODO" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Guardar estado
-        if: always() && github.event_name != 'push' && github.event.schedule != '4,19,34,49 * * * *' && inputs.modo != 'rapida_pr' && github.event.schedule != '9,24,39,54 * * * *' && inputs.modo != 'rapida_sul'
+        if: always() && github.event_name != 'push' && github.event.schedule != '4,19,34,49 * * * *' && inputs.modo != 'rapida_pr' && github.event.schedule != '9,24,39,54 * * * *' && inputs.modo != 'rapida_sul' && inputs.caso == ''
         uses: actions/cache/save@v4
         with:
           path: estado_radar
@@ -238,7 +263,7 @@ jobs:
           EXTRA=""; [ "$HISTORICO" = "true" ] && EXTRA="--ignorar-validade"   # caso de teste: nunca publica
           python hyperframes/comunicado_dupla.py "$ROTEIRO" --so-validar $EXTRA
           python hyperframes/comunicado_dupla.py "$ROTEIRO" --out output/REEL.mp4 $EXTRA
-          MIN=40; [[ "${{ matrix.item.id }}" == *-simepar_* || "${{ matrix.item.id }}" == *-oficialrs_* ]] && MIN=25
+          MIN=40; [[ "${{ matrix.item.id }}" == *-simepar_* || "${{ matrix.item.id }}" == *-oficialrs_* || "${{ matrix.item.id }}" == *-noticia_* ]] && MIN=25
           QA_DUR_MIN=$MIN QA_DUR_MAX=120 python scripts/qa_video.py output/REEL.mp4   # alvo 45-75 s
           { echo "## Roteiro"; echo '```'; cat output/work_comunicado/roteiro.txt; echo '```';
             echo "## Legenda"; echo '```'; cat output/LEGENDA.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -280,9 +305,13 @@ jobs:
           fi
           BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
           CAPA=""; [ -f output/CAPA.jpg ] && CAPA="$BASE/CAPA.jpg"
-          jq -n --arg v "$BASE/REEL.mp4" --arg c "$CAPA" --arg l "$(base64 -w0 output/LEGENDA.txt)" \
+          EVENTO=radar_edicao
+          if [[ "$ID" =~ ^[0-9]{7}-noticia_[a-z_]+-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            EVENTO=radar_noticia_confirmada
+          fi
+          jq -n --arg evento "$EVENTO" --arg v "$BASE/REEL.mp4" --arg c "$CAPA" --arg l "$(base64 -w0 output/LEGENDA.txt)" \
                 --arg h "$HANDLE" --arg i "$ID" --arg p "$PUBLICAR" \
-            '{event_type:"radar_edicao", client_payload:{video_url:$v, capa_url:$c, legenda_b64:$l, handle:$h, id:$i, publicar:$p}}' \
+            '{event_type:$evento, client_payload:{video_url:$v, capa_url:$c, legenda_b64:$l, handle:$h, id:$i, publicar:$p}}' \
             | GH_TOKEN="$REDE_TOKEN" gh api "repos/$REPO/dispatches" --input -
           echo "Entregue a $REPO (@$HANDLE), publicar=$PUBLICAR" >> "$GITHUB_STEP_SUMMARY"
 

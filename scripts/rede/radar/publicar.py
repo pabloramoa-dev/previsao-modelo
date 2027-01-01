@@ -93,6 +93,24 @@ def sul_oficial_liberado(handle: str, video_url: str, legenda: str) -> bool:
     hosts=(r'(?:www\.|www3\.)?defesacivil\.rs\.gov\.br' if uf=='rs' else r'(?:www\.)?defesacivil\.sc\.gov\.br')
     return 'CONFIRMADO PELA DEFESA CIVIL' in titulo(legenda) and bool(re.search(r'https://'+hosts+r'/[a-z0-9/-]+',legenda)) and '@'+h in legenda.casefold()
 
+def noticia_confirmada_liberada(handle: str, video_url: str, legenda: str) -> bool:
+    """Apenas saída da nova trilha, nunca alerta preventivo ou vídeo legado."""
+    try:
+        cfg = (Path(__file__).resolve().parents[1] / 'radar.yml').read_text(encoding='utf-8')
+    except OSError:
+        return False
+    if not re.search(r'(?m)^publicacao_noticias_confirmadas:\s*true\s*$', cfg):
+        return False
+    if not url_permitida(video_url) or aviso_oficial_avulso(legenda, video_url):
+        return False
+    if not re.fullmatch(r'/pabloramoa-dev/previsao-modelo/releases/download/radar-\d{7}-noticia_(?:alagamento|vendaval|granizo|deslizamento|interdicao|energia|agua|cancelamento|calor_observado|nivel_rio|temporal)-\d{4}-\d{2}-\d{2}-\d+/REEL\.mp4', urlparse(video_url).path):
+        return False
+    h = handle.lstrip('@').casefold()
+    return ('NOTÍCIA CONFIRMADA:' in titulo(legenda)
+            and 'Fontes consultadas:' in legenda and bool(re.search(r'https://[^\s]+', legenda))
+            and '@'+h in legenda.casefold())
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--video-url', required=True)
@@ -102,16 +120,17 @@ def main() -> None:
     ap.add_argument('--publicar', action='store_true')
     a = ap.parse_args()
 
-    # RJ, SulFlu e RS: apenas o resumo diário local das 14h pode publicar alertas.
-    # Também protege reexecuções de workflows antigos que clonam este script.
-    if a.handle.lstrip('@').casefold() in {'previsaorj', 'previsaosulflu', 'previsaors'}:
-        print(f'BLOQUEADO: @{a.handle.lstrip("@")} usa somente o resumo diário de alertas das 14h BRT')
+    texto = Path(a.legenda).read_text(encoding='utf-8')
+    noticia = noticia_confirmada_liberada(a.handle, a.video_url, texto)
+    sul = sul_oficial_liberado(a.handle,a.video_url,texto)
+    pr = simepar_pr_liberado(a.handle,a.video_url,texto)
+    if a.publicar and not (noticia or sul or pr or radar_liberado()):
+        sys.exit('SUSPENSO: radar legado em simulação; só diagnósticos oficiais e notícias validadas.')
+    if a.handle.lstrip('@').casefold() in {'previsaorj','previsaosulflu','previsaors'} and not (noticia or sul):
+        if a.publicar:
+            sys.exit('BLOQUEADO: apenas notícias validadas ou diagnóstico oficial autorizado.')
+        print('Prévia ignorada: avisos avulsos bloqueados.')
         return
-
-    # Suspensão geral (30/12/2026): nenhum canal publica edição do radar enquanto
-    # radar.yml não estiver em modo publicacao. Vale também para reexecuções.
-    if a.publicar and not radar_liberado() and not simepar_pr_liberado(a.handle,a.video_url,Path(a.legenda).read_text(encoding='utf-8')):
-        sys.exit('SUSPENSO: radar geral em simulação; somente diagnósticos oficiais Simepar PR autorizados')
 
     if not url_permitida(a.video_url) or (a.capa_url and not url_permitida(a.capa_url)):
         sys.exit('BLOQUEADO: vídeo/capa só de Release público do previsao-modelo')
@@ -122,7 +141,7 @@ def main() -> None:
             sys.exit(msg)  # não permite que um workflow antigo grave recibo falso
         print(msg + ' Prévia mantida; nenhuma chamada à Meta.')
         return
-    legenda = re.sub(r'(?<!\\w)#[\\w]+', '', legenda).strip()
+    legenda = re.sub(r'(?<!\w)#[\w]+', '', legenda).strip()
     handle = a.handle.lstrip('@').casefold()
     if f'@{handle}' not in legenda.casefold():
         sys.exit(f'BLOQUEADO: a legenda não marca @{handle}')
@@ -139,11 +158,15 @@ def main() -> None:
         sys.exit(f"BLOQUEADO: token é de @{conta.get('username')}, pedido @{handle}")
     print('destino conferido: @' + handle)
 
-    recentes = _req(f'{base}/{user}/media?' + urlencode({'fields': 'caption', 'limit': 25, 'access_token': token}))
+    recentes = _req(f'{base}/{user}/media?' + urlencode({'fields': 'id,caption,permalink', 'limit': 100, 'access_token': token}))
     def normalizar(texto):
         return ' '.join((texto or '').split())
-    if any(normalizar(m.get('caption')) == normalizar(legenda) for m in recentes.get('data', [])):
-        print('DUPLICADA: legenda idêntica já publicada; nada publicado')
+    duplicada = next((m for m in recentes.get('data', []) if normalizar(m.get('caption')) == normalizar(legenda)), None)
+    if duplicada:
+        mid = str(duplicada.get('id',''))
+        if not mid.isdigit():
+            sys.exit('Legenda duplicada sem ID Meta verificável')
+        print('DUPLICADA media_id=' + mid)
         return
 
     print('legenda:\n' + legenda)
@@ -166,7 +189,20 @@ def main() -> None:
     else:
         sys.exit('vídeo não ficou pronto na Meta em 10 min')
     mid = _req(f'{base}/{user}/media_publish', {'creation_id': cid, 'access_token': token})['id']
-    print('PUBLICADO media_id=' + mid)
+    # O ID retornado pelo POST não basta: confirmar que é uma mídia legível
+    # e pertence ao destino (legenda). Nunca criar recibo em caso de falha.
+    if not str(mid).isdigit():
+        sys.exit('Meta não retornou ID válido')
+    for _ in range(5):
+        try:
+            m = _req(f'{base}/{mid}?' + urlencode({'fields':'id,caption,permalink','access_token':token}))
+            if str(m.get('id')) == str(mid) and normalizar(m.get('caption')) == normalizar(legenda):
+                print('PUBLICADO media_id=' + str(mid))
+                return
+        except RuntimeError:
+            pass
+        time.sleep(10)
+    sys.exit('Publicação sem confirmação de leitura Meta; conferir antes de repetir')
 
 
 if __name__ == '__main__':

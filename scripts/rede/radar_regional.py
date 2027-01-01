@@ -50,7 +50,7 @@ def self_test():
     assert sum(m["uf"] == "BA" for m in config.municipios_monitorados()) == 417
     assert set(config.recorte('sulflu')) == SULFLU
     n = len(config.municipios_monitorados())
-    assert n > 2400, n                                             # todos os municípios das UFs atendidas
+    assert n == len(config.municipios()) and len({m['uf'] for m in config.municipios_monitorados()}) == 27, n                                             # todos os municípios das UFs atendidas
     agora = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
     serie = [(agora + timedelta(hours=h), 10.0, 1) for h in range(6)]
     ac = fontes.acumulados(serie, agora)
@@ -75,7 +75,7 @@ def self_test():
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--self-test', action='store_true')
-    p.add_argument('--modo', choices=('leve', 'profunda'), default='profunda')
+    p.add_argument('--modo', choices=('leve', 'profunda', 'rapida'), default='profunda')
     p.add_argument('--caso', help='reexecuta um caso histórico offline (JSON em tests/fixtures/radar)')
     p.add_argument('--saida', default='output')
     a = p.parse_args()

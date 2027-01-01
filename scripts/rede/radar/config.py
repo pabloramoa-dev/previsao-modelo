@@ -68,10 +68,22 @@ def municipios() -> tuple[dict, ...]:
         return tuple(dict(r, uf=UFS[r['codigo_ibge'][:2]]) for r in csv.DictReader(f))
 
 
+@lru_cache(maxsize=1)
+def estados() -> dict[str, str]:
+    with (REDE / 'ufs.csv').open(encoding='utf-8-sig') as f:
+        return {r['uf']: r['nome'] for r in csv.DictReader(f)}
+
+
 def municipios_monitorados() -> list[dict]:
-    """TODOS os municípios das UFs atendidas, independente do rodízio diário."""
-    return [dict(m, canal=canal_do_municipio(m['codigo_ibge'])) for m in municipios()
-            if canal_do_municipio(m['codigo_ibge'])]
+    """Cadastro nacional: pesquisa não depende da existência de conta Meta.
+    canal=None significa somente monitoramento, nunca destino de publicação.
+    """
+    ativos = canais_ativos()
+    por_uf = {v['uf']: k for k, v in ativos.items() if not v.get('recorte')}
+    recortes = {i: k for k, v in ativos.items() if v.get('recorte')
+                for i in recorte(v['recorte'])}
+    return [dict(m, canal=recortes.get(m['codigo_ibge'], por_uf.get(m['uf'])))
+            for m in municipios()]
 
 
 def limiares(uf: str | None = None, canal: str | None = None) -> list[tuple[int, float]]:

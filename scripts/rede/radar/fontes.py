@@ -146,7 +146,7 @@ def google_noticias(consulta: str, agora: datetime, janela_h: int = 36, maximo: 
 
 
 def termos_eventos() -> str:
-    return '(enchente OR alagamento OR transbordamento OR deslizamento OR enxurrada OR temporal OR granizo OR vendaval OR tornado OR ciclone OR "Defesa Civil")'
+    return '(enchente OR alagamento OR transbordamento OR deslizamento OR enxurrada OR temporal OR granizo OR vendaval OR tornado OR ciclone OR "Defesa Civil" OR "queda de energia" OR apagão OR "falta de água" OR rodovia OR interditada OR "recorde de calor" OR "temperatura registrada" OR "nível do rio" OR "Réveillon cancelado")'
 
 
 def consulta_municipio(cidade: str, uf: str) -> str:
@@ -166,8 +166,8 @@ def consultas_municipios(municipios: list[dict], uf: str, tamanho: int = 12):
 
 def consultas_regionais(nome_uf: str) -> list[str]:
     """Varredura barata por estado: pega ocorrência que ainda não tem alerta."""
-    return [f'"{nome_uf}" {termos_eventos()} when:1d',
-            f'"Defesa Civil" "{nome_uf}" (chuva OR temporal OR alerta) when:1d']
+    return [f'"{nome_uf}" {termos_eventos()} when:2d',
+            f'"{nome_uf}" (site:gov.br OR site:leg.br OR site:simepar.br) {termos_eventos()} when:2d']
 
 
 # ------------------------------------------------------------ MET Norway (chuva prevista)
