@@ -92,8 +92,10 @@ class Nacional(unittest.TestCase):
     def test_trava_publicador(self):
         base='https://github.com/pabloramoa-dev/previsao-modelo/releases/download/radar-5103403-noticia_alagamento-2026-12-31-123/REEL.mp4'
         leg='CUIABÁ — NOTÍCIA CONFIRMADA: ALAGAMENTOS\nFontes consultadas:\nhttps://a.com.br/news\n@previsaomt'
-        self.assertTrue(publicar.noticia_confirmada_liberada('previsaomt',base,leg))
-        self.assertFalse(publicar.noticia_confirmada_liberada('previsaogo',base,leg))
-        self.assertFalse(publicar.noticia_confirmada_liberada('previsaomt',base,leg.replace('CONFIRMADA','PREVISTA')))
-        self.assertFalse(publicar.noticia_confirmada_liberada('previsaomt',base.replace('noticia_alagamento','alagamento'),leg))
+        self.assertFalse(publicar.noticia_confirmada_liberada('previsaomt',base,leg))   # desligado em 02/01/2027
+        with patch.object(Path, 'read_text', lambda self, **k: 'publicacao_noticias_confirmadas: true\n'):   # chave ligada só no teste
+            self.assertTrue(publicar.noticia_confirmada_liberada('previsaomt',base,leg))
+            self.assertFalse(publicar.noticia_confirmada_liberada('previsaogo',base,leg))
+            self.assertFalse(publicar.noticia_confirmada_liberada('previsaomt',base,leg.replace('CONFIRMADA','PREVISTA')))
+            self.assertFalse(publicar.noticia_confirmada_liberada('previsaomt',base.replace('noticia_alagamento','alagamento'),leg))
 if __name__=='__main__':unittest.main()

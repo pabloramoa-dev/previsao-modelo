@@ -10,13 +10,15 @@
 # SUSPENSO em 30/12/2026 por ordem do titular: edição de granizo em Porto Alegre
 # saiu sem fato confirmado. Só voltar para 'publicacao' com autorização dele.
 modo: simulacao            # simulação geral continua em vigor
+# 02/01/2027: o titular mandou desligar TODA publicação automática do radar, em todos
+# os canais, inclusive as três exceções abaixo. Só religar com ordem expressa dele.
 # Autorização restrita ao PR: somente diagnósticos diretos, datados e inequívocos do Simepar.
-publicacao_simepar_pr: true
+publicacao_simepar_pr: false
 # Exceção somente para diagnóstico estadual inequívoco e datado RS/SC.
-publicacao_oficial_sul: true
+publicacao_oficial_sul: false
 # Autorização de 01/01: só notícias com confirmação independente e recibo Meta.
 # Não libera o gerador legado nem os avisos preventivos avulsos.
-publicacao_noticias_confirmadas: true
+publicacao_noticias_confirmadas: false
 
 # --------------------------------------------------------------- limiares
 # Critérios INTERNOS de investigação (não são classificação oficial de risco).

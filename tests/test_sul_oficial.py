@@ -18,10 +18,14 @@ def test_negacao():
     raw=b'<h2>Descartada a possibilidade de tornado em Santo Amaro da Imperatriz</h2><p>11 de maio de 2025</p>'
     assert not diagnostico(raw,SC,datetime(2025,5,11,12,tzinfo=TZ),M,"SC")[0]
 def test_publicador():
+    from pathlib import Path
+    from unittest.mock import patch
     url="https://github.com/pabloramoa-dev/previsao-modelo/releases/download/radar-4308201-oficialrs_tornado-2025-12-08-123/REEL.mp4"
-    assert sul_oficial_liberado("previsaors",url,"TORNADO CONFIRMADO PELA DEFESA CIVIL\n"+RS+"\n@previsaors")
-    assert not sul_oficial_liberado("previsaosc",url,"TORNADO CONFIRMADO PELA DEFESA CIVIL\n"+RS+"\n@previsaors")
-    assert not sul_oficial_liberado("previsaors",url,"RISCO DE TORNADO\n"+RS+"\n@previsaors")
+    assert not sul_oficial_liberado("previsaors",url,"TORNADO CONFIRMADO PELA DEFESA CIVIL\n"+RS+"\n@previsaors")   # desligado em 02/01/2027
+    with patch.object(Path, 'read_text', lambda self, **k: 'publicacao_oficial_sul: true\n'):   # chave ligada só no teste
+        assert sul_oficial_liberado("previsaors",url,"TORNADO CONFIRMADO PELA DEFESA CIVIL\n"+RS+"\n@previsaors")
+        assert not sul_oficial_liberado("previsaosc",url,"TORNADO CONFIRMADO PELA DEFESA CIVIL\n"+RS+"\n@previsaors")
+        assert not sul_oficial_liberado("previsaors",url,"RISCO DE TORNADO\n"+RS+"\n@previsaors")
 
 def test_regressao_laguna_2026():
     url="https://defesacivil.sc.gov.br/tempestade-severa-em-laguna-provoca-tornado-localizado-e-microexplosoes-na-noite-desta-quarta-feira-30/"

@@ -193,11 +193,15 @@ def test_simepar_classificacao_direta_e_historico(monkeypatch,tmp_path):
 
 
 def test_simepar_pr_publicador_trava_qualquer_outro_canal():
+    from pathlib import Path
+    from unittest.mock import patch
     from radar.publicar import simepar_pr_liberado
     base="https://github.com/pabloramoa-dev/previsao-modelo/releases/download/"
     video=base+"radar-4113205-simepar_tornado-2026-12-31-123/REEL.mp4"
     legenda="LAPA — TORNADO CONFIRMADO PELO SIMEPAR\nFonte oficial: https://www.simepar.br/simepar/post/123\n@previsaopr"
-    assert simepar_pr_liberado("previsaopr",video,legenda)
-    assert not simepar_pr_liberado("previsaosc",video,legenda)
-    assert not simepar_pr_liberado("previsaopr",base+"radar-4113205-tornado-2026-12-31-123/REEL.mp4",legenda)
-    assert not simepar_pr_liberado("previsaopr",video,legenda.replace("CONFIRMADO","POSSÍVEL"))
+    assert not simepar_pr_liberado("previsaopr",video,legenda)   # desligado em 02/01/2027
+    with patch.object(Path, 'read_text', lambda self, **k: 'publicacao_simepar_pr: true\n'):   # chave ligada só no teste
+        assert simepar_pr_liberado("previsaopr",video,legenda)
+        assert not simepar_pr_liberado("previsaosc",video,legenda)
+        assert not simepar_pr_liberado("previsaopr",base+"radar-4113205-tornado-2026-12-31-123/REEL.mp4",legenda)
+        assert not simepar_pr_liberado("previsaopr",video,legenda.replace("CONFIRMADO","POSSÍVEL"))
