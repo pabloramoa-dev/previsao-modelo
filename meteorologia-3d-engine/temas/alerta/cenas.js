@@ -7,8 +7,10 @@ import * as THREE from 'three';
 import { janela, ramp, clamp, lerp, smooth, easeIO, easeOut, chaves } from '../../engine/nucleo.js';
 import { ondular, viatura } from '../../engine/cidade.js';
 import * as OV from '../../engine/overlay.js';
+import { criarTemaV2 } from './cenas_v2.js';
 
 export function criarTema(E) {
+  if (Number(E.roteiro.modelo) === 2) return criarTemaV2(E);
   const { tempos, cidade: C, mundo: M, roteiro: R } = E;
   const cenas = tempos.cenas, fim = tempos.duracao;
   const falas = cenas.map(c => c.falas[0]);

@@ -21,9 +21,10 @@ window.M3D = {
     await carregarFontes(fontes);
     gl.width = Math.round(W * escala); gl.height = Math.round(H * escala);
     const mundo = criarMundo(gl, escala);
-    const cidade = criarCidade(mundo.scene, { cenario: roteiro.cenario });
+    const cidade = criarCidade(mundo.scene, { cenario: roteiro.cenario, vivas: Number(roteiro.modelo) === 2 });
     const nuvens = criarNuvens(mundo.scene);
     const chuva = criarChuva(mundo.scene);
+    chuva.limpa = Number(roteiro.modelo) === 2;
     const raio = criarRaio(mundo.scene);
     // um ou mais apresentadores (dupla Bia e Bira nos alertas/comunicados)
     const nomes = roteiro.personagens || [roteiro.personagem || 'bira'];
@@ -46,7 +47,7 @@ window.M3D = {
     this.mundo = mundo; this.bira = bira; this.E = E;
     this.ms = [];
     mundo.renderer.compile(mundo.scene, mundo.camera);
-    return { duracao: tempos.duracao, sons: this.tema.sons };
+    return { duracao: tempos.duracao, sons: this.tema.sons, blocos: this.tema.blocos };
   },
   /** refazer3d=false: reaproveita a cena 3D do quadro anterior e só redesenha a
    *  camada 2D (legendas, placas, letreiro). É a animação "em dois" (12-15

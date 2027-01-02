@@ -13,6 +13,7 @@ inputs:
   cenario: {description: "cidade-rio | litoral | rio-orla | floripa", default: cidade-rio}
   limite_s: {description: "Tempo máximo do render", default: "1500"}
   ligado: {description: "nao = usa o vídeo normal", default: "sim"}
+  modelo: {description: "1 = atual; 2 = cenas guiadas pela fala (cenas_v2.js)", default: "1"}
   ignorar_validade: {description: "só para teste", default: "false"}
 outputs:
   usado: {description: "3d ou normal", value: "${{ steps.render.outputs.usado }}"}
@@ -38,5 +39,6 @@ runs:
         CENARIO: ${{ inputs.cenario }}
         LIMITE_S: ${{ inputs.limite_s }}
         LIGADO: ${{ inputs.ligado }}
+        MODELO: ${{ inputs.modelo }}
         IGNORAR_VALIDADE: ${{ inputs.ignorar_validade }}
       run: bash "${{ github.action_path }}/../../../meteorologia-3d-engine/tools/alerta_3d_rede.sh"

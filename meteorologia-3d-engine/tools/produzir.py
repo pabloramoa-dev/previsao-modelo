@@ -7,7 +7,7 @@ Etapas: narração Kokoro -> render 3D quadro a quadro -> mixagem -> MP4 final
 (loudnorm -14 LUFS) -> capa -> legenda da publicação -> conferência (QA).
 Nada é publicado: o resultado fica na pasta de saída.
 """
-import argparse, json, os, shutil, subprocess, sys, time
+import argparse, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 import yaml
@@ -19,6 +19,17 @@ RAIZ = MOTOR.parent
 def rodar(cmd, **kw):
     print("$", " ".join(map(str, cmd)), file=sys.stderr, flush=True)
     subprocess.run(list(map(str, cmd)), check=True, **kw)
+
+
+def volume_final(wav, alvo=-14.0):
+    """Ganho medido + limitador: chega aos -14 LUFS de verdade (o loudnorm de uma passada parava em -15,8)."""
+    def medir(f):
+        t = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af", f + "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+        return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", t)[-1])
+    g, lim = alvo - medir(""), "alimiter=limit=0.80:attack=4:release=60:level=disabled"
+    for _ in range(3):                       # o limitador tira um pouco: corrige e mede de novo
+        g += alvo - medir(f"volume={g:.2f}dB,{lim},")
+    return f"volume={g:.2f}dB,{lim}"
 
 
 def main():
@@ -36,6 +47,7 @@ def main():
     ap.add_argument("--escala", type=float, default=1.0)
     ap.add_argument("--passo", type=int, default=None, help="2 = 3D em dois; padrão: 2 quando --escala < 1")
     ap.add_argument("--auto", action="store_true", help="roteiro longo: cenário mais leve para caber no tempo do Actions (textos seguem nítidos)")
+    ap.add_argument("--modelo", type=int, default=1, help="alerta: 2 = cenas guiadas pela fala")
     a = ap.parse_args()
 
     out = Path(a.saida); out.mkdir(parents=True, exist_ok=True)
@@ -50,6 +62,7 @@ def main():
                "--cenario", a.cenario or "cidade-rio"]
         if a.consulta: cmd += ["--consulta", a.consulta]
         if a.ignorar_validade: cmd += ["--ignorar-validade"]
+        if a.modelo != 1: cmd += ["--modelo", a.modelo]
         rodar(cmd)
         a.tema, a.roteiro, a.cenario = "alerta", str(out / "roteiro_3d.yaml"), None
     rot_path = Path(a.roteiro or MOTOR / f"temas/{a.tema}/roteiro.yaml")
@@ -66,9 +79,9 @@ def main():
     tool = lambda n: MOTOR / "tools" / n
 
     rodar([sys.executable, tool("narrar.py"), rot_path, "--saida", out, "--fps", a.fps]
-          + (["--inicio", "1.0"] if a.tema == "alerta" else [])); tempos["narracao_s"] = round(time.time() - t0, 1)
+          + (["--inicio", "0.95", "--final", "1.5"] if rot.get("modelo") == 2 else ["--inicio", "1.0"] if a.tema == "alerta" else [])); tempos["narracao_s"] = round(time.time() - t0, 1)
     dur = json.load(open(out / "tempos.json"))["duracao"]
-    if a.auto and a.escala < 1 and dur > 30:      # ~24 s de render por segundo de vídeo no Actions
+    if a.auto and a.escala < 1 and dur > (40 if rot.get("modelo") == 2 else 30):      # ~24 s de render por segundo de vídeo no Actions
         a.escala, a.passo = .5, (3 if dur > 45 else 2)
         print(f"[auto] {dur:.0f}s de vídeo: escala {a.escala}, passo {a.passo}", file=sys.stderr)
     t1 = time.time()
@@ -88,7 +101,7 @@ def main():
     rodar([sys.executable, tool("mixar.py"), "--narracao", out / "narracao.wav", "--eventos", out / "eventos_som.json", "--saida", out / "mix.wav"]
           + (["--trilha-db", "-120"] if sem_trilha else []))
     rodar(["ffmpeg", "-y", "-loglevel", "error", "-i", out / "video_mudo.mp4", "-i", out / "mix.wav",
-           "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+           "-af", volume_final(out / "mix.wav") if rot.get("modelo") == 2 else "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
            "-shortest", "-movflags", "+faststart", out / "VIDEO.mp4"])
     leg = MOTOR / f"temas/{a.tema}/legenda.txt"
     if leg.exists():

@@ -97,6 +97,14 @@ def main():
     mix += chuva(n, rng) * (ch ** 1.3) * .03
     mix += correnteza(n, rng) * ag * .03
 
+    if ev["trilhos"].get("vento"):         # só o alerta modelo 2 manda estas duas
+        tt = np.arange(n) / SR
+        mix += banda(rng.standard_normal(n).astype(np.float32), 180, 900, 2) * (.7 + .3 * np.sin(2 * np.pi * .8 * tt)).astype(np.float32) * curva(ev["trilhos"]["vento"], 10, n) * .11
+    if ev["trilhos"].get("granizo"):
+        bat = np.zeros(n, np.float32); ii = rng.integers(0, n, n // 1500); bat[ii] = rng.uniform(.3, 1, len(ii))
+        lata = signal.lfilter([1], [1, -1.86, .9], banda(bat, 900, 5000)).astype(np.float32)
+        mix += lata / (np.abs(lata).max() + 1e-6) * curva(ev["trilhos"]["granizo"], 10, n) * .22
+
     # efeitos pontuais
     cache = {}
     for e in ev["sons"]:

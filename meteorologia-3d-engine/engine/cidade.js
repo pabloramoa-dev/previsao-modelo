@@ -119,7 +119,7 @@ export function viatura() {
   return g;
 }
 let _brilho = null;
-function brilho() {
+export function brilho() {
   if (_brilho) return _brilho;
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -388,9 +388,10 @@ export function criarCidade(scene, opts = {}) {
   // casinhas no parque/fundo à esquerda
   casa(obj, -24, 9, r); casa(obj, -30, 4, r);
 
-  // árvores
+  // árvores (as da calçada da direita podem ser soltas, para balançar no vento)
+  const vivas = [];
   for (let i = 0; i < 16; i++) arvore(obj, X0 + 2 + r() * (-9 - X0), 1 + r() * 11, .9 + r() * .5, r);
-  for (let z = F - 3; z > L.margem[1] + 2; z -= 7) { if (z > L.cruz[0] - 1 && z < L.cruz[1] + 1) continue; if (z < -1) arvore(obj, -5.4, z, .75, r, .15); arvore(obj, 5.4, z - 2, .75, r, .15); }
+  for (let z = F - 3; z > L.margem[1] + 2; z -= 7) { if (z > L.cruz[0] - 1 && z < L.cruz[1] + 1) continue; if (z < -1) arvore(obj, -5.4, z, .75, r, .15); if (opts.vivas && z - 2 > -4) { const l = new Lote(); arvore(l, 0, 0, 1.05, r, 0); vivas.push([l, [5.2, .15, z - 2]]); } else arvore(obj, 5.4, z - 2, .75, r, .15); }
   for (let x = X0 + 2; x < X1; x += 5) if (Math.abs(x) > 6) { if (orla && !floripa) coqueiro(obj, x + r(), -23.2 - r() * 1.5, r, B); else if (floripa) arvore(obj, x + r(), -24 - r(), .8, r, B); else arvore(obj, x + r(), (L.margem[0] + L.margem[1]) / 2, .8, r, B); }
   if (floripa) ponteHercilioLuz(obj, r);
   if (pao) {   // Pão de Açúcar e Morro da Urca saindo da baía, com o bondinho
@@ -426,6 +427,7 @@ export function criarCidade(scene, opts = {}) {
   grupo.add(JAN.acesas.malha(matJanela, false));
   grupo.add(JAN.apagadas.malha(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .35 }), false));
   JAN = null;
+  const arvVivas = vivas.map(([l, base]) => { const m = l.malha(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .8 }), true); m.matrixAutoUpdate = false; m.userData.base = base; m.matrix.setPosition(...base); grupo.add(m); return m; });
 
   faceCorte(grupo);
   const dren = drenagem(grupo);
@@ -461,7 +463,7 @@ export function criarCidade(scene, opts = {}) {
   const cores = ['#d8473c', '#f2f2f2', '#3a6fb0', '#f0b94d', '#5a6b78', '#2f8f6f'];
   const carros = cores.map(c => { const g = carro(c); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); grupo.add(g); return g; });
 
-  return { grupo, rio, rua, laminaFace, filme, umido, dren, pluv, aguaPluv, carros, matChao, matJanela };
+  return { grupo, rio, rua, laminaFace, filme, umido, dren, pluv, aguaPluv, carros, matChao, matJanela, vivas: arvVivas };
 }
 
 /** atualiza água do corte da galeria: nível 0..1 (vazia..cheia) */

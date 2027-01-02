@@ -114,3 +114,10 @@ das 18h: copie as alterações para lá.
 - `tools/de_beats.py`: converte o roteiro dos canais sem Comunicado em dupla (RJ, Sul Flu, SP, PR, BSB).
 - Cenários: `cidade-rio` (interior), `litoral`, `rio-orla`, `floripa`.
 - Falhou ou estourou o tempo: `usado=normal` e o canal publica o vídeo normal. Desligar: variável `ALERTA_3D=nao`.
+
+## Alerta modelo 2 (`temas/alerta/cenas_v2.js`)
+
+Opcional, por canal: na ação `alerta-3d`, `modelo: "2"` (padrão `"1"`, que não muda nada).
+Cada assunto da fala vira um plano próprio, cortado na palavra: vento, granizo, chuva, calor,
+validade, orientação e comentário. Os números vêm só do texto do aviso. Direção inspirada no
+`Leonxlnx/cinetic` (MIT); nenhum código dele é usado aqui.

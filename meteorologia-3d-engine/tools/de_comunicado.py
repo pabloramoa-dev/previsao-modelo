@@ -99,6 +99,16 @@ def juntar(xs):
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " e " + xs[-1]
 
 
+def citadas(cidades, fala):
+    """Cidades do aviso que a 1ª fala diz, na ordem em que são ditas."""
+    achou, resto = [], fala
+    for c in sorted(set(cidades), key=len, reverse=True):     # "São José dos Campos" antes de "São José"
+        m = re.search(rf"(?<!\w){re.escape(c)}(?!\w)", resto)
+        if m:
+            achou.append((m.start(), c)); resto = resto[:m.start()] + "#" * len(c) + resto[m.end():]
+    return [c for _, c in sorted(achou)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("comunicado")
@@ -106,6 +116,7 @@ def main():
     ap.add_argument("--consulta", help="consulta.json do plantão (lista completa de cidades)")
     ap.add_argument("--cenario", default="cidade-rio")
     ap.add_argument("--ignorar-validade", action="store_true", help="só para teste; nunca publicar")
+    ap.add_argument("--modelo", type=int, default=1, choices=(1, 2), help="2 = cenas guiadas pela fala (temas/alerta/cenas_v2.js)")
     a = ap.parse_args()
 
     import comunicado_dupla as CD
@@ -190,6 +201,8 @@ def main():
                                              "cena": b["cena"], "tipo": b["tipo"], "dados": b["dados"]}]}
                   for i, b in enumerate(bat)],
     }
+    if a.modelo == 2:
+        rot.update(modelo=2, citadas=citadas(cidades, bat[0]["legenda"]), pausa_falas=.22, pausa_cenas=.22)
     Path(a.saida).parent.mkdir(parents=True, exist_ok=True)
     yaml.safe_dump(rot, open(a.saida, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
     (Path(a.saida).parent / "LEGENDA.txt").write_text(meta["legenda"] + "\n", encoding="utf-8")

@@ -73,6 +73,7 @@ export function atualizarChuva(C, t, intensidade, centro, chao, vento = .18, cam
     const y = topo - fase;
     const comp = .55 + k * .6;
     _p.set(x + (topo - y) * vento * .5, y, z);
+    if (C.limpa && cam && (_p.x - cam.x) ** 2 + (z - cam.z) ** 2 < 9) continue;   // gota inclinada que passaria na frente da lente
     _s.set(1, comp, 1);
     _m.compose(_p, _q, _s);
     C.mesh.setMatrixAt(j++, _m);

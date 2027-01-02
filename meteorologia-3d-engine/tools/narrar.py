@@ -65,6 +65,60 @@ def palavras_da_fala(legenda, t0, t1):
     return out
 
 
+def ancorar(pal, s, t0):
+    """Acerta o tempo das palavras pelas pausas reais da voz (vírgulas e pontos).
+    Entre duas pausas o tempo é dividido pelo tamanho falado (100 = "cem")."""
+    hop = int(.01 * SR)
+    e = np.array([np.sqrt(np.mean(s[i:i + hop] ** 2)) for i in range(0, max(1, len(s) - hop), hop)])
+    baixo, pausas, i = e < .035 * e.max(), [], 0
+    while i < len(baixo):
+        j = i
+        while j < len(baixo) and baixo[j]: j += 1
+        if j - i >= 7 and i > 5 and j < len(baixo) - 5: pausas.append((i * .01, j * .01))
+        i = max(j, i + 1)
+    dur = len(s) / SR
+    pesos = [falado(p["w"]) for p in pal]; ac = np.concatenate([[0], np.cumsum(pesos)])
+    alvos = [k for k, p in enumerate(pal[:-1]) if re.search(r"[,.:;!?]$", p["w"])]
+    ritmo = (dur - sum(b - a for a, b in pausas)) / ac[-1]          # segundos por letra, sem as pausas
+    # escolhe o par pontuação/pausa que deixa o ritmo da fala mais uniforme entre os marcos
+    nos = [(-1, 0.0, 0.0)] + [(k, a, b) for k in alvos for a, b in pausas] + [(len(pal) - 1, dur, dur)]
+    melhor = {0: (0.0, None)}
+    for n in range(1, len(nos)):
+        k1, a1, b1 = nos[n]; cand = []
+        for m in range(n):
+            k0, _, b0 = nos[m]
+            if m not in melhor or k0 >= k1 or a1 - b0 < .05: continue
+            letras = ac[k1 + 1] - ac[k0 + 1]
+            custo = abs(np.log((a1 - b0) / (letras * ritmo))) * letras ** .5 * .5 + .25 * sum(k0 < q < k1 for q in alvos)
+            cand.append((melhor[m][0] + custo - (min(.3, b1 - a1)), m))
+        if cand: melhor[n] = min(cand)
+    marcos, n = [], len(nos) - 1
+    while n is not None: marcos.append(nos[n]); n = melhor[n][1]
+    marcos.reverse()
+    for (k0, _, ini), (k1, fim, _) in zip(marcos, marcos[1:]):
+        ps = pesos[k0 + 1:k1 + 1]; x = ini
+        for k, q in zip(range(k0 + 1, k1 + 1), ps):
+            y = x + (fim - ini) * q / sum(ps); pal[k]["t0"], pal[k]["t1"] = round(t0 + x, 3), round(t0 + y, 3); x = y
+    return pal
+
+
+_U = "zero um dois três quatro cinco seis sete oito nove dez onze doze treze quatorze quinze dezesseis dezessete dezoito dezenove".split()
+_D = "- - vinte trinta quarenta cinquenta sessenta setenta oitenta noventa".split()
+_C = "- cento duzentos trezentos quatrocentos quinhentos seiscentos setecentos oitocentos novecentos".split()
+def extenso(n):
+    if n < 20: return _U[n]
+    if n < 100: return _D[n // 10] + (" e " + _U[n % 10] if n % 10 else "")
+    if n == 100: return "cem"
+    if n < 1000: return _C[n // 100] + (" e " + extenso(n % 100) if n % 100 else "")
+    return (extenso(n // 1000) + " " if n >= 2000 else "") + "mil" + (" e " + extenso(n % 1000) if n % 1000 else "")
+
+
+def falado(p):
+    """tamanho da palavra como ela é dita"""
+    m = re.fullmatch(r"(\d{1,4})[,.:;!?]?", p)
+    return len(extenso(int(m.group(1))) if m else re.sub(r"[^\wÀ-ú]", "", p)) + 1.0
+
+
 def envelope(voz, fps):
     n = int(np.ceil(len(voz) / SR * fps))
     hop = SR / fps
@@ -124,7 +178,7 @@ def main():
             c["falas"].append({"texto": fala["texto"], "legenda": leg, "quem": quem, "cena": fala.get("cena"),
                                "destaque": fala.get("destaque"), "tipo": fala.get("tipo"), "dados": fala.get("dados"),
                                "t0": round(t0, 3), "t1": round(t1, 3),
-                               "palavras": palavras_da_fala(leg, t0, t1)})
+                               "palavras": ancorar(palavras_da_fala(leg, t0, t1), s, t0) if rot.get("modelo") == 2 else palavras_da_fala(leg, t0, t1)})
             buf.append(s)
             ultima = fi == len(cena["falas"]) - 1
             pausa = rot.get("pausa_cenas", .55) if ultima else rot.get("pausa_falas", .28)

@@ -557,7 +557,7 @@ export function marcaSimulacao(ctx) {
 export function orientacao(ctx, texto, t0, t1, t, y = 300, rot = 'O QUE FAZER') {
   const a = clamp((t - t0) / .3) * (1 - clamp((t - t1) / .25)); if (a <= 0) return;
   const e = backOut(clamp((t - t0) / .45)), n = texto.toLowerCase();
-  const tipo = /alagad|água|rio/.test(n) ? 'agua' : /encosta|rachadura/.test(n) ? 'encosta' : /abrigo|coberto|casa/.test(n) ? 'casa' : /árvore|placa|fio/.test(n) ? 'arvore' : 'aviso';
+  const tipo = tipoOrientacao(n);
   const x = 60, w = W - 120, tx = x + 270, tw = w - 310;
   let fs = 60, ls;
   const quebra = () => { ctx.font = `900 ${fs}px Poppins`; ls = ['']; for (const p of texto.replace(/[.!]$/, '').split(' ')) { const c = (ls[ls.length - 1] + ' ' + p).trim(); if (ctx.measureText(c).width > tw && ls[ls.length - 1]) ls.push(p); else ls[ls.length - 1] = c; } };
@@ -573,7 +573,11 @@ export function orientacao(ctx, texto, t0, t1, t, y = 300, rot = 'O QUE FAZER') 
   const y0 = y + h / 2 + 18 - (ls.length - 1) * fs * .56; ls.forEach((l, i) => ctx.fillText(l, tx, y0 + i * fs * 1.12));
   ctx.restore();
 }
-function pictograma(ctx, x, y, tipo) {
+export function tipoOrientacao(s) {
+  const n = s.toLowerCase();
+  return /alagad|água|rio/.test(n) ? 'agua' : /encosta|rachadura/.test(n) ? 'encosta' : /abrigo|coberto|casa/.test(n) ? 'casa' : /árvore|placa|fio/.test(n) ? 'arvore' : 'aviso';
+}
+export function pictograma(ctx, x, y, tipo) {
   ctx.save(); ctx.translate(x, y); ctx.lineCap = ctx.lineJoin = 'round';
   const proib = tipo === 'agua' || tipo === 'arvore';
   ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.fillStyle = proib ? '#ffffff' : '#FFD166'; ctx.fill(); ctx.lineWidth = 16; ctx.strokeStyle = proib ? '#D92B2B' : INK; ctx.stroke();
