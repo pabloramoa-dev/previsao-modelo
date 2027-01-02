@@ -13,7 +13,7 @@ inputs:
   cenario: {description: "cidade-rio | litoral | rio-orla | floripa", default: cidade-rio}
   limite_s: {description: "Tempo máximo do render", default: "1500"}
   ligado: {description: "nao = usa o vídeo normal", default: "sim"}
-  modelo: {description: "1 = atual; 2 = cenas guiadas pela fala (cenas_v2.js)", default: "1"}
+  modelo: {description: "2 = cenas guiadas pela fala (cenas_v2.js, padrão desde 02/01/2027); 1 = anterior", default: "2"}
   ignorar_validade: {description: "só para teste", default: "false"}
 outputs:
   usado: {description: "3d ou normal", value: "${{ steps.render.outputs.usado }}"}

@@ -1,4 +1,4 @@
-"""Alerta 3D modelo 2: opcional, sem mexer no modelo 1."""
+"""Alerta 3D modelo 2 (padrão da rede; `modelo: "1"` volta ao anterior)."""
 import importlib.util
 from pathlib import Path
 
@@ -14,9 +14,9 @@ def carregar(nome):
     return m
 
 
-def test_acao_continua_no_modelo_1():
+def test_acao_usa_o_modelo_2():
     a = yaml.safe_load((RAIZ / ".github/actions/alerta-3d/action.yml").read_text(encoding="utf-8"))
-    assert a["inputs"]["modelo"]["default"] == "1"
+    assert a["inputs"]["modelo"]["default"] == "2"
 
 
 def test_citadas_na_ordem_da_fala_sem_nome_dentro_de_outro():

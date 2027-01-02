@@ -48,7 +48,7 @@ PYID
 export PREVISAO_CONFIG_DIR="$ID"
 cd "$REDE"
 case "$ROTEIRO" in *.json) "$PY" "$MOTOR/tools/de_beats.py" "$ROTEIRO" --saida "$OUT/roteiro.yaml" || normal "roteiro não convertido"; ROTEIRO="$OUT/roteiro.yaml";; esac
-EXTRA=(--modelo "${MODELO:-1}"); [ -n "$CONSULTA" ] && [ -f "$CONSULTA" ] && EXTRA+=(--consulta "$CONSULTA")
+EXTRA=(--modelo "${MODELO:-2}"); [ -n "$CONSULTA" ] && [ -f "$CONSULTA" ] && EXTRA+=(--consulta "$CONSULTA")
 [ "${IGNORAR_VALIDADE:-false}" = "true" ] && EXTRA+=(--ignorar-validade)
 QA_DUR_MIN=10 QA_DUR_MAX=125 timeout "${LIMITE_S:-1500}" "$PY" "$MOTOR/tools/produzir.py" --comunicado "$ROTEIRO" --cenario "${CENARIO:-cidade-rio}" \
   --saida "$OUT/v" --workers "${ALERTA_3D_WORKERS:-4}" --escala 0.67 --auto "${EXTRA[@]}" || normal "render falhou ou passou de ${LIMITE_S:-1500}s"

@@ -117,7 +117,7 @@ das 18h: copie as alterações para lá.
 
 ## Alerta modelo 2 (`temas/alerta/cenas_v2.js`)
 
-Opcional, por canal: na ação `alerta-3d`, `modelo: "2"` (padrão `"1"`, que não muda nada).
+Padrão da rede desde 02/01/2027. Para um canal voltar ao anterior: `modelo: "1"` na ação `alerta-3d`.
 Cada assunto da fala vira um plano próprio, cortado na palavra: vento, granizo, chuva, calor,
 validade, orientação e comentário. Os números vêm só do texto do aviso. Direção inspirada no
 `Leonxlnx/cinetic` (MIT); nenhum código dele é usado aqui.
