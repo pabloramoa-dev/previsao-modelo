@@ -1,0 +1,75 @@
+{
+  "data": "2027-01-02",
+  "conferido_em": "2027-01-02T12:38:20-03:00",
+  "fonte": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/02-01-2027-previsao-de-riscos-geo-hidrologicos-1",
+  "status": "verificado",
+  "publicacao": false,
+  "regioes": [
+    {
+      "uf": "RS",
+      "regiao": "Uruguaiana",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "RS",
+      "regiao": "Santa Maria",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Criciúma",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Florianópolis",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Joinville",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Blumenau",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "AM",
+      "regiao": "Manaus",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SP",
+      "regiao": "Região Metropolitana de São Paulo",
+      "tipo": "hidrológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Criciúma",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "SC",
+      "regiao": "Florianópolis",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    },
+    {
+      "uf": "PR",
+      "regiao": "Curitiba",
+      "tipo": "geológico",
+      "nivel": "moderado"
+    }
+  ]
+}
