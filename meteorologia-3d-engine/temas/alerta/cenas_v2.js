@@ -27,19 +27,22 @@ const MED = /(acima de|mais de|superior(?:es)? a|a partir de|pelo menos|até)?\s
 function medidas(v) {
   return [...String(v || '').matchAll(MED)].map(m => ({ pre: (m[1] || '').toUpperCase(), a: m[2], b: m[3] || '', un: m[4].replace(/\s*\/\s*/, '/').replace('mm/h', 'mm por hora').replace('mm/dia', 'mm no dia') }));
 }
-const TIPOS = [['vento', /^(rajadas?|ventos?|vendaval)$/, /^VENTO/i], ['granizo', /^granizo$/, /^GRANIZO/i], ['chuva', /^chuvas?$/, /^CHUVA/i],
-  ['calor', /^(temperaturas?|calor)$/, /^(RISCO|TEMPERATURA|CALOR)/i], ['validade', /^(vale|valido|valida)$/, null]];
+const DESVIO = /(\d+)\s*(?:º|°|graus)?\s*C?\s*(acima|abaixo) da média/i;
+const TIPOS = [['vento', /^(rajadas?|ventos?|vendaval)$/, /^VENTO/i], ['granizo', /^granizo$/, /^GRANIZO/i], ['chuva', /^(chuvas?|chover)$/, /^CHUVA/i],
+  ['calor', /^(temperaturas?|calor)$/, /^(RISCO|TEMPERATURA|CALOR)/i], ['umidade', /^umidade$/, /^(RISCO|UMIDADE)/i], ['validade', /^(vale|valido|valida)$/, null]];
 /** parte a fala nos assuntos que ela cita: [{tipo, t0, t1, med, pal}] */
 function assuntos(f, chuvoso) {
   const pal = f.palavras || [], pares = String(f.dados?.detalhe || '').split(' · ').map(p => p.split(/:\s*/)), out = [];
   for (const [tipo, re, chave] of TIPOS) {
-    if (tipo === 'calor' && chuvoso) continue;
+    if ((tipo === 'calor' || tipo === 'umidade') && chuvoso) continue;
     let i = pal.findIndex(p => re.test(norm(p.w)));
     if (i < 0) continue;
     if (tipo === 'validade' && !f.dados?.quando) continue;
     while (i > 0 && /^(risco|de|queda|possibilidade|onda|com)$/.test(norm(pal[i - 1].w)) && !/[,.;:]$/.test(pal[i - 1].w)) i--;
-    const par = chave && pares.find(([k]) => chave.test(k));
-    out.push({ tipo, i, t0: pal[i].t0, texto: par ? par.slice(1).join(': ') : '', med: par ? medidas(par[1]) : [] });
+    const par = chave && pares.find(([k]) => chave.test(k)), txt = par ? par.slice(1).join(': ') : '';
+    if (tipo === 'calor' && !DESVIO.exec(txt)) continue;                 // sem número, a placa comum explica melhor
+    const um = tipo === 'umidade' && /(\d+)\s*%(?:\D+(\d+)\s*%)?/.exec(txt); if (tipo === 'umidade' && !um) continue;
+    out.push({ tipo, i, t0: pal[i].t0, texto: txt, med: um ? [{ pre: '', a: um[1] + '%', b: um[2] ? um[2] + '%' : '', un: 'de umidade' }] : medidas(txt) });
   }
   out.sort((a, b) => a.i - b.i);
   out.forEach((s, k) => { s.t1 = out[k + 1] ? out[k + 1].t0 : f.t1 + .12; s.pal = pal.slice(s.i, out[k + 1] ? out[k + 1].i : pal.length); });
@@ -88,8 +91,10 @@ export function criarTemaV2(E) {
       const ss = assuntos(f, chuvoso);
       if (!ss.length || ss[0].t0 - f.t0 > 1.2) por('placa', f.t0, { f });
       ss.forEach((s, j) => por(s.tipo, j === 0 && s.t0 - f.t0 <= 1.2 ? f.t0 : s.t0, { f, s }));
-    } else if (f.cena === 'numero') por('numero', f.t0, { f });
-    else por(f.dados?.orientacao ? 'fazer' : 'frase', f.t0, { f });
+    } else if (f.cena === 'numero') {      // comunicados: "60 km/h" vira a cena do vento; "30 mm/h", a da chuva
+      const med = medidas(f.dados?.numero), tipo = !med.length ? 'numero' : /^km/.test(med[0].un) ? 'vento' : 'chuva';
+      por(tipo, f.t0, tipo === 'numero' ? { f } : { f, s: { med, pal: f.palavras || [], texto: '' } });
+    } else por(f.dados?.orientacao ? 'fazer' : 'frase', f.t0, { f });
   });
   blocos.forEach((b, i) => { b.t1 = blocos[i + 1] ? blocos[i + 1].t0 : fim + 1; });
   const bloco = t => { let b = blocos[0]; for (const x of blocos) if (t >= x.t0) b = x; return b; };
@@ -106,7 +111,7 @@ export function criarTemaV2(E) {
     granizo: b => pl(b, [-.9, 2.3, 10.4], [1.9, 2.15, 5], 47, [.1, 2.0, 9.4], [1.9, 1.95, 5], 45, { tremor: .07 }),
     chuva: b => pl(b, [-1.7, .95, 13.4], [.2, 2.2, 0], 55, [-1.0, 1.15, 12.2], [.3, 2.3, 0], 52, { tremor: .05 }),
     calor: b => pl(b, [1.5, 1.3, 13], [-.5, 7.5, -20], 58, [.5, 1.6, 11], [-.5, 7.8, -20], 54),
-    validade: dupla, placa: dupla,
+    umidade: b => PLANO.calor(b), validade: dupla, placa: dupla,
     fazer: b => close(b, b.f.quem), frase: b => close(b, b.f.quem), numero: b => close(b, b.f.quem),
     cta: b => pl(b, [-4.6, 1.8, 15.3], [-4.97, 2.25, 8.85], 44, [-4.97, 1.85, 14.5], [-4.97, 2.22, 8.85], 43),
   };
@@ -148,7 +153,7 @@ export function criarTemaV2(E) {
 
   // ------------------------------------------------- orientação em partes
   function partesFazer(f) {
-    const txt = String(f.dados.orientacao || '').replace(/[.!]+$/, '');
+    const txt = String(f.dados.orientacao || '').replace(/[.!]+$/, '').replace(/^durante [^,]{3,40},\s*/i, '');
     const ps = txt.split(/[.!;]\s+|\s+e\s+(?=(?:fique|não|evite|atenção|procure|afaste|desligue|beba|mantenha|busque|siga)\b)/i).map(s => s.trim()).filter(Boolean).slice(0, 3);
     let de = 0;
     return ps.map((s, i) => { const q = quando(f.palavras || [], s.split(/\s+/).slice(0, 2).join(' '), de); if (q) de = q.i + 1; return { s, t0: q ? q.t0 : f.t0 + (f.t1 - f.t0) * i / (ps.length + 1) }; });
@@ -201,7 +206,7 @@ export function criarTemaV2(E) {
       M.scene.fog.color.set('#3d4a5e').lerp(new THREE.Color('#c5d3ea'), fl * .5); M.scene.fog.near = 16; M.scene.fog.far = 105;
       M.hemi.color.set('#8fa6c8'); M.hemi.intensity = .78 + fl * 1.9; M.sol.color.set('#a9bfe0'); M.sol.intensity = .55; M.scene.environmentIntensity = .42;
     }
-    const naDupla = !['abertura', 'cidades', 'vento', 'granizo', 'chuva', 'calor'].includes(b.tipo);
+    const naDupla = !['abertura', 'cidades', 'vento', 'granizo', 'chuva', 'calor', 'umidade'].includes(b.tipo);
     chave.intensity = chuvoso && naDupla ? 34 : 0;
     if (b.tipo === 'vento') M.camera.rotateZ(.035 + .03 * Math.sin(t * 1.9) * v);
     if (fl > .5) { M.camera.position.x += Math.sin(t * 90) * .025 * fl; M.camera.position.y += Math.cos(t * 77) * .02 * fl; }
@@ -233,8 +238,8 @@ export function criarTemaV2(E) {
     // carro que vem devagar, de farol aceso, na cena da chuva; fora dela fica ao fundo
     if (b.tipo === 'chuva') k2.position.set(1.7, alaga ? Math.max(0, nivel - .3) * .5 : 0, lerp(-13, alaga ? -4 : 1.5, easeOut(k))); else k2.position.set(2.1, 0, -14);
     k2.rotation.set(0, 0, 0); farois.forEach(s => { s.visible = chuvoso; });
-    const bate = b.tipo === 'granizo' ? Math.sin(t * 41) * .012 : 0; k3.position.set(CX, 0, CZ); k3.rotation.set(0, 0, bate); k3.visible = !['chuva', 'vento', 'calor'].includes(b.tipo);
-    vtr.visible = b.tipo !== 'chuva' && b.tipo !== 'granizo' && b.tipo !== 'vento' && b.tipo !== 'calor'; vtr.userData.piscar(t);
+    const bate = b.tipo === 'granizo' ? Math.sin(t * 41) * .012 : 0; k3.position.set(CX, 0, CZ); k3.rotation.set(0, 0, bate); k3.visible = !['chuva', 'vento', 'calor', 'umidade'].includes(b.tipo);
+    vtr.visible = b.tipo !== 'chuva' && b.tipo !== 'granizo' && b.tipo !== 'vento' && b.tipo !== 'calor' && b.tipo !== 'umidade'; vtr.userData.piscar(t);
     k4.position.set(-17, 0, -2.4); k4.rotation.y = Math.PI / 2; k5.position.set(14, 0, -5.1); k5.rotation.y = -Math.PI / 2;
 
     // dupla: só quando está em quadro (os outros planos ficam limpos e mais leves)
@@ -338,12 +343,13 @@ export function criarTemaV2(E) {
       if (R.alaga) etiqueta(ctx, 'RISCO DE ALAGAMENTO · CENA ILUSTRATIVA', 1190, 'rgba(14,34,51,.88)', BRANCO, ent(t, b.t0 + .5), 40);
     },
     calor(ctx, t, b) {
-      const m = /(\d+)\s*(?:º|°|graus)?\s*C?\s*(acima|abaixo) da média/i.exec(b.s.texto); sombraTopo(ctx, .5, 1050);
+      const m = DESVIO.exec(b.s.texto); sombraTopo(ctx, .5, 1050);
       etiqueta(ctx, 'TEMPERATURA', 330, cor, corTxt, ent(t, b.t0 + .05)); if (!m) return;
       const q = quando(b.s.pal, m[1]), k = ent(t, q ? q.t0 - .05 : b.t0 + .2, .2); if (k <= 0) return; const s = `${m[2] === 'acima' ? '+' : '-'}${m[1]}°C`;
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const px = caber(ctx, s, 900, 360); ctx.translate(W / 2, 590); ctx.transform(1, Math.sin(t * 4) * .015, Math.sin(t * 3.1) * .03, 1, 0, 0); ctx.scale(backOut(k), backOut(k)); tinta(ctx, s, 0, 0, '#FFB43A', px * .12); ctx.restore();
       ctx.save(); ctx.globalAlpha = ent(t, (q ? q.t1 : b.t0) + .1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fonte(ctx, 88); tinta(ctx, `${m[2].toUpperCase()} DA MÉDIA`, W / 2, 830, BRANCO, 20); ctx.restore();
     },
+    umidade(ctx, t, b) { numero(ctx, b, t, { rotulo: 'AR MUITO SECO', efeito: 'calor' }); },
     validade(ctx, t, b) {
       sombraTopo(ctx, .74, 1000); etiqueta(ctx, 'ATÉ QUANDO VALE', 320, cor, corTxt, ent(t, b.t0 + .05));
       const txt = String(b.f.dados.quando || ''), m = /^(?:de|das?)\s+(.+?)\s+(\d{1,2}h(?:\d{2})?)\s+até\s+(.+?)\s+(\d{1,2}h(?:\d{2})?)$/i.exec(txt);
@@ -353,7 +359,7 @@ export function criarTemaV2(E) {
       ctx.strokeStyle = cor; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(lerp(x0, x1, k), y); ctx.stroke();
       [[x0, m[1], m[2], b.t0 + .2], [x1, m[3], m[4], t2 - .05]].forEach(([x, dia, hora, ti], i) => {
         const e = ent(t, ti, .22); ctx.beginPath(); ctx.arc(x, y, 30, 0, 7); ctx.fillStyle = e > 0 ? (i ? AMARELO : BRANCO) : '#51657a'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.stroke(); if (e <= 0) return;
-        ctx.save(); ctx.translate(x, y - 180); ctx.scale(backOut(e), backOut(e)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; fonte(ctx, 168); tinta(ctx, hora, 0, 0, i ? AMARELO : BRANCO, 24); fonte(ctx, 62, 'Barlow', 800); tinta(ctx, dia.toUpperCase(), 0, -130, BRANCO, 14); ctx.restore();
+        ctx.save(); ctx.translate(x, y - 180); ctx.scale(backOut(e), backOut(e)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; caber(ctx, hora, 400, 168); tinta(ctx, hora, 0, 0, i ? AMARELO : BRANCO, 24); fonte(ctx, 62, 'Barlow', 800); tinta(ctx, dia.toUpperCase(), 0, -130, BRANCO, 14); ctx.restore();
       });
       ctx.restore();
     },
