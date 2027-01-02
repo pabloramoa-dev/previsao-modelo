@@ -13,7 +13,7 @@ OUT="$PASTA/edu3d"; rm -rf "$OUT"
 EXTRA=(); [ -n "$CONSULTA" ] && [ -f "$CONSULTA" ] && EXTRA=(--consulta "$CONSULTA")
 echo "[alerta-3d] limite ${LIMITE}s"
 if ! timeout "$LIMITE" python meteorologia-3d-engine/tools/produzir.py --comunicado "$ROTEIRO" \
-     --cenario "${EDU3D_CENARIO:-cidade-rio}" --saida "$OUT" --workers 4 --escala 0.67 "${EXTRA[@]}"; then
+     --cenario "${EDU3D_CENARIO:-cidade-rio}" --saida "$OUT" --workers 4 --escala 0.67 --modelo "${ALERTA_3D_MODELO:-2}" "${EXTRA[@]}"; then
   echo "[alerta-3d] não ficou pronto ou falhou: fica o vídeo normal"; exit 0
 fi
 if python3 -c "import json,sys; sys.exit(0 if json.load(open('$OUT/conferencia.json')).get('ok') else 1)" \
