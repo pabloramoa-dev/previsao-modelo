@@ -1013,3 +1013,8 @@ html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {NAVY
 </body>
 </html>
 '''
+
+
+# Quadro legível da rede: letra maior e cidade falada acesa (quadro_legivel.py).
+from quadro_legivel import instalar as _instalar_quadro  # noqa: E402
+_instalar_quadro(globals())
